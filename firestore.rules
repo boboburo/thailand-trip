@@ -66,11 +66,12 @@ service cloud.firestore {
     match /ideas/{ideaId} {
       allow read: if true;
       allow delete: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['title','cat','where','url','note','votes','by','at'])
+      allow create, update: if request.resource.data.keys().hasOnly(['title','cat','where','url','note','votes','imgs','by','at'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
         && str(request.resource.data, 'cat', 40) && str(request.resource.data, 'where', 80)
         && str(request.resource.data, 'url', 500) && str(request.resource.data, 'note', 500)
         && (!('votes' in request.resource.data) || (request.resource.data.votes is list && request.resource.data.votes.size() <= 10))
+        && (!('imgs' in request.resource.data) || (request.resource.data.imgs is list && request.resource.data.imgs.size() <= 3))
         && common(request.resource.data);
     }
 
