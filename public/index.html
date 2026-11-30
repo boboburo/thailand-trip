@@ -203,6 +203,10 @@ form.add h2{font-size:18px}
 .vote{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Karla,sans-serif;cursor:pointer;margin-top:10px}
 .vote[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#fff}
 .vote span{font-weight:500}
+.aintro{margin:0 0 16px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--party) 14%,var(--card)),color-mix(in srgb,var(--sun) 12%,var(--card)));border:1px solid var(--line)}
+.aintro h2{font-size:22px;margin:0 0 6px}.aintro p{margin:0;color:var(--mute)}
+#aform{margin:22px 0 0}
+#aform textarea{min-height:90px}
 .ifilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .ipics{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .ipics img{width:132px;height:132px;object-fit:cover;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;background:var(--sea2)}
@@ -324,6 +328,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#diary" data-tab="diary">Diary</a>
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#ideas" data-tab="ideas">Ideas</a>
+      <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
     </nav>
@@ -398,6 +403,23 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <h2 class="sec">Also in the diary</h2>
   <p class="fine" style="margin-top:0">Suggested bookings and days marked "Idea". Tap one to open that day.</p>
   <ul class="from" id="fromDiary"></ul>
+</div></main>
+
+<main class="band" id="view-aesthetics" hidden><div class="wrap">
+  <div class="aintro"><h2>✨ Aesthetics</h2><p>Low-downtime top-ups only: anti-wrinkle, skin boosters, HIFU or Ulthera lifting. Nothing that needs staying out of the sun. Clinics, prices and replies in one place. 👍 the ones you like.</p></div>
+  <div class="ifilters" id="afilters"></div>
+  <ul class="ideas" id="aesList"></ul>
+  <form class="iform" id="aform">
+    <h2>Add a clinic or treatment</h2>
+    <div class="g2">
+      <label>Clinic or treatment<input name="title" required maxlength="120" placeholder="e.g. Derma Plus Clinic"></label>
+      <label>Where<select name="where"><option>Bangkok</option><option>Phuket</option><option>Other</option></select></label>
+      <label>Link (optional)<input name="url" type="text" inputmode="url" autocapitalize="off" maxlength="500" placeholder="https://…"></label>
+      <label>Photos (optional, e.g. a price list)<input name="pics" type="file" accept="image/*" multiple></label>
+    </div>
+    <label>Details (optional)<textarea name="note" maxlength="500" placeholder="Prices, brands, doctor, downtime, how to book"></textarea></label>
+    <div class="row"><button class="btn go" type="submit">Add</button></div>
+  </form>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -757,32 +779,46 @@ async function shrink(file){
     let q=0.72,d=c.toDataURL('image/jpeg',q);while(d.length>280000&&q>0.35){q-=0.1;d=c.toDataURL('image/jpeg',q)}return d}
   finally{URL.revokeObjectURL(url)}}
 const ICATS=['Activity','Place','Food & drink','Stay','Nightlife','Other'];
-function renderIdeas(){
-  if($('#view-ideas').hidden)return;
-  const used=ICATS.filter(c=>ideas.some(i=>i.cat===c));
-  $('#ifilters').innerHTML=ideas.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
-  const ok=u=>/^https:\/\//i.test(String(u||''));
-  const list=ideas.filter(i=>ifilter==='All'||i.cat===ifilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(b.at).localeCompare(String(a.at)));
-  $('#ideaList').innerHTML=list.length?list.map(i=>{const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
-    return `<li class="idea"><div><div class="ttl"><h3>${esc(i.title)}</h3>${i.cat?`<span class="cat">${esc(i.cat)}</span>`:''}${i.where?`<span class="chip">📍 ${esc(i.where)}</span>`:''}</div>
-    ${i.note?`<p>${esc(i.note)}</p>`:''}${Array.isArray(i.imgs)&&i.imgs.length?`<div class="ipics">${i.imgs.filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)).map(x=>`<img src="${x}" alt="Photo for ${esc(i.title)}" data-zoom>`).join('')}</div>`:''}${ok(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
+const okUrl=u=>/^https:\/\//i.test(String(u||''));
+function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
+    return `<li class="idea"><div><div class="ttl"><h3>${esc(i.title)}</h3>${i.cat?`${i.cat==='Aesthetics'?'':`<span class="cat">${esc(i.cat)}</span>`}`:''}${i.where?`<span class="chip">📍 ${esc(i.where)}</span>`:''}</div>
+    ${i.note?`<p>${esc(i.note)}</p>`:''}${Array.isArray(i.imgs)&&i.imgs.length?`<div class="ipics">${i.imgs.filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)||/^\/img\/[\w.-]+\.(jpg|png|webp)$/.test(x)).map(x=>`<img src="${x}" alt="Photo for ${esc(i.title)}" data-zoom>`).join('')}</div>`:''}${okUrl(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
     <button class="vote" data-vote="${esc(i.id)}" aria-pressed="${mine}"${canWrite?'':' disabled'}>👍 ${v.length}${v.length?` <span>${esc(v.map(n=>n===me?'you':n).join(', '))}</span>`:''}</button>${canWrite&&(i.imgs||[]).length<3?`<label class="addpic">+ Add photo<input type="file" accept="image/*" data-addpic="${esc(i.id)}"></label>`:''}
     <small>${i.by?`Added by ${esc(who(i.by))}`:''}${i.at?` · ${esc(when(i.at))}`:''}</small></div>
-    ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete idea">×</button>`:''}</li>`}).join(''):`<p class="empty">${ideas.length?'No ideas of this type yet.':'No ideas yet. Add the first one above.'}</p>`;
+    ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
+function renderIdeas(){
+  if($('#view-ideas').hidden)return;
+  const plain=ideas.filter(i=>i.cat!=='Aesthetics');
+  const used=ICATS.filter(c=>plain.some(i=>i.cat===c));
+  $('#ifilters').innerHTML=plain.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
+  const ok=u=>/^https:\/\//i.test(String(u||''));
+  const list=plain.filter(i=>ifilter==='All'||i.cat===ifilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(b.at).localeCompare(String(a.at)));
+  $('#ideaList').innerHTML=list.length?list.map(ideaCard).join(''):`<p class="empty">${plain.length?'No ideas of this type yet.':'No ideas yet. Add the first one above.'}</p>`;
   const sb=bookings.filter(b=>b.status==='suggested').sort((a,b)=>String(a.start).localeCompare(String(b.start)));
   const idays=DAYS.map(key).filter(k=>days[k]&&days[k].status==='idea'&&days[k].activity);
   const items=[...sb.map(b=>({k:isDate(b.start)?b.start:K0,t:b.name,s:`Suggested booking · ${fk(b.start)}${b.cost?' · '+b.cost:''}`,tag:'Booking'})),
     ...idays.map(k=>({k,t:`${days[k].place||'Idea'}: ${days[k].activity||'Nothing planned yet'}`,s:`Idea day · ${fk(k)}`,tag:'Day'}))].sort((a,b)=>a.k.localeCompare(b.k));
   $('#fromDiary').innerHTML=items.length?items.map(x=>`<li><span class="bk suggested">${x.tag}</span><div><button data-goday="${x.k}">${esc(x.t)}</button><small>${esc(x.s)}</small></div></li>`).join(''):'<p class="empty">Nothing marked as an idea in the diary.</p>';
 }
+let afilter='All';
+function renderAes(){
+  if($('#view-aesthetics').hidden)return;
+  const all=ideas.filter(i=>i.cat==='Aesthetics');
+  const cities=['Bangkok','Phuket','Other'].filter(c=>all.some(i=>(i.where||'Other')===c));
+  $('#afilters').innerHTML=all.length?['All',...cities].map(c=>`<button class="seg" data-af="${esc(c)}" aria-pressed="${c===afilter}">${esc(c)}</button>`).join(''):'';
+  const list=all.filter(i=>afilter==='All'||(i.where||'Other')===afilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(a.title).localeCompare(String(b.title)));
+  $('#aesList').innerHTML=list.length?list.map(ideaCard).join(''):'<p class="empty">Nothing here yet. Add a clinic below.</p>';
+}
 $('#lightbox').addEventListener('click',()=>{$('#lightbox').hidden=true});
-$('#view-ideas').addEventListener('change',async e=>{
+const ideaChange=async e=>{
   const inp=e.target.closest('[data-addpic]');if(!inp||!db||!canWrite||!inp.files.length)return;
   const i=ideas.find(x=>x.id===inp.dataset.addpic);if(!i)return;setStatus('Adding photo…');
   try{const add=[];for(const f of [...inp.files].slice(0,3))add.push(await shrink(f));
     await db.collection('ideas').doc(i.id).update({imgs:[...(i.imgs||[]),...add].slice(0,3)});setStatus('Photo added')}catch(err){refused(err)}
-});
-$('#view-ideas').addEventListener('click',async e=>{
+};
+$('#view-ideas').addEventListener('change',ideaChange);$('#view-aesthetics').addEventListener('change',ideaChange);
+const ideaClick=async e=>{
+  const af=e.target.closest('[data-af]');if(af){afilter=af.dataset.af;renderAes();return}
   const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
   const f=e.target.closest('[data-if]');if(f){ifilter=f.dataset.if;renderIdeas();return}
   const g=e.target.closest('[data-goday]');if(g){location.hash='#diary';if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+g.dataset.goday);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},80);return}
@@ -792,6 +828,15 @@ $('#view-ideas').addEventListener('click',async e=>{
     try{await db.collection('ideas').doc(i.id).update({votes})}catch(err){v.disabled=false;refused(err)}return}
   const d=e.target.closest('[data-idel]');
   if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}try{await db.collection('ideas').doc(d.dataset.idel).delete();setStatus('Idea deleted')}catch(err){refused(err)}}
+};
+$('#view-ideas').addEventListener('click',ideaClick);$('#view-aesthetics').addEventListener('click',ideaClick);
+$('#aform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!canWrite)return;
+  const f=e.target,g=n=>f.elements[n].value.trim();if(!g('title'))return;
+  let url=g('url');if(url){if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:')}
+  const imgs=[];try{for(const fl of [...(f.elements.pics.files||[])].slice(0,3))imgs.push(await shrink(fl))}catch(err){setStatus("Couldn't read that photo");return}
+  try{await db.collection('ideas').add({title:g('title').slice(0,120),cat:'Aesthetics',where:g('where'),url:url.slice(0,500),note:g('note').slice(0,500),votes:[me],...(imgs.length?{imgs}:{}),by:me,at:new Date().toISOString()});
+    f.reset();setStatus('Added')}catch(err){refused(err)}
 });
 $('#iform').addEventListener('submit',async e=>{
   e.preventDefault();if(!db||!canWrite)return;
@@ -845,15 +890,15 @@ $('#qForm').addEventListener('submit',async e=>{
 function renderCrew(){renderCountdown();renderBoard();renderQ()}
 
 // ================= tabs =================
-const TABS=['diary','bookings','todos','ideas','links'];
+const TABS=['diary','bookings','todos','ideas','aesthetics','links'];
 function route(){
   const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderLinks();renderCrew()}
+function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderLinks();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -885,7 +930,7 @@ showMe();route();
     db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render();renderBoard()},fail);
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderAes();renderBoard()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
