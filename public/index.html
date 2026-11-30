@@ -246,6 +246,29 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .qotd .another{background:none;border:0;color:var(--seatext);font:700 13px Karla,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
 @media(max-width:860px){.crew{grid-template-columns:1fr 1fr}.crew .qotd{grid-column:1/-1}}
 @media(max-width:560px){.crew{grid-template-columns:1fr}.count b{font-size:44px}}
+/* sauna + nails pairs */
+.pairs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.pair{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.pair header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(110deg,color-mix(in srgb,var(--sea) 16%,var(--card)),color-mix(in srgb,var(--sun) 14%,var(--card)))}
+.pair header h3{font-size:18px}.pair header span{font-size:14px;color:var(--mute);font-weight:700}
+.pair .halves{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.pair .half{padding:14px 18px;display:grid;gap:6px;align-content:start}
+.pair .pjoin{display:grid;place-items:center;padding:0 4px;color:var(--mute);font-size:22px}
+.pair .kind{font:700 12px Karla,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.pair h4{margin:0;font:700 17px Sora,sans-serif}
+.pair p{margin:0;font-size:15px}
+.pair small{color:var(--mute);font-size:13px}
+.pair a{color:var(--seatext);font-weight:700;font-size:14px}
+.stars{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.stars button{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;padding:2px;color:color-mix(in srgb,var(--mute) 45%,transparent)}
+.stars button.on{color:#ffb400}
+.stars button:disabled{cursor:default}
+.stars .who{font-size:13px;color:var(--mute);margin-left:6px}
+.rcomment{display:flex;gap:6px}.rcomment input{min-height:38px;padding:6px 10px;font-size:15px}.rcomment .btn{min-height:38px}
+.rnote{font-style:italic}
+.pintro{margin:0 0 16px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--aqua) 14%,var(--card)),color-mix(in srgb,var(--party) 14%,var(--card)));border:1px solid var(--line)}
+.pintro h2{font-size:22px;margin:0 0 6px}.pintro p{margin:0;color:var(--mute)}
+@media(max-width:640px){.pair .halves{grid-template-columns:1fr}.pair .pjoin{padding:0;line-height:1;border-top:1px dashed var(--line);margin:0 18px}.pair .pjoin::before{content:'↕';display:block;margin-top:-12px;background:var(--card);padding:0 8px}.pair .pjoin span{display:none}}
 /* who-are-you */
 #pick{position:fixed;inset:0;background:rgba(6,16,40,.78);display:grid;place-items:center;padding:20px;z-index:20}
 #pick .card{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px}
@@ -329,6 +352,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#ideas" data-tab="ideas">Ideas</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
+      <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
     </nav>
@@ -420,6 +444,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <label>Details (optional)<textarea name="note" maxlength="500" placeholder="Prices, brands, doctor, downtime, how to book"></textarea></label>
     <div class="row"><button class="btn go" type="submit">Add</button></div>
   </form>
+</div></main>
+
+<main class="band" id="view-pairs" hidden><div class="wrap">
+  <div class="pintro"><h2>🧖‍♂️ Saunas &amp; 💅 mani-pedis</h2><p>Each gay sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
+  <div class="ifilters" id="pfilters"></div>
+  <ul class="pairs" id="pairList"></ul>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -788,7 +818,7 @@ function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&
     ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
 function renderIdeas(){
   if($('#view-ideas').hidden)return;
-  const plain=ideas.filter(i=>i.cat!=='Aesthetics');
+  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating');
   const used=ICATS.filter(c=>plain.some(i=>i.cat===c));
   $('#ifilters').innerHTML=plain.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
   const ok=u=>/^https:\/\//i.test(String(u||''));
@@ -866,15 +896,15 @@ function renderCountdown(){
   $('#countdown').innerHTML=html;
 }
 function renderBoard(){
-  const P={};NAMES.forEach(n=>P[n]={pts:0,c:{idea:0,note:0,book:0,tick:0,vote:0,day:0,link:0}});
+  const P={};NAMES.forEach(n=>P[n]={pts:0,c:{idea:0,note:0,book:0,tick:0,vote:0,day:0,link:0,rate:0}});
   const add=(n,k,v)=>{if(P[n]){P[n].pts+=v;P[n].c[k]++}};
-  ideas.forEach(i=>{add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
+  ideas.forEach(i=>{if(i.cat==='PairRating'){let R={};try{R=JSON.parse(i.note||'{}')}catch(e){}Object.keys(R).forEach(n=>add(n,'rate',2));return}add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
   notes.forEach(n=>add(n.by,'note',1));
   bookings.forEach(b=>add(b.by,'book',3));
   links.forEach(l=>add(l.by,'link',2));
   Object.values(days).forEach(d=>add(d.by,'day',2));
   tasks.forEach(t=>{if(t.done)add(t.doneBy,'tick',5);(t.comments||[]).forEach(c=>add(c.by,'note',1));if(t.addedBy)add(t.addedBy,'idea',1)});
-  const TITLES={idea:'💡 Idea machine',note:'📝 Chief scribe',book:'🏨 The booker',tick:'✅ Mission crusher',vote:'🪩 Hype squad',day:'🗺️ Route master',link:'🔗 Link wizard'};
+  const TITLES={idea:'💡 Idea machine',note:'📝 Chief scribe',book:'🏨 The booker',tick:'✅ Mission crusher',vote:'🪩 Hype squad',day:'🗺️ Route master',link:'🔗 Link wizard',rate:'⭐ Head critic'};
   const rows=NAMES.map(n=>{const c=P[n].c;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return {n,pts:P[n].pts,title:top&&top[1]>0?TITLES[top[0]]:'🫧 Still under water'}}).sort((a,b)=>b.pts-a.pts);
   const max=Math.max(1,...rows.map(r=>r.pts));
   $('#board').innerHTML=rows.map((r,i)=>`<li><span class="av" style="background:${COLORS[r.n]||'#555'}">${esc(r.n[0])}</span><div><b>${esc(r.n)}${i===0&&r.pts>0?' 👑':''}${r.n===me?' <small style="display:inline">(you)</small>':''}</b><small>${r.title}</small></div><span class="pts">${r.pts}</span><span class="sbar"><i style="width:${Math.round(r.pts/max*100)}%"></i></span></li>`).join('');
@@ -889,16 +919,58 @@ $('#qForm').addEventListener('submit',async e=>{
 });
 function renderCrew(){renderCountdown();renderBoard();renderQ()}
 
+// ================= SAUNAS & NAILS =================
+const GM=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const PAIRS=[
+ {id:'ari',city:'Bangkok',area:'Ari',walk:'Same street, about 2 min walk',
+  s:{name:'Chakran Sauna',addr:'32 Soi Ari 4, Phahonyothin Soi 7',info:'Upscale five-floor sauna with pool, gym and rooftop onsen. About 7 min walk from BTS Ari. Roughly 2pm or 3pm to midnight, later at weekends.',q:'Chakran Sauna, 32 Soi Ari 4, Bangkok'},
+  n:{name:'Glaze (Ari)',addr:'10/9 Soi Ari 4, Phahonyothin Rd',info:'Nail salon on the same soi. Hand and foot spa, manicure and pedicure, gel colours.',q:'Glaze nail, 10/9 Soi Ari 4, Bangkok'}},
+ {id:'silom',city:'Bangkok',area:'Silom',walk:'About 5–10 min walk',
+  s:{name:'Sauna Mania',addr:'35/2 Soi Phiphat, Convent Rd, Silom',info:'Five floors, closest sauna to the Silom gay bars, near BTS Chong Nonsi and Sala Daeng. Busy from 5pm. Entry about 420 THB, more on party nights.',q:'Sauna Mania, Soi Phiphat, Convent Road, Bangkok'},
+  n:{name:'Meganails Spa (Thaniya Plaza)',addr:'Thaniya Shopping Center, 52 Silom Rd',info:'Full-service nail salon just steps from BTS Sala Daeng. Separate mani and pedi areas, good value.',q:'Meganails Spa Thaniya Plaza Silom Bangkok'}},
+ {id:'surawong',city:'Bangkok',area:'Surawong',walk:'Same neighbourhood, a few minutes apart',
+  s:{name:'Wellmax Surawong',addr:'B1, Wall Street Tower, 33 Surawong Rd',info:'Newest sauna (opened Aug 2026): salt sauna, herbal steam, ice baths and immersive art rooms. Walk-in, no time limit.',q:'Wellmax, Wall Street Tower, 33 Surawong Road, Bangkok'},
+  n:{name:'Nailtiful Nail and Spa (Silom)',addr:'Silom, near Patpong Night Market',info:'Hand and foot spa with colour from about an hour. Gel polish costs extra.',q:'Nailtiful Nail and Spa Silom Bangkok'}},
+ {id:'patong',city:'Phuket',area:'Patong',walk:'Both in Patong. Check the map for the walk',
+  s:{name:'Aquarius Sauna',addr:'127/10-17 Rat-U-Thit Rd, Paradise Complex',info:'The only gay sauna on Phuket, inside Aquarius Guesthouse in the Paradise Complex by the gay bars. Steam, whirlpool, gym and a rooftop jacuzzi.',q:'Aquarius Guesthouse Sauna, Paradise Complex, Patong'},
+  n:{name:'M2 Beauty Studio',addr:'Patong',info:'Highly rated Patong salon (4.9 from around 780 reviews): mani-pedi, gel, nail art. Open late, about 10am to 11:30pm.',q:'M2 Beauty Studio Patong Phuket'}}
+];
+const RATERS={s:'Eoin',n:'Joanna'};
+let pfilter='All';const rdoc=id=>ideas.find(i=>i.id==='pair-'+id);
+function pairRatings(id){try{return JSON.parse(rdoc(id)?.note||'{}')}catch(e){return {}}}
+function starRow(pid,side,r){const rater=RATERS[side],mine=me===rater&&canWrite,val=r&&r.r||0;
+  return `<div class="stars" role="group" aria-label="${rater}'s rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=val?'on':''}" data-rate="${pid}" data-side="${side}" data-n="${n}" aria-label="${n} star${n>1?'s':''}"${mine?'':' disabled'}>★</button>`).join('')}<span class="who">${val?`${esc(rater===me?'You':rater)}: ${val}/5`:mine?'Tap to rate':`Waiting for ${rater}'s rating`}</span></div>
+  ${r&&r.c?`<p class="rnote">“${esc(r.c)}” – ${esc(rater===me?'you':rater)}</p>`:''}
+  ${mine?`<form class="rcomment" data-pid="${pid}" data-side="${side}"><input name="c" maxlength="140" placeholder="Add a comment (optional)" value="" aria-label="Comment"><button class="btn" type="submit">Save</button></form>`:''}`}
+function renderPairs(){
+  if($('#view-pairs').hidden)return;
+  $('#pfilters').innerHTML=['All','Bangkok','Phuket'].map(c=>`<button class="seg" data-pf="${c}" aria-pressed="${c===pfilter}">${c}</button>`).join('');
+  $('#pairList').innerHTML=PAIRS.filter(p=>pfilter==='All'||p.city===pfilter).map(p=>{const R=pairRatings(p.id);
+   const half=(side,v,emoji,kind)=>`<div class="half"><span class="kind">${emoji} ${kind}</span><h4>${esc(v.name)}</h4><small>${esc(v.addr)}</small><p>${esc(v.info)}</p><a href="${GM(v.q)}" target="_blank" rel="noopener">Open in Maps ↗</a>${starRow(p.id,side,R[RATERS[side]])}</div>`;
+   return `<li class="pair"><header><h3>${esc(p.area)}, ${esc(p.city)}</h3><span>🚶 ${esc(p.walk)}</span></header><div class="halves">${half('s',p.s,'🧖‍♂️','Sauna')}<div class="pjoin" aria-hidden="true"><span>↔</span></div>${half('n',p.n,'💅','Mani-pedi')}</div></li>`}).join('');
+}
+async function saveRating(pid,side,patch){
+  const rater=RATERS[side];if(me!==rater||!db||!canWrite)return;
+  const R=pairRatings(pid);R[rater]={...(R[rater]||{}),...patch};
+  const p=PAIRS.find(x=>x.id===pid);
+  try{await db.collection('ideas').doc('pair-'+pid).set({title:`Ratings: ${p.area}`,cat:'PairRating',where:p.city,url:'',note:JSON.stringify(R).slice(0,500),votes:[],by:rater,at:new Date().toISOString()});setStatus('Rating saved')}catch(err){refused(err)}
+}
+$('#view-pairs').addEventListener('click',e=>{
+  const f=e.target.closest('[data-pf]');if(f){pfilter=f.dataset.pf;renderPairs();return}
+  const b=e.target.closest('[data-rate]');if(b&&!b.disabled)saveRating(b.dataset.rate,b.dataset.side,{r:Number(b.dataset.n)});
+});
+$('#view-pairs').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=f.elements.c.value.trim();if(!c)return;saveRating(f.dataset.pid,f.dataset.side,{c:c.slice(0,140)});f.reset()});
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','ideas','aesthetics','links'];
+const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','links'];
 function route(){
   const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderLinks();renderCrew()}
+function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -930,7 +1002,7 @@ showMe();route();
     db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render();renderBoard()},fail);
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderAes();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderAes();renderPairs();renderBoard()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
