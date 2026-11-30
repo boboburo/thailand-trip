@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b5d63">
+<meta name="theme-color" content="#0c2d57">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Thailand">
 <title>Thailand trip</title>
@@ -12,36 +12,42 @@
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0c1416);--ink:light-dark(#10282b,#e6f0ef);--mute:light-dark(#5b6f71,#93a8a7);
---sea:light-dark(#0b5d63,#0a3f44);--sea2:light-dark(#e5f2f1,#122427);--line:light-dark(#d7e4e3,#20373a);
---sun:#ff5a36;--sunsoft:light-dark(#fff0eb,#3a1f18);--card:light-dark(#ffffff,#111d20);--ok:light-dark(#0b7a55,#5fd1a4);--oksoft:light-dark(#dff5ec,#123327);
---seatext:light-dark(#0b5d63,#7fd0c9)}
+--bg:light-dark(#f7f9fd,#08111f);--ink:light-dark(#0d1b33,#e8eef8);--mute:light-dark(#56627a,#9aa8c2);
+--sea:light-dark(#0c2d57,#0a1f3d);--sea2:light-dark(#eaf1fb,#13213a);--line:light-dark(#d5deec,#24324d);
+--sun:#ff2e88;--sunsoft:light-dark(#fff0f6,#3a1430);--card:light-dark(#ffffff,#0f1a2e);--ok:light-dark(#0b7a55,#5fd1a4);--oksoft:light-dark(#dff5ec,#123327);
+--seatext:light-dark(#1559a8,#8cc4ff);--party:#8b3dff;--aqua:#2ed3e6}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
-header.band{background:var(--sea);color:#f2fbfa;padding-bottom:28px}
+header.band{position:relative;overflow:hidden;background:linear-gradient(125deg,#061a3a 0%,#0c3a6b 38%,#3a1e78 72%,#7a1f86 100%);color:#f2f6ff;padding-bottom:28px}
+header.band .wrap{position:relative;z-index:1}
+@media(prefers-reduced-motion:no-preference){.bubbles circle{animation:rise 9s linear infinite}.bubbles circle:nth-child(2n){animation-duration:12s;animation-delay:-4s}.bubbles circle:nth-child(3n){animation-duration:7s;animation-delay:-2s}.lasers path{transform-origin:1080px 0;animation:sweep 6s ease-in-out infinite alternate}.lasers path:nth-child(2n){animation-duration:8s;animation-direction:alternate-reverse}}
+@keyframes rise{from{transform:translateY(0);opacity:.6}to{transform:translateY(-260px);opacity:0}}
+@keyframes sweep{from{transform:rotate(-6deg)}to{transform:rotate(8deg)}}
+.wave{display:block;width:100%;height:18px;margin-top:-1px}
+.scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .wrap{max-width:980px;margin:0 auto}
 h1{font-size:clamp(32px,5vw,48px);font-weight:700}
-.sub{margin:8px 0 0;color:#bfe3e0;font-size:17px}
+.sub{margin:8px 0 0;color:#cfdcf5;font-size:17px}
 .toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
 .me{border:0;color:#fff;font:700 15px Karla,sans-serif;cursor:pointer;min-height:40px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
-.me u{text-decoration-thickness:1px;font-weight:500;color:#bfe3e0;margin-left:6px}
+.me u{text-decoration-thickness:1px;font-weight:500;color:#cfdcf5;margin-left:6px}
 .stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:22px 0 0}
-.stats div{font-size:15px;color:#bfe3e0}.stats b{display:block;font:700 26px Sora,sans-serif;color:#fff}
+.stats div{font-size:15px;color:#cfdcf5}.stats b{display:block;font:700 26px Sora,sans-serif;color:#fff}
 .stats .alarm,.stats .jump{cursor:pointer}.stats .alarm b{color:#ffd2c7}
 .ribbon{display:flex;gap:0;overflow-x:auto;margin-top:26px;padding:4px 0 10px;scroll-snap-type:x proximity}
 .stop{flex:none;scroll-snap-align:start;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0 18px 0 0;min-height:44px;font:inherit;position:relative}
 .stop::before{content:"";display:block;height:4px;background:rgba(255,255,255,.28);margin:0 -18px 10px 0}
-.stop::after{content:"";position:absolute;left:0;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--sun);border:2px solid var(--sea)}
+.stop::after{content:"";position:absolute;left:0;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--sun);border:2px solid #0c2d57;box-shadow:0 0 8px var(--sun)}
 .stop.empty::after{background:rgba(255,255,255,.4)}
 .stop span{display:block;font-weight:700;font-size:15px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
-.stop small{display:block;font-size:13px;color:#bfe3e0;white-space:nowrap}
+.stop small{display:block;font-size:13px;color:#cfdcf5;white-space:nowrap}
 .stop:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
 .tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12)}
-.tabs a[aria-current=page]{background:#fff;color:#0b5d63}
+.tabs a[aria-current=page]{background:#fff;color:#0c2d57;box-shadow:0 0 0 2px var(--sun),0 0 18px rgba(255,46,136,.55)}
 .tabs .n{font-size:12px;background:var(--sun);color:#fff;border-radius:999px;padding:1px 7px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
 .bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -158,6 +164,7 @@ form.lform h2{font-size:18px}
 .due.late{background:var(--sun);color:#fff}
 .meter{height:14px;border-radius:999px;background:var(--sea2);overflow:hidden;margin-top:10px}
 .meter i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px}
+.meter i{background:linear-gradient(90deg,var(--aqua),var(--sun))}
 .meter.full i{background:#3fc18e}
 ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;border-radius:16px;border:2px dashed var(--sun);background:var(--sunsoft)}
@@ -171,6 +178,17 @@ ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 .task p{margin:0;white-space:pre-wrap}
 .donebar{margin-top:8px;font-weight:700;color:var(--ok)}
 .openbar{margin-top:8px;font-size:14px;color:var(--mute)}
+form.tedit{display:grid;gap:10px}
+form.tedit label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+.task.editing{display:block;border-style:solid;border-color:var(--sea);background:var(--card)}
+.tact{display:flex;flex-direction:column;gap:2px}
+.tnotes{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.tnotes li{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.tnotes p{margin:0;flex:1;white-space:pre-wrap}
+.tnotes small{display:block;font-size:12px;color:var(--mute)}
+form.tnote{display:flex;gap:8px;margin-top:10px}
+form.tnote input{background:var(--card)}
+@media(max-width:600px){.tact{grid-column:2;flex-direction:row;justify-self:end}}
 form.add{display:grid;gap:10px;margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:16px}
 form.add h2{font-size:18px}
 .g3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.6fr) minmax(0,1.6fr);gap:10px}
@@ -201,14 +219,14 @@ form.iform{display:grid;gap:10px;margin:0 0 18px;padding:16px;border:1px solid v
 form.iform h2{font-size:18px}
 form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
 /* who-are-you */
-#pick{position:fixed;inset:0;background:rgba(6,30,33,.72);display:grid;place-items:center;padding:20px;z-index:20}
+#pick{position:fixed;inset:0;background:rgba(6,16,40,.78);display:grid;place-items:center;padding:20px;z-index:20}
 #pick .card{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px}
 #pick h2{font-size:24px}
 #pick p{margin:0;color:var(--mute)}
 #pick .names{display:grid;gap:10px;margin-top:6px}
 #pick .names button{min-height:54px;border-radius:14px;border:2px solid var(--sea);background:var(--bg);color:var(--ink);font:700 19px Sora,sans-serif;cursor:pointer}
 #pick .names button:hover{background:var(--sea);color:#fff}
-@media(max-width:600px){.day{grid-template-columns:64px minmax(0,1fr)}.date b{font-size:26px}dl{grid-template-columns:1fr}.status{width:100%;margin:0}.body{padding:12px 14px}.g2,.g3{grid-template-columns:1fr}.bk-row{grid-template-columns:minmax(0,1fr) auto}.bk-row .bk{grid-column:1/-1;justify-self:start}.task{grid-template-columns:auto minmax(0,1fr)}.task .x{grid-column:2;justify-self:end}}
+@media(max-width:600px){.day{grid-template-columns:64px minmax(0,1fr)}.date b{font-size:26px}dl{grid-template-columns:1fr}.status{width:100%;margin:0}.body{padding:12px 14px}.g2,.g3{grid-template-columns:1fr}.bk-row{grid-template-columns:minmax(0,1fr) auto}.bk-row .bk{grid-column:1/-1;justify-self:start}.task{grid-template-columns:auto minmax(0,1fr)}.task>.x{grid-column:2;justify-self:end}}
 @media(prefers-reduced-motion:no-preference){.day{transition:box-shadow .2s}.day.flash{box-shadow:0 0 0 3px var(--sun)}.meter i{transition:width .5s ease}.task{transition:background .3s,border-color .3s}}
 </style>
 </head>
@@ -222,6 +240,57 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   </div>
 </div>
 <header class="band">
+  <svg class="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2e88" stop-opacity=".55"/><stop offset="1" stop-color="#ff2e88" stop-opacity="0"/></linearGradient>
+    <linearGradient id="beam2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ed3e6" stop-opacity=".5"/><stop offset="1" stop-color="#2ed3e6" stop-opacity="0"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  </defs>
+  <!-- light rays from the surface -->
+  <g opacity=".10" fill="#bfe8ff"><path d="M60 0h70L40 420H-30z"/><path d="M210 0h45L150 420H90z"/><path d="M330 0h30L300 420h-40z"/></g>
+  <!-- festival lasers from the top right -->
+  <g class="lasers">
+    <path d="M1080 -10 L760 420 L800 420 Z" fill="url(#beam)"/>
+    <path d="M1080 -10 L900 420 L935 420 Z" fill="url(#beam2)"/>
+    <path d="M1080 -10 L1040 420 L1070 420 Z" fill="url(#beam)"/>
+    <path d="M1080 -10 L1180 420 L1210 420 Z" fill="url(#beam2)"/>
+  </g>
+  <circle cx="1080" cy="-6" r="46" fill="url(#glow)" opacity=".55"/>
+  <!-- confetti -->
+  <g class="confetti">
+    <rect x="760" y="60" width="10" height="4" rx="1" fill="#ff2e88" transform="rotate(25 765 62)"/>
+    <rect x="845" y="128" width="9" height="4" rx="1" fill="#ffd84d" transform="rotate(-30 849 130)"/>
+    <rect x="955" y="90" width="10" height="4" rx="1" fill="#2ed3e6" transform="rotate(60 960 92)"/>
+    <rect x="1010" y="190" width="9" height="4" rx="1" fill="#b48bff" transform="rotate(15 1014 192)"/>
+    <rect x="1135" y="150" width="10" height="4" rx="1" fill="#ffd84d" transform="rotate(-50 1140 152)"/>
+    <rect x="880" y="250" width="9" height="4" rx="1" fill="#ff2e88" transform="rotate(40 884 252)"/>
+    <circle cx="905" cy="40" r="3" fill="#fff"/><circle cx="1165" cy="80" r="2.5" fill="#ff2e88"/><circle cx="790" cy="190" r="2.5" fill="#2ed3e6"/><circle cx="1060" cy="260" r="3" fill="#ffd84d"/>
+  </g>
+  <!-- sea turtle -->
+  <g transform="translate(640 360) rotate(-12) scale(.8)" opacity=".2" fill="#7fe3ee">
+    <ellipse cx="0" cy="0" rx="58" ry="40"/>
+    <ellipse cx="70" cy="-6" rx="20" ry="15"/>
+    <path d="M-20 -32 C-10 -90 40 -95 45 -70 C25 -55 5 -40 -5 -30Z"/>
+    <path d="M-20 32 C-10 80 30 85 35 65 C20 52 5 42 -5 32Z"/>
+    <path d="M-50 -20 C-85 -45 -95 -30 -80 -14Z"/><path d="M-50 22 C-80 45 -92 32 -78 16Z"/>
+    <g fill="#0c3a6b" opacity=".55"><ellipse cx="0" cy="0" rx="16" ry="12"/><ellipse cx="-28" cy="-14" rx="10" ry="8"/><ellipse cx="-28" cy="14" rx="10" ry="8"/><ellipse cx="26" cy="-14" rx="10" ry="8"/><ellipse cx="26" cy="14" rx="10" ry="8"/></g>
+  </g>
+  <!-- little fish -->
+  <g opacity=".28" fill="#ffd84d" transform="translate(-40 210)">
+    <path d="M610 120 q22 -14 40 0 q-18 14 -40 0z M650 120 l14 -9 v18z"/>
+    <path d="M640 150 q16 -10 30 0 q-14 10 -30 0z M670 150 l10 -7 v14z"/>
+    <path d="M590 165 q14 -9 26 0 q-12 9 -26 0z M616 165 l9 -6 v12z"/>
+  </g>
+  <!-- bubbles -->
+  <g class="bubbles" fill="none" stroke="#bfe8ff" stroke-width="2" opacity=".45">
+    <circle cx="120" cy="360" r="9"/><circle cx="140" cy="310" r="5"/><circle cx="110" cy="270" r="7"/><circle cx="135" cy="220" r="4"/>
+    <circle cx="300" cy="380" r="6"/><circle cx="318" cy="335" r="10"/><circle cx="296" cy="290" r="4"/>
+    <circle cx="560" cy="370" r="5"/><circle cx="575" cy="330" r="8"/><circle cx="420" cy="120" r="5"/>
+  </g>
+  <!-- seabed silhouette -->
+  <path d="M0 420 C80 380 140 400 210 372 C260 352 300 392 360 384 C420 376 450 350 520 372 C560 384 600 404 640 420Z" fill="#061428" opacity=".55"/>
+  <g fill="#ff5fa2" opacity=".35"><path d="M190 380 c-6 -30 4 -44 0 -60 c10 14 12 32 8 60z"/><path d="M205 382 c4 -22 18 -30 20 -46 c4 18 -6 34 -12 46z"/></g>
+</svg>
   <div class="wrap">
     <div class="toprow"><h1>Thailand trip</h1><button class="me" id="me" hidden></button></div>
     <p class="sub">Phuket 15 Dec 2026 → home 15 Jan 2027. Fill in days, add bookings, tick off to-dos and leave notes. Everyone sees changes straight away.</p>
@@ -236,6 +305,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     </nav>
   </div>
 </header>
+<svg class="wave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1200v8c-100 18-200 18-300 6s-200-12-300 2-200 16-300 4S100-2 0 10z" fill="#3a1e78" opacity=".18"/></svg>
 
 <div id="view-diary"><div class="bar"><div class="wrap">
   <button class="seg" data-f="all" aria-pressed="true">All days</button>
@@ -292,7 +362,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <div class="row"><button class="btn go" type="submit">Add idea</button></div>
   </form>
   <div class="ifilters" id="ifilters"></div>
-  <ul class="ideas" id="ideas"></ul>
+  <ul class="ideas" id="ideaList"></ul>
   <h2 class="sec">Also in the diary</h2>
   <p class="fine" style="margin-top:0">Suggested bookings and days marked "Idea". Tap one to open that day.</p>
   <ul class="from" id="fromDiary"></ul>
@@ -309,7 +379,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     </div>
     <div class="row"><button class="btn go" type="submit">Add link</button></div>
   </form>
-  <ul class="links" id="links"></ul>
+  <ul class="links" id="linkList"></ul>
 </div></main>
 
 <script type="module">
@@ -560,6 +630,7 @@ $('#view-bookings').addEventListener('click',e=>{
 });
 
 // ================= TO-DOS =================
+let tEdit=null;
 const whenT=s=>{try{return new Date(s).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
 function renderTodos(){
   const ts=[...tasks].sort((a,b)=>(Number(a.order)||99)-(Number(b.order)||99)||String(a.at).localeCompare(String(b.at)));
@@ -569,12 +640,30 @@ function renderTodos(){
   $('#tbar').style.width=ts.length?`${Math.round(done/ts.length*100)}%`:'0';
   $('#meter').classList.toggle('full',ts.length>0&&done===ts.length);
   $('#due').classList.toggle('late',Date.now()>TODO_DUE.getTime()&&done<ts.length);
-  $('#tasks').innerHTML=ts.length?ts.map(t=>`<li class="task${t.done?' done':''}">
+  const keep={};$$('#tasks input[data-k],#tasks textarea[data-k],#tasks select[data-k]').forEach(el=>keep[el.dataset.k]=el.value);
+  const act=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+  $('#tasks').innerHTML=ts.length?ts.map(t=>{
+    const cm=Array.isArray(t.comments)?t.comments:[];
+    if(tEdit===t.id)return `<li class="task editing"><form class="tedit" data-id="${esc(t.id)}">
+      <div class="g3">
+        <label>Who<select name="who" data-k="w-${esc(t.id)}">${[...NAMES,'Everyone'].map(n=>`<option${n===t.who?' selected':''}>${esc(n)}</option>`).join('')}${t.who&&![...NAMES,'Everyone'].includes(t.who)?`<option selected>${esc(t.who)}</option>`:''}</select></label>
+        <label>Emoji<input name="emoji" maxlength="8" value="${esc(t.emoji)}" data-k="e-${esc(t.id)}"></label>
+        <label>What needs doing<input name="title" required maxlength="200" value="${esc(t.title)}" data-k="t-${esc(t.id)}"></label>
+      </div>
+      <label>Description<textarea name="note" maxlength="500" data-k="n-${esc(t.id)}">${esc(t.note)}</textarea></label>
+      <label>Due (optional)<input name="due" maxlength="60" value="${esc(t.due)}" placeholder="e.g. Fri 4 Dec" data-k="d-${esc(t.id)}"></label>
+      <div class="row"><button class="btn go" type="submit">Save</button><button class="btn" type="button" data-tcancel>Cancel</button></div>
+    </form></li>`;
+    return `<li class="task${t.done?' done':''}">
     <button class="tick" data-tick="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="${t.done?'Untick':'Tick'}: ${esc(t.title)}"${canWrite?'':' disabled'}>${t.done?'✓':''}</button>
     <div><span class="who">${esc(t.emoji||'')} ${esc(t.who||'')}${t.due?' · due '+esc(t.due):''}</span><h2>${esc(t.title)}</h2>${t.note?`<p>${esc(t.note)}</p>`:''}
-    ${t.done?`<div class="donebar">✅ Done${t.doneBy?' · ticked by '+esc(who(t.doneBy)):''}${t.doneAt?' · '+esc(whenT(t.doneAt)):''}</div>`:`<div class="openbar">Not done yet. Tick the box when it is.</div>`}</div>
-    ${canWrite?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete to-do">×</button>`:''}
-  </li>`).join(''):'<p class="empty">No to-dos yet.</p>';
+    ${t.done?`<div class="donebar">✅ Done${t.doneBy?' · ticked by '+esc(who(t.doneBy)):''}${t.doneAt?' · '+esc(whenT(t.doneAt)):''}</div>`:`<div class="openbar">Not done yet. Tick the box when it is.</div>`}
+    ${cm.length?`<ul class="tnotes">${cm.map((c,ix)=>`<li><p>${esc(c.text)}<small>${esc(who(c.by))||'someone'} · ${esc(whenT(c.at))}</small></p>${canWrite?`<button class="x" data-tcdel="${esc(t.id)}" data-ix="${ix}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:''}
+    ${canWrite?`<form class="tnote" data-id="${esc(t.id)}"><input name="text" maxlength="1000" placeholder="Add a note or update…" aria-label="Add a note to ${esc(t.title)}" data-k="c-${esc(t.id)}"><button class="btn" type="submit">Add</button></form>`:''}
+    </div>
+    ${canWrite?`<div class="tact"><button class="x" data-tedit="${esc(t.id)}" aria-label="Edit to-do">✎</button><button class="x" data-tdel="${esc(t.id)}" aria-label="Delete to-do">×</button></div>`:''}
+  </li>`}).join(''):'<p class="empty">🤿 No to-dos yet. Add one below.</p>';
+  $$('#tasks [data-k]').forEach(el=>{if(el.dataset.k in keep)el.value=keep[el.dataset.k];if(el.dataset.k===act)el.focus()});
 }
 $('#tasks').addEventListener('click',async e=>{
   if(!db)return;
@@ -586,8 +675,25 @@ $('#tasks').addEventListener('click',async e=>{
     try{await db.collection('tasks').doc(t.id).update({done,doneBy:done?me:'',doneAt:done?new Date().toISOString():''});setStatus(done?'Ticked off. Everyone can see it.':'To-do re-opened')}catch(err){tk.disabled=false;refused(err)}
     return;
   }
+  const ed=e.target.closest('[data-tedit]');if(ed){tEdit=ed.dataset.tedit;renderTodos();$('#tasks form.tedit input[name=title]')?.focus();return}
+  if(e.target.closest('[data-tcancel]')){tEdit=null;renderTodos();return}
+  const cd=e.target.closest('[data-tcdel]');
+  if(cd){const t=tasks.find(x=>x.id===cd.dataset.tcdel);if(!t)return;if(cd.dataset.sure!=='1'){cd.dataset.sure='1';cd.textContent='Delete?';return}
+    const comments=(t.comments||[]).filter((_,ix)=>ix!==Number(cd.dataset.ix));try{await db.collection('tasks').doc(t.id).update({comments});setStatus('Note deleted')}catch(err){refused(err)}return}
   const d=e.target.closest('[data-tdel]');
   if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}try{await db.collection('tasks').doc(d.dataset.tdel).delete();setStatus('To-do deleted')}catch(err){refused(err)}}
+});
+$('#tasks').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>(f.elements[n]?.value||'').trim();
+  const t=tasks.find(x=>x.id===f.dataset.id);if(!t)return;
+  if(f.classList.contains('tedit')){
+    if(!g('title'))return;
+    try{await db.collection('tasks').doc(t.id).update({who:g('who').slice(0,40),emoji:g('emoji').slice(0,8),title:g('title').slice(0,200),note:g('note').slice(0,500),due:g('due').slice(0,60)});tEdit=null;setStatus('To-do updated');renderTodos()}catch(err){refused(err)}
+  }else if(f.classList.contains('tnote')){
+    const text=g('text');if(!text)return;f.elements.text.value='';
+    const comments=[...(t.comments||[]),{text:text.slice(0,1000),by:me,at:new Date().toISOString()}].slice(-100);
+    try{await db.collection('tasks').doc(t.id).update({comments});setStatus('Note added')}catch(err){f.elements.text.value=text;refused(err)}
+  }
 });
 $('#tform').addEventListener('submit',async e=>{
   e.preventDefault();if(!db||!canWrite)return;
@@ -603,11 +709,11 @@ $('#tform').addEventListener('submit',async e=>{
 function renderLinks(){
   const ok=u=>/^https:\/\//i.test(String(u||''));
   const ls=[...links].sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||String(a.title).localeCompare(String(b.title)));
-  $('#links').innerHTML=ls.length?ls.map(l=>`<li class="link"><div>${ok(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`:`<b>${esc(l.title)}</b>`}${l.cat?`<span class="cat">${esc(l.cat)}</span>`:''}<small>${esc(l.url)}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div>${canWrite?`<button class="x" data-dell="${esc(l.id)}" aria-label="Delete link">×</button>`:''}</li>`).join(''):'<p class="empty">No links yet.</p>';
+  $('#linkList').innerHTML=ls.length?ls.map(l=>`<li class="link"><div>${ok(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`:`<b>${esc(l.title)}</b>`}${l.cat?`<span class="cat">${esc(l.cat)}</span>`:''}<small>${esc(l.url)}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div>${canWrite?`<button class="x" data-dell="${esc(l.id)}" aria-label="Delete link">×</button>`:''}</li>`).join(''):'<p class="empty">No links yet.</p>';
 }
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();let url=g('url');if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:');
   try{await db.collection('links').add({title:g('title').slice(0,120)||url.slice(0,120),url:url.slice(0,500),cat:g('cat'),note:g('note').slice(0,300),by:me,at:new Date().toISOString()});f.reset();setStatus('Link added')}catch(err){refused(err)}});
-$('#links').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
+$('#linkList').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
 
 // ================= IDEAS =================
 // shrink a photo so it fits in the database (about 1200px, ~150KB)
@@ -625,7 +731,7 @@ function renderIdeas(){
   $('#ifilters').innerHTML=ideas.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
   const ok=u=>/^https:\/\//i.test(String(u||''));
   const list=ideas.filter(i=>ifilter==='All'||i.cat===ifilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(b.at).localeCompare(String(a.at)));
-  $('#ideas').innerHTML=list.length?list.map(i=>{const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
+  $('#ideaList').innerHTML=list.length?list.map(i=>{const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
     return `<li class="idea"><div><div class="ttl"><h3>${esc(i.title)}</h3>${i.cat?`<span class="cat">${esc(i.cat)}</span>`:''}${i.where?`<span class="chip">📍 ${esc(i.where)}</span>`:''}</div>
     ${i.note?`<p>${esc(i.note)}</p>`:''}${Array.isArray(i.imgs)&&i.imgs.length?`<div class="ipics">${i.imgs.filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)).map(x=>`<img src="${x}" alt="Photo for ${esc(i.title)}" data-zoom>`).join('')}</div>`:''}${ok(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
     <button class="vote" data-vote="${esc(i.id)}" aria-pressed="${mine}"${canWrite?'':' disabled'}>👍 ${v.length}${v.length?` <span>${esc(v.map(n=>n===me?'you':n).join(', '))}</span>`:''}</button>${canWrite&&(i.imgs||[]).length<3?`<label class="addpic">+ Add photo<input type="file" accept="image/*" data-addpic="${esc(i.id)}"></label>`:''}

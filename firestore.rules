@@ -54,13 +54,14 @@ service cloud.firestore {
     match /tasks/{taskId} {
       allow read: if true;
       allow delete: if true;
-      allow create, update: if request.resource.data.keys().hasOnly(['who','emoji','title','note','due','order','done','doneBy','doneAt','at','addedBy'])
+      allow create, update: if request.resource.data.keys().hasOnly(['who','emoji','title','note','due','order','done','doneBy','doneAt','at','addedBy','comments'])
         && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
         && request.resource.data.done is bool
         && str(request.resource.data, 'who', 40) && str(request.resource.data, 'emoji', 16)
         && str(request.resource.data, 'note', 500) && str(request.resource.data, 'due', 60)
         && str(request.resource.data, 'doneBy', 40) && str(request.resource.data, 'doneAt', 40)
-        && str(request.resource.data, 'at', 40) && str(request.resource.data, 'addedBy', 40);
+        && str(request.resource.data, 'at', 40) && str(request.resource.data, 'addedBy', 40)
+        && (!('comments' in request.resource.data) || (request.resource.data.comments is list && request.resource.data.comments.size() <= 100));
     }
 
     match /ideas/{ideaId} {
