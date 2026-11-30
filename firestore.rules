@@ -63,6 +63,17 @@ service cloud.firestore {
         && str(request.resource.data, 'at', 40) && str(request.resource.data, 'addedBy', 40);
     }
 
+    match /ideas/{ideaId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['title','cat','where','url','note','votes','by','at'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 120
+        && str(request.resource.data, 'cat', 40) && str(request.resource.data, 'where', 80)
+        && str(request.resource.data, 'url', 500) && str(request.resource.data, 'note', 500)
+        && (!('votes' in request.resource.data) || (request.resource.data.votes is list && request.resource.data.votes.size() <= 10))
+        && common(request.resource.data);
+    }
+
     // One-off flags so the starting data is only copied in once.
     match /meta/{flag} {
       allow read: if true;

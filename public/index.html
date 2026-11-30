@@ -174,6 +174,26 @@ ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 form.add{display:grid;gap:10px;margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:16px}
 form.add h2{font-size:18px}
 .g3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.6fr) minmax(0,1.6fr);gap:10px}
+/* ideas */
+.ideas{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.idea h3{font-size:19px}
+.idea .ttl{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.idea p{margin:6px 0 0;white-space:pre-wrap}
+.idea a{color:var(--seatext);font-weight:700;overflow-wrap:anywhere}
+.idea small{display:block;font-size:13px;color:var(--mute);margin-top:6px}
+.vote{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Karla,sans-serif;cursor:pointer;margin-top:10px}
+.vote[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#fff}
+.vote span{font-weight:500}
+.ifilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+h2.sec{font-size:20px;margin:30px 0 10px;color:var(--seatext)}
+.from{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.from li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px}
+.from button{background:none;border:0;padding:0;text-align:left;font:700 16px Karla,sans-serif;color:var(--ink);cursor:pointer}
+.from small{display:block;color:var(--mute);font-size:13px}
+form.iform{display:grid;gap:10px;margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sea2)}
+form.iform h2{font-size:18px}
+form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
 /* who-are-you */
 #pick{position:fixed;inset:0;background:rgba(6,30,33,.72);display:grid;place-items:center;padding:20px;z-index:20}
 #pick .card{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px}
@@ -204,6 +224,7 @@ form.add h2{font-size:18px}
       <a href="#diary" data-tab="diary">Diary</a>
       <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
+      <a href="#ideas" data-tab="ideas">Ideas</a>
       <a href="#links" data-tab="links">Handy links</a>
     </nav>
   </div>
@@ -250,6 +271,25 @@ form.add h2{font-size:18px}
   </form>
 </div></main>
 
+<main class="band" id="view-ideas" hidden><div class="wrap">
+  <form class="iform" id="iform">
+    <h2>Add an idea</h2>
+    <div class="g2">
+      <label>Idea<input name="title" required maxlength="120" placeholder="e.g. Sunset at Promthep Cape"></label>
+      <label>Type<select name="cat"><option>Activity</option><option>Place</option><option>Food &amp; drink</option><option>Stay</option><option>Nightlife</option><option>Other</option></select></label>
+      <label>Where (optional)<input name="where" maxlength="80" placeholder="e.g. Phuket, Koh Lipe"></label>
+      <label>Link (optional)<input name="url" type="text" inputmode="url" autocapitalize="off" maxlength="500" placeholder="https://…"></label>
+    </div>
+    <label>Note (optional)<input name="note" maxlength="500" placeholder="Why it's good, rough cost, best day for it"></label>
+    <div class="row"><button class="btn go" type="submit">Add idea</button></div>
+  </form>
+  <div class="ifilters" id="ifilters"></div>
+  <ul class="ideas" id="ideas"></ul>
+  <h2 class="sec">Also in the diary</h2>
+  <p class="fine" style="margin-top:0">Suggested bookings and days marked "Idea". Tap one to open that day.</p>
+  <ul class="from" id="fromDiary"></ul>
+</div></main>
+
 <main class="band" id="view-links" hidden><div class="wrap">
   <form class="lform" id="lform">
     <h2>Add a link</h2>
@@ -282,7 +322,7 @@ const store = { get(){ try { return localStorage.getItem('trip-name') } catch(e)
 let me = store.get(); if (!NAMES.includes(me)) me = null;
 let canWrite = false; // true once we're connected and a name is picked
 let connected = false;
-const updateWrite = () => { canWrite = connected && !!me; $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; };
+const updateWrite = () => { canWrite = connected && !!me; $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; $('#iform').hidden = !canWrite; };
 $('#names').innerHTML = NAMES.map(n => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('');
 $('#whoSel').innerHTML = [...NAMES, 'Everyone'].map(n => `<option>${esc(n)}</option>`).join('');
 function showMe() {
@@ -326,7 +366,7 @@ const SOURCES=['Email','WhatsApp','Friend','Website','Other'];
 // nights that don't need a bed: night of 14 Jan is the overnight flight, 15 Jan is home
 const NOBED=new Set(['2027-01-14','2027-01-15']);
 const openSet=new Set();
-let bfilter='all',links=[],days={},notes=[],bookings=[],tasks=[],form=null,filter='all',got={d:0,n:0,b:0,l:0,t:0};
+let ideas=[],ifilter='All',bfilter='all',links=[],days={},notes=[],bookings=[],tasks=[],form=null,filter='all',got={d:0,n:0,b:0,l:0,t:0,i:0};
 const todayKey=new Date().toISOString().slice(0,10);
 const when=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}catch(e){return''}};
 const dayNotes=k=>notes.filter(n=>n.day===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
@@ -561,16 +601,55 @@ $('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canW
   try{await db.collection('links').add({title:g('title').slice(0,120)||url.slice(0,120),url:url.slice(0,500),cat:g('cat'),note:g('note').slice(0,300),by:me,at:new Date().toISOString()});f.reset();setStatus('Link added')}catch(err){refused(err)}});
 $('#links').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
 
+// ================= IDEAS =================
+const ICATS=['Activity','Place','Food & drink','Stay','Nightlife','Other'];
+function renderIdeas(){
+  if($('#view-ideas').hidden)return;
+  const used=ICATS.filter(c=>ideas.some(i=>i.cat===c));
+  $('#ifilters').innerHTML=ideas.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
+  const ok=u=>/^https:\/\//i.test(String(u||''));
+  const list=ideas.filter(i=>ifilter==='All'||i.cat===ifilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(b.at).localeCompare(String(a.at)));
+  $('#ideas').innerHTML=list.length?list.map(i=>{const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
+    return `<li class="idea"><div><div class="ttl"><h3>${esc(i.title)}</h3>${i.cat?`<span class="cat">${esc(i.cat)}</span>`:''}${i.where?`<span class="chip">📍 ${esc(i.where)}</span>`:''}</div>
+    ${i.note?`<p>${esc(i.note)}</p>`:''}${ok(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
+    <button class="vote" data-vote="${esc(i.id)}" aria-pressed="${mine}"${canWrite?'':' disabled'}>👍 ${v.length}${v.length?` <span>${esc(v.map(n=>n===me?'you':n).join(', '))}</span>`:''}</button>
+    <small>${i.by?`Added by ${esc(who(i.by))}`:''}${i.at?` · ${esc(when(i.at))}`:''}</small></div>
+    ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete idea">×</button>`:''}</li>`}).join(''):`<p class="empty">${ideas.length?'No ideas of this type yet.':'No ideas yet. Add the first one above.'}</p>`;
+  const sb=bookings.filter(b=>b.status==='suggested').sort((a,b)=>String(a.start).localeCompare(String(b.start)));
+  const idays=DAYS.map(key).filter(k=>days[k]&&days[k].status==='idea'&&days[k].activity);
+  const items=[...sb.map(b=>({k:isDate(b.start)?b.start:K0,t:b.name,s:`Suggested booking · ${fk(b.start)}${b.cost?' · '+b.cost:''}`,tag:'Booking'})),
+    ...idays.map(k=>({k,t:`${days[k].place||'Idea'}: ${days[k].activity||'Nothing planned yet'}`,s:`Idea day · ${fk(k)}`,tag:'Day'}))].sort((a,b)=>a.k.localeCompare(b.k));
+  $('#fromDiary').innerHTML=items.length?items.map(x=>`<li><span class="bk suggested">${x.tag}</span><div><button data-goday="${x.k}">${esc(x.t)}</button><small>${esc(x.s)}</small></div></li>`).join(''):'<p class="empty">Nothing marked as an idea in the diary.</p>';
+}
+$('#view-ideas').addEventListener('click',async e=>{
+  const f=e.target.closest('[data-if]');if(f){ifilter=f.dataset.if;renderIdeas();return}
+  const g=e.target.closest('[data-goday]');if(g){location.hash='#diary';if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+g.dataset.goday);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},80);return}
+  if(!db)return;
+  const v=e.target.closest('[data-vote]');
+  if(v){if(!me){$('#pick').hidden=false;return}const i=ideas.find(x=>x.id===v.dataset.vote);if(!i)return;const cur=Array.isArray(i.votes)?i.votes:[];const votes=cur.includes(me)?cur.filter(n=>n!==me):[...cur,me].slice(0,10);v.disabled=true;
+    try{await db.collection('ideas').doc(i.id).update({votes})}catch(err){v.disabled=false;refused(err)}return}
+  const d=e.target.closest('[data-idel]');
+  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}try{await db.collection('ideas').doc(d.dataset.idel).delete();setStatus('Idea deleted')}catch(err){refused(err)}}
+});
+$('#iform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!canWrite)return;
+  const f=e.target,g=n=>f.elements[n].value.trim();
+  if(!g('title'))return;
+  let url=g('url');if(url){if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:')}
+  try{await db.collection('ideas').add({title:g('title').slice(0,120),cat:g('cat'),where:g('where').slice(0,80),url:url.slice(0,500),note:g('note').slice(0,500),votes:[me],by:me,at:new Date().toISOString()});
+    f.reset();setStatus('Idea added')}catch(err){refused(err)}
+});
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','links'];
+const TABS=['diary','bookings','todos','ideas','links'];
 function route(){
   const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){render();renderBookings();renderTodos();renderLinks()}
+function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderLinks()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -596,12 +675,13 @@ showMe();route();
     await seedOnce(fs,fdb);
     db=wrapDb(fs,fdb);connected=true;updateWrite();renderAll();
     const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);
-    const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
+    const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t&&got.i){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
     const fail=err=>{console.error(err);clearTimeout(timer);setStatus('Trip data unavailable right now')};
-    db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render()},fail);
+    db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render();renderIdeas()},fail);
     db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render()},fail);
-    db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings()},fail);
+    db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
