@@ -218,6 +218,30 @@ h2.sec{font-size:20px;margin:30px 0 10px;color:var(--seatext)}
 form.iform{display:grid;gap:10px;margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sea2)}
 form.iform h2{font-size:18px}
 form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+/* crew panel */
+.crewband{padding:20px max(5vw,16px) 0}
+.crew{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.3fr);gap:14px;margin:0 0 16px}
+.crew>div{border-radius:18px;padding:16px 18px;background:var(--card);border:1px solid var(--line)}
+.count{background:linear-gradient(140deg,#0c3a6b,#3a1e78 70%,#7a1f86)!important;color:#fff;border:0!important;position:relative;overflow:hidden}
+.count b{display:block;font:700 54px/1 Sora,sans-serif;margin-top:4px}
+.count span{color:#e3d9ff;font-weight:700}
+.count small{display:block;color:#cfdcf5;margin-top:6px}
+.count::after{content:"🤿";position:absolute;right:12px;bottom:6px;font-size:40px;opacity:.9}
+.crew h3{font-size:16px;margin:0 0 10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.crew h3 small{font:500 13px Karla,sans-serif;color:var(--mute)}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.board li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center}
+.board .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 15px Sora,sans-serif;color:#fff}
+.board b{display:block}.board small{display:block;color:var(--mute);font-size:13px}
+.board .pts{font:700 18px Sora,sans-serif;color:var(--sun)}
+.board .sbar{grid-column:2/4;height:6px;border-radius:999px;background:var(--sea2);overflow:hidden;margin-top:-4px}
+.board .sbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--aqua),var(--sun))}
+.qotd #qText{margin:0 0 10px;font:700 18px/1.3 Sora,sans-serif}
+.qotd form{display:flex;gap:8px}
+.qotd .fine{margin:8px 0 0}
+.qotd .another{background:none;border:0;color:var(--seatext);font:700 13px Karla,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
+@media(max-width:860px){.crew{grid-template-columns:1fr 1fr}.crew .qotd{grid-column:1/-1}}
+@media(max-width:560px){.crew{grid-template-columns:1fr}.count b{font-size:44px}}
 /* who-are-you */
 #pick{position:fixed;inset:0;background:rgba(6,16,40,.78);display:grid;place-items:center;padding:20px;z-index:20}
 #pick .card{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px}
@@ -307,7 +331,15 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </header>
 <svg class="wave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1200v8c-100 18-200 18-300 6s-200-12-300 2-200 16-300 4S100-2 0 10z" fill="#3a1e78" opacity=".18"/></svg>
 
-<div id="view-diary"><div class="bar"><div class="wrap">
+<div id="view-diary"><div class="crewband"><div class="wrap">
+  <section class="crew" aria-label="Trip crew">
+    <div class="count" id="countdown"></div>
+    <div><h3>Crew scoreboard <small>points for adding stuff</small></h3><ul class="board" id="board"></ul></div>
+    <div class="qotd"><h3>Question of the day <button class="another" id="qNext" type="button">another one</button></h3><p id="qText"></p>
+      <form id="qForm"><input name="a" maxlength="120" placeholder="Your answer…" aria-label="Your answer"><button class="btn go" type="submit">Add</button></form>
+      <p class="fine" id="qHint">Your answer goes into Ideas for everyone to 👍. +3 points.</p></div>
+  </section>
+</div></div><div class="bar"><div class="wrap">
   <button class="seg" data-f="all" aria-pressed="true">All days</button>
   <button class="seg" data-f="clash" aria-pressed="false">Double bookings</button>
   <button class="seg" data-f="nobed" aria-pressed="false">No bed booked</button>
@@ -771,6 +803,47 @@ $('#iform').addEventListener('submit',async e=>{
     f.reset();setStatus('Idea added')}catch(err){refused(err)}
 });
 
+// ================= CREW PANEL =================
+const TRIP_START=new Date('2026-12-15T12:50:00Z'),TRIP_END=new Date('2027-01-15T18:55:00Z');
+const COLORS={Brian:'#1559a8',Eoin:'#0e9f8f',Joanna:'#d4247a'};
+const QS=[
+ ['Which DJ can\'t you miss at EDC?','Nightlife'],['One dish you HAVE to eat in Thailand?','Food & drink'],['Best dive site you\'ve heard about?','Activity'],
+ ['Rooftop bar we should hit in Bangkok?','Nightlife'],['Dream New Year\'s Eve plan?','Nightlife'],['A beach you want to see?','Place'],
+ ['Street food market worth a detour?','Food & drink'],['Something you\'ve never done that you want to try?','Activity'],
+ ['Best sunset spot?','Place'],['Island we haven\'t thought of?','Place'],['Massage, spa or retreat tip?','Stay'],['Song that has to be on the trip playlist?','Other']];
+let qOff=0;
+const dayIdx=()=>Math.floor(Date.now()/864e5);
+function renderCountdown(){
+  const now=Date.now();let html;
+  if(now<TRIP_START){const d=Math.ceil((TRIP_START-now)/864e5);html=`<span>Phuket in</span><b>${d}</b><span>${d===1?'day':'days'}</span><small>${d<=7?'Pack the reef-safe sun cream 🧴':'Plenty of time to add ideas and 👍 them'}</small>`}
+  else if(now<TRIP_END){const d=Math.floor((now-TRIP_START)/864e5)+1;html=`<span>Day</span><b>${d}</b><span>of 32 in Thailand</span><small>Add today's highlights to the diary 📸</small>`}
+  else html=`<span>That's a wrap</span><b>🏝️</b><small>Back home. Look back over the diary.</small>`;
+  $('#countdown').innerHTML=html;
+}
+function renderBoard(){
+  const P={};NAMES.forEach(n=>P[n]={pts:0,c:{idea:0,note:0,book:0,tick:0,vote:0,day:0,link:0}});
+  const add=(n,k,v)=>{if(P[n]){P[n].pts+=v;P[n].c[k]++}};
+  ideas.forEach(i=>{add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
+  notes.forEach(n=>add(n.by,'note',1));
+  bookings.forEach(b=>add(b.by,'book',3));
+  links.forEach(l=>add(l.by,'link',2));
+  Object.values(days).forEach(d=>add(d.by,'day',2));
+  tasks.forEach(t=>{if(t.done)add(t.doneBy,'tick',5);(t.comments||[]).forEach(c=>add(c.by,'note',1));if(t.addedBy)add(t.addedBy,'idea',1)});
+  const TITLES={idea:'💡 Idea machine',note:'📝 Chief scribe',book:'🏨 The booker',tick:'✅ Mission crusher',vote:'🪩 Hype squad',day:'🗺️ Route master',link:'🔗 Link wizard'};
+  const rows=NAMES.map(n=>{const c=P[n].c;const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return {n,pts:P[n].pts,title:top&&top[1]>0?TITLES[top[0]]:'🫧 Still under water'}}).sort((a,b)=>b.pts-a.pts);
+  const max=Math.max(1,...rows.map(r=>r.pts));
+  $('#board').innerHTML=rows.map((r,i)=>`<li><span class="av" style="background:${COLORS[r.n]||'#555'}">${esc(r.n[0])}</span><div><b>${esc(r.n)}${i===0&&r.pts>0?' 👑':''}${r.n===me?' <small style="display:inline">(you)</small>':''}</b><small>${r.title}</small></div><span class="pts">${r.pts}</span><span class="sbar"><i style="width:${Math.round(r.pts/max*100)}%"></i></span></li>`).join('');
+}
+function renderQ(){const q=QS[(dayIdx()+qOff)%QS.length];$('#qText').textContent=q[0];$('#qForm').hidden=!canWrite;$('#qHint').hidden=!canWrite}
+$('#qNext').addEventListener('click',()=>{qOff++;renderQ()});
+$('#qForm').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!canWrite)return;const a=e.target.elements.a.value.trim();if(!a)return;
+  const q=QS[(dayIdx()+qOff)%QS.length];
+  try{await db.collection('ideas').add({title:a.slice(0,120),cat:q[1],where:'',url:'',note:`Answer to "${q[0]}"`,votes:[me],by:me,at:new Date().toISOString()});
+    e.target.reset();setStatus('Added to Ideas. +3 points!');qOff++;renderQ()}catch(err){refused(err)}
+});
+function renderCrew(){renderCountdown();renderBoard();renderQ()}
+
 // ================= tabs =================
 const TABS=['diary','bookings','todos','ideas','links'];
 function route(){
@@ -780,7 +853,7 @@ function route(){
   if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderLinks()}
+function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderLinks();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -808,12 +881,12 @@ showMe();route();
     const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);
     const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t&&got.i){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
     const fail=err=>{console.error(err);clearTimeout(timer);setStatus('Trip data unavailable right now')};
-    db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render();renderIdeas()},fail);
-    db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render()},fail);
-    db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas()},fail);
-    db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks()},fail);
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas()},fail);
-    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats()},fail);
+    db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render();renderIdeas();renderBoard()},fail);
+    db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render();renderBoard()},fail);
+    db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
+    db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderBoard()},fail);
+    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
     showNotice('<p class="notice">Couldn\'t connect to the trip data. Check your internet connection and reload.</p>');
