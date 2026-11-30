@@ -1,0 +1,72 @@
+rules_version = '2';
+// There is no login: anyone with the link can read and edit the trip.
+// These rules only accept trip-shaped data and block everything else in the database.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function str(d, f, max) {
+      return !(f in d) || (d[f] is string && d[f].size() <= max);
+    }
+    function common(d) {
+      return str(d, 'by', 40) && str(d, 'at', 40);
+    }
+
+    match /days/{dayId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if dayId.matches('20[0-9]{2}-[0-9]{2}-[0-9]{2}')
+        && request.resource.data.keys().hasOnly(['place','stay','activity','tag','status','by','at'])
+        && str(request.resource.data, 'place', 120) && str(request.resource.data, 'stay', 200)
+        && str(request.resource.data, 'activity', 2000) && str(request.resource.data, 'tag', 120)
+        && str(request.resource.data, 'status', 20) && common(request.resource.data);
+    }
+
+    match /notes/{noteId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['day','text','by','at'])
+        && str(request.resource.data, 'day', 10) && str(request.resource.data, 'text', 2000)
+        && common(request.resource.data);
+    }
+
+    match /bookings/{bookingId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['kind','name','start','end','status','source','people','ref','amount','toPay','currency','cost','cancelBy','notes','by','at'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 200
+        && str(request.resource.data, 'kind', 20) && str(request.resource.data, 'start', 10)
+        && str(request.resource.data, 'end', 10) && str(request.resource.data, 'status', 20)
+        && str(request.resource.data, 'source', 20) && str(request.resource.data, 'ref', 80)
+        && str(request.resource.data, 'currency', 5) && str(request.resource.data, 'cost', 120)
+        && str(request.resource.data, 'cancelBy', 10) && str(request.resource.data, 'notes', 2000)
+        && common(request.resource.data);
+    }
+
+    match /links/{linkId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['title','url','cat','note','by','at'])
+        && str(request.resource.data, 'title', 120) && str(request.resource.data, 'url', 500)
+        && str(request.resource.data, 'cat', 40) && str(request.resource.data, 'note', 300)
+        && common(request.resource.data);
+    }
+
+    match /tasks/{taskId} {
+      allow read: if true;
+      allow delete: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['who','emoji','title','note','due','order','done','doneBy','doneAt','at','addedBy'])
+        && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 200
+        && request.resource.data.done is bool
+        && str(request.resource.data, 'who', 40) && str(request.resource.data, 'emoji', 16)
+        && str(request.resource.data, 'note', 500) && str(request.resource.data, 'due', 60)
+        && str(request.resource.data, 'doneBy', 40) && str(request.resource.data, 'doneAt', 40)
+        && str(request.resource.data, 'at', 40) && str(request.resource.data, 'addedBy', 40);
+    }
+
+    // One-off flags so the starting data is only copied in once.
+    match /meta/{flag} {
+      allow read: if true;
+      allow create: if true;
+    }
+  }
+}

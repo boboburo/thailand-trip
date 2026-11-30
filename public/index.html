@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b5d63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thailand">
+<title>Thailand trip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c1416);--ink:light-dark(#10282b,#e6f0ef);--mute:light-dark(#5b6f71,#93a8a7);
+--sea:light-dark(#0b5d63,#0a3f44);--sea2:light-dark(#e5f2f1,#122427);--line:light-dark(#d7e4e3,#20373a);
+--sun:#ff5a36;--sunsoft:light-dark(#fff0eb,#3a1f18);--card:light-dark(#ffffff,#111d20);--ok:light-dark(#0b7a55,#5fd1a4);--oksoft:light-dark(#dff5ec,#123327);
+--seatext:light-dark(#0b5d63,#7fd0c9)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+header.band{background:var(--sea);color:#f2fbfa;padding-bottom:28px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);font-weight:700}
+.sub{margin:8px 0 0;color:#bfe3e0;font-size:17px}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.me{border:0;color:#fff;font:700 15px Karla,sans-serif;cursor:pointer;min-height:40px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14)}
+.me u{text-decoration-thickness:1px;font-weight:500;color:#bfe3e0;margin-left:6px}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:22px 0 0}
+.stats div{font-size:15px;color:#bfe3e0}.stats b{display:block;font:700 26px Sora,sans-serif;color:#fff}
+.stats .alarm,.stats .jump{cursor:pointer}.stats .alarm b{color:#ffd2c7}
+.ribbon{display:flex;gap:0;overflow-x:auto;margin-top:26px;padding:4px 0 10px;scroll-snap-type:x proximity}
+.stop{flex:none;scroll-snap-align:start;background:none;border:0;color:#fff;text-align:left;cursor:pointer;padding:0 18px 0 0;min-height:44px;font:inherit;position:relative}
+.stop::before{content:"";display:block;height:4px;background:rgba(255,255,255,.28);margin:0 -18px 10px 0}
+.stop::after{content:"";position:absolute;left:0;top:-4px;width:12px;height:12px;border-radius:50%;background:var(--sun);border:2px solid var(--sea)}
+.stop.empty::after{background:rgba(255,255,255,.4)}
+.stop span{display:block;font-weight:700;font-size:15px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis}
+.stop small{display:block;font-size:13px;color:#bfe3e0;white-space:nowrap}
+.stop:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
+.tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12)}
+.tabs a[aria-current=page]{background:#fff;color:#0b5d63}
+.tabs .n{font-size:12px;background:var(--sun);color:#fff;border-radius:999px;padding:1px 7px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px Karla,sans-serif;cursor:pointer}
+.seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.status{margin-left:auto;font-size:14px;color:var(--mute)}
+main.band{padding-top:20px}
+h2.month{font-size:22px;margin:28px 0 12px;color:var(--seatext)}
+.day{display:grid;grid-template-columns:84px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;overflow:hidden;scroll-margin-top:70px}
+.day.today{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.day.hl{border:2px solid var(--sun)}
+.day.hl .date{background:var(--sun);color:#fff;border-right-color:transparent}.day.hl .date span{color:#ffe6de}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--sun);color:#fff;white-space:nowrap}
+.date{background:var(--sea2);padding:16px 10px;text-align:center;border-right:1px dashed var(--line)}
+.date b{display:block;font:700 34px/1 Sora,sans-serif}
+.date span{display:block;font-size:14px;color:var(--mute)}
+.body{padding:14px 18px}
+.top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.top h3{font-size:20px;font-weight:700}
+.top h3.blank{color:var(--mute);font-weight:600}
+.chip{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sea2);color:var(--mute);white-space:nowrap}
+.chip.booked{background:var(--oksoft);color:var(--ok)}
+.chip.planned{background:var(--sea2);color:var(--ink)}
+.chip.idea{background:var(--sunsoft);color:var(--sun)}
+dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:6px 20px;margin:10px 0 0}
+dt{font-size:13px;color:var(--mute);font-weight:700}
+dd{margin:0;white-space:pre-wrap}
+dd.need{color:var(--sun);font-weight:700}
+dd.okbed{color:var(--ok);font-weight:700}
+.notes{list-style:none;margin:12px 0 0;padding:0;border-top:1px solid var(--line)}
+.notes li{padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.notes p{margin:0;flex:1;white-space:pre-wrap}
+.notes small,.meta{font-size:13px;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.foot .meta{margin-right:auto}
+.btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px Karla,sans-serif;cursor:pointer}
+.btn.go{background:var(--sun);border-color:var(--sun);color:#fff}
+.btn.warn{color:#d92d20;border-color:#d92d20}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;min-width:36px;min-height:36px;font-size:18px}
+form.note{display:flex;gap:8px;margin-top:10px}
+input,select,textarea{font:16px Karla,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:100%;min-height:44px}
+textarea{min-height:72px;resize:vertical}
+form.edit{display:grid;gap:10px}
+form.edit label,form.bform label,form.lform label,form.add label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:var(--sunsoft);border-radius:12px;padding:12px 16px;margin:0 0 16px}
+.empty{color:var(--mute);padding:20px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:14px;color:var(--mute);margin:0 0 14px}
+.bk{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.bk.confirmed{background:var(--oksoft);color:var(--ok)}
+.bk.suggested{background:transparent;color:var(--mute);border:1.5px dashed var(--mute)}
+.bk.clashk{background:#d92d20;color:#fff}
+.bk.out{background:var(--sea2);color:var(--mute)}
+.bks{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.bk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--sea2)}
+.bk-row.suggested{background:transparent;border:1.5px dashed var(--line)}
+.bk-row.clash{background:light-dark(#fdecea,#3b1512);outline:2px solid #d92d20}
+.bk-row.out{padding:6px 12px;opacity:.8}
+.bk-row b{display:block}.bk-row small{display:block;font-size:13px;color:var(--mute)}
+.bk-row small.cx{color:var(--ok)}.bk-row small.cx.soon{color:#d92d20;font-weight:700}
+.bk-row small.bn{white-space:pre-wrap;color:var(--ink)}
+.day.clash{border:2px solid #d92d20}.day.clash .date{background:#d92d20;color:#fff}.day.clash .date span{color:#ffe1dd}
+.clashbar{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#d92d20;color:#fff}
+.warnbar{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--sunsoft);color:var(--ink);font-size:15px}
+form.bform{display:grid;gap:10px;margin-top:12px;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+form.bform h4{margin:0;font:700 16px Sora,sans-serif}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+fieldset.st{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:0}
+fieldset.st legend{font-size:13px;font-weight:700;color:var(--mute);padding:0 4px}
+label.radio{display:flex!important;gap:8px;align-items:center;font-size:15px!important;color:var(--ink)!important;font-weight:500!important;min-height:36px}
+label.radio input{width:auto;min-height:0}
+details.bd{margin-top:4px}
+details.bd summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--seatext);min-height:32px;display:flex;align-items:center;gap:6px;list-style:none}
+details.bd summary::-webkit-details-marker{display:none}
+details.bd summary::before{content:"";width:0;height:0;border-left:6px solid currentColor;border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .15s}
+details.bd[open] summary::before{transform:rotate(90deg)}
+/* bookings */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:0 0 18px}
+.sum div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--card)}
+.sum b{display:block;font:700 24px Sora,sans-serif;font-variant-numeric:tabular-nums}
+.sum span{font-size:14px;color:var(--mute)}
+.sum .alert{border-color:#d92d20}.sum .alert b{color:#d92d20}
+.bfilters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.scroll{overflow-x:auto}
+table.bt{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
+.bt th{text-align:left;font-size:13px;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:2px solid var(--line);white-space:nowrap}
+.bt td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.bt td.num,.bt th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bt td.dt{white-space:nowrap}
+.bt tr.sugg td{color:var(--mute)}
+.bt tr.clashr td:first-child{box-shadow:inset 4px 0 0 #d92d20}
+.bt tfoot td{font-weight:700;border-top:2px solid var(--line);border-bottom:0}
+.bt .bname b{display:block}.bt .bname small{display:block;color:var(--mute);font-size:13px}
+.flag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:#d92d20;color:#fff;margin-top:4px}
+.dl.soon{color:#d92d20;font-weight:700}.dl.past{color:var(--mute);text-decoration:line-through}
+.linkbtn{background:none;border:0;color:var(--seatext);font:700 14px Karla,sans-serif;cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
+.fine{font-size:14px;color:var(--mute);margin-top:12px}
+/* links */
+.links{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.link a{font:700 18px Sora,sans-serif;color:var(--seatext);text-decoration:none;overflow-wrap:anywhere}
+.link a:hover{text-decoration:underline}
+.link small{display:block;font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.link p{margin:4px 0 0}
+.cat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--sea2);color:var(--mute);margin-left:6px;vertical-align:middle}
+form.lform{display:grid;gap:10px;margin:0 0 18px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--sea2)}
+form.lform h2{font-size:18px}
+/* to-dos */
+.tprog{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px;background:var(--card)}
+.tprog .r{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tprog b{font:700 30px Sora,sans-serif}
+.tprog span{color:var(--mute)}
+.due{display:inline-block;padding:4px 12px;border-radius:999px;background:var(--sea2);font-weight:700;font-size:14px}
+.due.late{background:var(--sun);color:#fff}
+.meter{height:14px;border-radius:999px;background:var(--sea2);overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;width:0;background:var(--sun);border-radius:999px}
+.meter.full i{background:#3fc18e}
+ul.tasks{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.task{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;border-radius:16px;border:2px dashed var(--sun);background:var(--sunsoft)}
+.task.done{border:2px solid var(--ok);background:var(--oksoft)}
+.tick{width:48px;height:48px;border-radius:12px;border:3px solid var(--sun);background:var(--card);cursor:pointer;display:grid;place-items:center;padding:0;color:#fff;font:700 28px/1 Karla,sans-serif}
+.task.done .tick{background:var(--ok);border-color:var(--ok)}
+.tick:disabled{cursor:default}
+.who{font:700 13px Karla,sans-serif;color:var(--mute)}
+.task h2{font-size:20px;margin:2px 0 4px}
+.task.done h2{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
+.task p{margin:0;white-space:pre-wrap}
+.donebar{margin-top:8px;font-weight:700;color:var(--ok)}
+.openbar{margin-top:8px;font-size:14px;color:var(--mute)}
+form.add{display:grid;gap:10px;margin-top:28px;padding:16px;border:1px solid var(--line);border-radius:16px}
+form.add h2{font-size:18px}
+.g3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,.6fr) minmax(0,1.6fr);gap:10px}
+/* who-are-you */
+#pick{position:fixed;inset:0;background:rgba(6,30,33,.72);display:grid;place-items:center;padding:20px;z-index:20}
+#pick .card{background:var(--card);color:var(--ink);border-radius:20px;padding:24px;max-width:380px;width:100%;display:grid;gap:12px}
+#pick h2{font-size:24px}
+#pick p{margin:0;color:var(--mute)}
+#pick .names{display:grid;gap:10px;margin-top:6px}
+#pick .names button{min-height:54px;border-radius:14px;border:2px solid var(--sea);background:var(--bg);color:var(--ink);font:700 19px Sora,sans-serif;cursor:pointer}
+#pick .names button:hover{background:var(--sea);color:#fff}
+@media(max-width:600px){.day{grid-template-columns:64px minmax(0,1fr)}.date b{font-size:26px}dl{grid-template-columns:1fr}.status{width:100%;margin:0}.body{padding:12px 14px}.g2,.g3{grid-template-columns:1fr}.bk-row{grid-template-columns:minmax(0,1fr) auto}.bk-row .bk{grid-column:1/-1;justify-self:start}.task{grid-template-columns:auto minmax(0,1fr)}.task .x{grid-column:2;justify-self:end}}
+@media(prefers-reduced-motion:no-preference){.day{transition:box-shadow .2s}.day.flash{box-shadow:0 0 0 3px var(--sun)}.meter i{transition:width .5s ease}.task{transition:background .3s,border-color .3s}}
+</style>
+</head>
+<body>
+<div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="card">
+    <h2 id="pickTitle">Who are you?</h2>
+    <p>Pick your name once. This phone will remember it, so your changes and ticks show as yours.</p>
+    <div class="names" id="names"></div>
+  </div>
+</div>
+<header class="band">
+  <div class="wrap">
+    <div class="toprow"><h1>Thailand trip</h1><button class="me" id="me" hidden></button></div>
+    <p class="sub">Phuket 15 Dec 2026 → home 15 Jan 2027. Fill in days, add bookings, tick off to-dos and leave notes. Everyone sees changes straight away.</p>
+    <div class="stats" id="stats"></div>
+    <nav class="ribbon" id="ribbon" aria-label="Route"></nav>
+    <nav class="tabs" aria-label="Pages">
+      <a href="#diary" data-tab="diary">Diary</a>
+      <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
+      <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
+      <a href="#links" data-tab="links">Handy links</a>
+    </nav>
+  </div>
+</header>
+
+<div id="view-diary"><div class="bar"><div class="wrap">
+  <button class="seg" data-f="all" aria-pressed="true">All days</button>
+  <button class="seg" data-f="clash" aria-pressed="false">Double bookings</button>
+  <button class="seg" data-f="nobed" aria-pressed="false">No bed booked</button>
+  <button class="seg" data-f="sugg" aria-pressed="false">Suggestions</button>
+  <button class="seg" data-f="notes" aria-pressed="false">Has notes</button>
+  <span class="status">Connecting…</span>
+</div></div>
+<main class="band"><div class="wrap">
+  <p class="legend"><span class="bk confirmed">Confirmed</span> booked, with a confirmation email <span class="bk suggested">Suggested</span> an idea from WhatsApp, a friend or a website, not booked <span class="bk clashk">Double booked</span> two confirmed beds on the same night</p>
+  <div class="noticebox"></div>
+  <div id="list"></div>
+</div></main></div>
+
+<main class="band" id="view-bookings" hidden><div class="wrap">
+  <div class="sum" id="bsum"></div>
+  <div class="bfilters"><button class="seg" data-bf="all" aria-pressed="true">All</button><button class="seg" data-bf="confirmed" aria-pressed="false">Confirmed</button><button class="seg" data-bf="suggested" aria-pressed="false">Suggested</button></div>
+  <div class="scroll"><table class="bt" id="btable"></table></div>
+  <p class="fine">Totals count confirmed bookings only. "Still to pay" is the amount due at the property or on the day. Add or change prices with the Edit button on a booking.</p>
+</div></main>
+
+<main class="band" id="view-todos" hidden><div class="wrap">
+  <div class="noticebox"></div>
+  <div class="tprog">
+    <div class="r"><b id="tcount">–</b><span id="tcountTxt">Loading tasks…</span><span class="due" id="due">Due Tuesday 1 Dec, morning</span></div>
+    <div class="meter" id="meter"><i id="tbar"></i></div>
+  </div>
+  <p class="status" style="margin:0 0 14px">Connecting…</p>
+  <ul class="tasks" id="tasks"></ul>
+  <form class="add" id="tform">
+    <h2>Add a to-do</h2>
+    <div class="g3">
+      <label>Who<select name="who" id="whoSel"></select></label>
+      <label>Emoji<input name="emoji" maxlength="8" placeholder="e.g. 🎟️"></label>
+      <label>What needs doing<input name="title" required maxlength="200" placeholder="e.g. Buy EDC tickets"></label>
+    </div>
+    <label>Note (optional)<input name="note" maxlength="500" placeholder="Any details"></label>
+    <button class="btn go" type="submit">Add to-do</button>
+  </form>
+</div></main>
+
+<main class="band" id="view-links" hidden><div class="wrap">
+  <form class="lform" id="lform">
+    <h2>Add a link</h2>
+    <div class="g2">
+      <label>Name<input name="title" required placeholder="e.g. 12Go – ferries and buses"></label>
+      <label>Web address<input name="url" type="url" required placeholder="https://…"></label>
+      <label>Category<select name="cat"><option>Transport</option><option>Stays</option><option>Diving</option><option>Events</option><option>Money &amp; visas</option><option>Other</option></select></label>
+      <label>Note (optional)<input name="note" placeholder="What it's for"></label>
+    </div>
+    <div class="row"><button class="btn go" type="submit">Add link</button></div>
+  </form>
+  <ul class="links" id="links"></ul>
+</div></main>
+
+<script type="module">
+// ================= Settings you can change =================
+const NAMES = ['Brian', 'Eoin', 'Joanna'];
+const TODO_DUE = new Date('2026-12-01T12:00:00Z');
+const SDK = 'https://www.gstatic.com/firebasejs/11.0.2';
+// ============================================================
+
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setStatus = t => $$('.status').forEach(el => el.textContent = t);
+const showNotice = html => $$('.noticebox').forEach(el => el.innerHTML = html);
+const store = { get(){ try { return localStorage.getItem('trip-name') } catch(e) { return null } }, set(v){ try { localStorage.setItem('trip-name', v) } catch(e) {} } };
+
+// ---------- who are you ----------
+let me = store.get(); if (!NAMES.includes(me)) me = null;
+let canWrite = false; // true once we're connected and a name is picked
+let connected = false;
+const updateWrite = () => { canWrite = connected && !!me; $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; };
+$('#names').innerHTML = NAMES.map(n => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('');
+$('#whoSel').innerHTML = [...NAMES, 'Everyone'].map(n => `<option>${esc(n)}</option>`).join('');
+function showMe() {
+  $('#me').hidden = !me;
+  $('#me').innerHTML = me ? `You're ${esc(me)}<u>change</u>` : '';
+  if (me) $('#whoSel').value = me;
+  updateWrite(); renderAll();
+}
+$('#names').addEventListener('click', e => { const b = e.target.closest('[data-name]'); if (!b) return; me = b.dataset.name; store.set(me); $('#pick').hidden = true; showMe(); });
+$('#me').addEventListener('click', () => { $('#pick').hidden = false; });
+if (!me) $('#pick').hidden = false;
+const who = id => id ? (id === me ? 'you' : id) : '';
+
+// ---------- small Firestore wrapper (same shape the Claude version used) ----------
+let db = null;
+function wrapDb(fs, fdb) {
+  return { collection(name) {
+    const col = fs.collection(fdb, name);
+    return {
+      doc: id => ({ set: d => fs.setDoc(fs.doc(fdb, name, id), d), update: d => fs.updateDoc(fs.doc(fdb, name, id), d), delete: () => fs.deleteDoc(fs.doc(fdb, name, id)) }),
+      add: d => fs.addDoc(col, d),
+      onSnapshot: (cb, err) => fs.onSnapshot(col, s => cb({ docs: s.docs.map(x => ({ id: x.id, exists: true, data: () => x.data() })), metadata: s.metadata }), err)
+    };
+  } };
+}
+function refused(err) { console.error(err); setStatus('Could not save, try again'); }
+
+// ================= DIARY =================
+const DAYS=[];for(let i=0;i<32;i++)DAYS.push(new Date(Date.UTC(2026,11,15+i)));
+const key=d=>d.toISOString().slice(0,10);
+const K0=key(DAYS[0]),K1=key(DAYS[31]);
+const addDays=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return key(d)};
+const fmt=(d,o)=>d.toLocaleDateString('en-GB',{...o,timeZone:'UTC'});
+const fk=k=>{try{return fmt(new Date(k+'T00:00:00Z'),{day:'numeric',month:'short'})}catch(e){return k}};
+const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)&&n>=0?Math.round(n*100)/100:''};
+const money=(n,c)=>`${c||'THB'} ${Number(n).toLocaleString('en-GB',{maximumFractionDigits:2})}`;
+const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+const STATUS={booked:'Booked',planned:'Planned',idea:'Idea'};
+const KINDS={stay:'Stay',travel:'Travel',activity:'Activity'};
+const SOURCES=['Email','WhatsApp','Friend','Website','Other'];
+// nights that don't need a bed: night of 14 Jan is the overnight flight, 15 Jan is home
+const NOBED=new Set(['2027-01-14','2027-01-15']);
+const openSet=new Set();
+let bfilter='all',links=[],days={},notes=[],bookings=[],tasks=[],form=null,filter='all',got={d:0,n:0,b:0,l:0,t:0};
+const todayKey=new Date().toISOString().slice(0,10);
+const when=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}catch(e){return''}};
+const dayNotes=k=>notes.filter(n=>n.day===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+
+// a stay covers the nights start..end-1; travel/activity cover start..end inclusive
+function covers(b,k){if(!isDate(b.start))return false;const e=isDate(b.end)?b.end:null;
+  if(b.kind==='stay'){const last=e&&e>b.start?addDays(e,-1):b.start;return k>=b.start&&k<=last}
+  return k>=b.start&&k<=(e&&e>=b.start?e:b.start)}
+const onDay=k=>bookings.filter(b=>covers(b,k)).sort((a,b)=>(a.kind===b.kind?0:a.kind==='stay'?-1:1)||String(a.start).localeCompare(String(b.start)));
+const checkouts=k=>bookings.filter(b=>b.kind==='stay'&&b.end===k&&b.status==='confirmed');
+const confStays=k=>onDay(k).filter(b=>b.kind==='stay'&&b.status==='confirmed');
+const isClash=k=>confStays(k).length>1;
+const hasBed=k=>NOBED.has(k)||confStays(k).length>0;
+const hasSugg=k=>onDay(k).some(b=>b.status==='suggested');
+function nightOf(b,k){if(b.kind!=='stay'||!isDate(b.end))return'';const n=Math.round((new Date(b.end)-new Date(b.start))/864e5),i=Math.round((new Date(k)-new Date(b.start))/864e5)+1;return n>1?`night ${i} of ${n}`:'1 night'}
+function segments(){const segs=[];for(const d of DAYS){const k=key(d);const p=String(days[k]?.place||'').trim();const last=segs[segs.length-1];if(last&&last.place===p)last.end=d;else segs.push({place:p,start:d,end:d,k})}return segs}
+
+function bookingForm(k,b){
+  b=b||{kind:'stay',start:k,end:addDays(k,1),status:'suggested',source:'WhatsApp'};
+  const src=SOURCES.includes(b.source)?b.source:(b.source?'Other':'WhatsApp');
+  return `<form class="bform" data-k="${k}" data-id="${esc(b.id||'')}">
+    <h4>${b.id?'Edit booking':'Add a booking'}</h4>
+    <div class="g2">
+      <label>Type<select name="kind">${Object.entries(KINDS).map(([a,t])=>`<option value="${a}"${a===b.kind?' selected':''}>${t}</option>`).join('')}</select></label>
+      <label>Name<input name="name" required value="${esc(b.name)}" placeholder="Hotel, ferry, tour…"></label>
+      <label>From<input type="date" name="start" required min="${K0}" max="${K1}" value="${esc(b.start)}"></label>
+      <label>To (check-out for stays)<input type="date" name="end" min="${K0}" max="${K1}" value="${esc(b.end)}"></label>
+    </div>
+    <fieldset class="st"><legend>Status</legend>
+      <label class="radio"><input type="radio" name="status" value="confirmed"${b.status==='confirmed'?' checked':''}> Confirmed (booked and paid or reserved)</label>
+      <label class="radio"><input type="radio" name="status" value="suggested"${b.status!=='confirmed'?' checked':''}> Suggested (idea, not booked)</label>
+    </fieldset>
+    <div class="g2">
+      <label>Where it came from<select name="source">${SOURCES.map(s=>`<option${s===src?' selected':''}>${s}</option>`).join('')}</select></label>
+      <label>Number of people<input name="people" type="number" min="1" max="30" inputmode="numeric" value="${esc(b.people)}"></label>
+      <label>Booking ref<input name="ref" value="${esc(b.ref)}" placeholder="Anyone with the link can see this"></label>
+      <label>Total price<input name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(b.amount)}"></label>
+      <label>Still to pay<input name="toPay" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(b.toPay)}"></label>
+      <label>Currency<select name="currency">${['THB','EUR','GBP','USD','MYR'].map(c=>`<option${c===(b.currency||'THB')?' selected':''}>${c}</option>`).join('')}</select></label>
+      <label>Price note<input name="cost" value="${esc(b.cost)}" placeholder="e.g. cash on arrival"></label>
+      <label>Free cancellation until<input type="date" name="cancelBy" value="${esc(b.cancelBy)}"></label>
+    </div>
+    <label>Notes<textarea name="notes" placeholder="Who's in, links, details">${esc(b.notes)}</textarea></label>
+    <div class="row"><button class="btn go" type="submit">Save booking</button><button class="btn" type="button" data-cancel>Cancel</button>${b.id?`<button class="btn warn" type="button" data-delb="${esc(b.id)}">Delete</button>`:''}</div>
+  </form>`;
+}
+
+function bookingRow(b,k,clash){
+  const ppl=Number(b.people)>0?`${Number(b.people)} ${Number(b.people)===1?'person':'people'}`:'';
+  const meta=[b.kind==='stay'?nightOf(b,k):(KINDS[b.kind]||''),ppl,b.source&&b.status==='suggested'?`via ${b.source}`:'',b.ref?`ref ${b.ref}`:'',b.cost].filter(Boolean).map(esc).join(' · ');
+  const cancel=b.cancelBy&&b.status==='confirmed'?`<small class="cx${b.cancelBy<=addDays(todayKey,7)?' soon':''}">Free cancellation until ${esc(fk(b.cancelBy))}</small>`:'';
+  return `<li class="bk-row ${b.status==='confirmed'?'confirmed':'suggested'}${clash&&b.kind==='stay'&&b.status==='confirmed'?' clash':''}">
+    <span class="bk ${b.status==='confirmed'?'confirmed':'suggested'}">${b.status==='confirmed'?'Confirmed':'Suggested'}</span>
+    <div><b>${esc(b.name)}</b><small>${meta}</small>${cancel}${b.notes?`<details class="bd" data-oid="${esc(b.id+'|'+k)}"${openSet.has(b.id+'|'+k)?' open':''}><summary>${/ferry/i.test(b.name)?'Show ferry times':b.kind==='activity'?'Show times and prices':'Details'}</summary><small class="bn">${esc(b.notes)}</small></details>`:''}</div>
+    ${canWrite?`<button class="x" data-editb="${esc(b.id)}" data-k="${k}" aria-label="Edit booking">✎</button>`:''}
+  </li>`;
+}
+
+function dayView(d){
+  const k=key(d),v=days[k]||{},ns=dayNotes(k),st=STATUS[v.status]?v.status:'',bs=onDay(k),clash=isClash(k),co=checkouts(k).filter(b=>!covers(b,k));
+  const date=`<div class="date"><b>${fmt(d,{day:'numeric'})}</b><span>${fmt(d,{weekday:'short'})}</span><span>${fmt(d,{month:'short'})}</span></div>`;
+  if(form&&form.type==='day'&&form.k===k){
+    return `<article class="day" id="d-${k}">${date}<div class="body"><form class="edit" data-k="${k}">
+      <label>Where<input name="place" value="${esc(v.place)}" placeholder="e.g. Koh Phi Phi"></label>
+      <label>Staying (plan)<input name="stay" value="${esc(v.stay)}" placeholder="Hotel, boat, raft house…"></label>
+      <label>Doing<textarea name="activity" placeholder="Plans for the day">${esc(v.activity)}</textarea></label>
+      <label>Highlight (optional)<input name="tag" value="${esc(v.tag)}" placeholder="e.g. EDC Thailand, Birthday"></label>
+      <label>Status<select name="status">${Object.entries(STATUS).map(([a,b])=>`<option value="${a}"${a===(st||'idea')?' selected':''}>${b}</option>`).join('')}</select></label>
+      <div class="row"><button class="btn go" type="submit">Save day</button><button class="btn" type="button" data-cancel>Cancel</button></div>
+    </form></div></article>`;
+  }
+  const cs=confStays(k);
+  const clashHtml=clash?`<p class="clashbar"><b>Double booked:</b> ${cs.map(b=>esc(b.name)).join(' and ')} are both confirmed for this night. Cancel one.</p>`:'';
+  const overlap=!clash&&cs.length&&bs.some(b=>b.kind==='stay'&&b.status==='suggested')?`<p class="warnbar">A suggested stay overlaps the confirmed booking for this night.</p>`:'';
+  const stayDd=cs.length?`<dd class="okbed">${cs.map(b=>esc(b.name)).join(' + ')}</dd>`:(NOBED.has(k)?`<dd>${v.stay?esc(v.stay):'Overnight flight / home'}</dd>`:`<dd class="need">${v.stay?esc(v.stay)+' (not booked)':'No bed booked'}</dd>`);
+  const bookHtml=bs.length||co.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}${co.map(b=>`<li class="bk-row out"><span class="bk out">Check-out</span><div><b>${esc(b.name)}</b></div></li>`).join('')}</ul>`:'';
+  const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
+  const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
+  return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}" id="d-${k}">${date}<div class="body">
+    <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}</div>
+    ${clashHtml}${overlap}
+    <dl><div><dt>Bed tonight</dt>${stayDd}</div><div><dt>Doing</dt><dd>${v.activity?esc(v.activity):'—'}</dd></div></dl>
+    ${bookHtml}${bform}
+    ${notesHtml}
+    ${canWrite?`<form class="note" data-k="${k}"><input name="text" placeholder="Add a note, idea or link…" aria-label="Add a note for ${esc(fk(k))}"><button class="btn" type="submit">Add</button></form>`:''}
+    <div class="foot"><span class="meta">${v.by?`Updated by ${esc(who(v.by))} · ${esc(when(v.at))}`:''}</span>${canWrite?`<button class="btn" data-addb="${k}">Add booking</button><button class="btn" data-edit="${k}">Edit day</button>`:''}</div>
+  </div></article>`;
+}
+
+function renderStats(){
+  const nights=DAYS.map(key).filter(k=>!NOBED.has(k));
+  const beds=nights.filter(k=>confStays(k).length).length,clashes=nights.filter(isClash).length,sugg=bookings.filter(b=>b.status==='suggested').length;
+  const openT=tasks.filter(t=>!t.done).length;
+  $('#stats').innerHTML=`<div><b>${beds}/${nights.length}</b>nights with a confirmed bed</div><div class="${clashes?'alarm':''}"><b>${clashes}</b>double-booked ${clashes===1?'night':'nights'}</div><div><b>${sugg}</b>suggestions</div><div class="jump" data-jump="todos"><b>${openT}</b>to-dos open</div>`;
+  $('#todoN').hidden=!openT;$('#todoN').textContent=openT;
+}
+
+function render(){
+  renderStats();
+  $('#ribbon').innerHTML=segments().map(s=>{const r=s.start===s.end?fmt(s.start,{day:'numeric',month:'short'}):`${fmt(s.start,{day:'numeric',month:'short'})} – ${fmt(s.end,{day:'numeric',month:'short'})}`;return `<button class="stop${s.place?'':' empty'}" data-go="${s.k}"><span>${s.place?esc(s.place):'Open days'}</span><small>${r}</small></button>`}).join('');
+  const keep={};$$('#list form').forEach(f=>{for(const el of f.elements)if(el.name&&el.type!=='radio')keep[f.className+f.dataset.k+el.name]=el.value});
+  const act=document.activeElement,actId=act&&act.form?act.form.className+act.form.dataset.k+act.name:null;
+  let html='',lastM='';
+  for(const d of DAYS){const k=key(d),open=form&&form.k===k;
+    if(!open){if(filter==='nobed'&&hasBed(k))continue;if(filter==='clash'&&!isClash(k))continue;if(filter==='sugg'&&!hasSugg(k))continue;if(filter==='notes'&&!dayNotes(k).length)continue}
+    const m=fmt(d,{month:'long',year:'numeric'});if(m!==lastM){html+=`<h2 class="month">${m}</h2>`;lastM=m}
+    html+=dayView(d)}
+  $('#list').innerHTML=html||`<p class="empty">${filter==='clash'?'No double bookings. Nice.':'No days match this filter.'}</p>`;
+  $$('#list form').forEach(f=>{for(const el of f.elements){const id=f.className+f.dataset.k+el.name;if(el.name&&el.type!=='radio'&&id in keep)el.value=keep[id];if(id===actId)el.focus()}});
+}
+
+function setFilter(f){filter=f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
+function openForm(f){form=f;render();const el=document.querySelector(`#d-${f.k} form.${f.type==='day'?'edit':'bform'} input:not([type=hidden])`);if(el){el.focus();el.closest('form').scrollIntoView({block:'nearest'})}}
+
+$('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f)});
+$('#ribbon').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(location.hash&&location.hash!=='#diary'){location.hash='#diary'}if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+b.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},50)});
+$('#stats').addEventListener('click',e=>{if(e.target.closest('.alarm')){location.hash='#diary';setFilter('clash')}if(e.target.closest('[data-jump]'))location.hash='#todos'});
+$('#list').addEventListener('click',async e=>{
+  const t=e.target;
+  const ed=t.closest('[data-edit]');if(ed)return openForm({type:'day',k:ed.dataset.edit});
+  const ab=t.closest('[data-addb]');if(ab)return openForm({type:'booking',k:ab.dataset.addb,id:null});
+  const eb=t.closest('[data-editb]');if(eb)return openForm({type:'booking',k:eb.dataset.k,id:eb.dataset.editb});
+  if(t.closest('[data-cancel]')){const k=form&&form.k;form=null;render();document.getElementById('d-'+k)?.scrollIntoView({block:'nearest'});return}
+  const db2=t.closest('[data-delb]');if(db2&&db){const btn=db2;if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Tap again to delete';return}try{await db.collection('bookings').doc(btn.dataset.delb).delete();form=null;render()}catch(err){refused(err)}return}
+  const del=t.closest('[data-del]');if(del&&db){try{await db.collection('notes').doc(del.dataset.del).delete()}catch(err){refused(err)}}
+});
+$('#list').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.bd')){if(d.open)openSet.add(d.dataset.oid);else openSet.delete(d.dataset.oid)}},true);
+$('#list').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,k=f.dataset.k;if(!db||!canWrite)return;
+  const g=n=>(f.elements[n]?.value||'').trim();
+  if(f.classList.contains('edit')){
+    const data={place:g('place').slice(0,120),stay:g('stay').slice(0,200),activity:g('activity').slice(0,2000),tag:g('tag').slice(0,120),status:g('status'),by:me,at:new Date().toISOString()};
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Saving…';
+    try{await db.collection('days').doc(k).set(data);days[k]=data;form=null;setStatus('Saved');render()}catch(err){btn.disabled=false;btn.textContent='Save day';refused(err)}
+  }else if(f.classList.contains('bform')){
+    const start=g('start');let end=g('end');const kind=g('kind');
+    if(!g('name')||!isDate(start)){setStatus('Add a name and a start date');return}
+    if(end&&end<start){setStatus('End date is before the start date');return}
+    if(kind==='stay'&&(!end||end===start))end=addDays(start,1);
+    const data={kind,name:g('name').slice(0,200),start,end,status:f.elements.status.value==='confirmed'?'confirmed':'suggested',source:g('source'),people:Math.max(0,Math.min(30,parseInt(g('people'),10)||0))||'',ref:g('ref').slice(0,80),amount:num(g('amount')),toPay:num(g('toPay')),currency:g('currency')||'THB',cost:g('cost').slice(0,80),cancelBy:g('cancelBy'),notes:g('notes').slice(0,2000),by:me,at:new Date().toISOString()};
+    const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Saving…';
+    try{const id=f.dataset.id;if(id)await db.collection('bookings').doc(id).set(data);else await db.collection('bookings').add(data);form=null;setStatus('Booking saved');render()}catch(err){btn.disabled=false;btn.textContent='Save booking';refused(err)}
+  }else{
+    const t=g('text');if(!t)return;f.elements.text.value='';
+    try{await db.collection('notes').add({day:k,text:t.slice(0,2000),by:me,at:new Date().toISOString()})}catch(err){f.elements.text.value=t;refused(err)}
+  }
+});
+
+// ================= BOOKINGS & COSTS =================
+function stayClash(b){if(b.kind!=='stay'||b.status!=='confirmed')return false;for(let k=b.start;covers(b,k);k=addDays(k,1)){if(isClash(k))return true}return false}
+function sumBy(list,f){const o={};for(const b of list){const v=Number(b[f]);if(b[f]!==''&&b[f]!=null&&isFinite(v)){const c=b.currency||'THB';o[c]=(o[c]||0)+v}}return o}
+const sumTxt=o=>Object.keys(o).length?Object.entries(o).map(([c,n])=>money(n,c)).join(' + '):'—';
+function renderBookings(){
+  if($('#view-bookings').hidden)return;
+  const all=[...bookings].sort((a,b)=>String(a.start).localeCompare(String(b.start))||String(a.name).localeCompare(String(b.name)));
+  const conf=all.filter(b=>b.status==='confirmed');
+  const clashes=conf.filter(stayClash);
+  const upcoming=conf.filter(b=>isDate(b.cancelBy)&&b.cancelBy>=todayKey).sort((a,b)=>a.cancelBy.localeCompare(b.cancelBy));
+  const nx=upcoming[0];
+  $('#bsum').innerHTML=`<div><span>Confirmed total</span><b>${esc(sumTxt(sumBy(conf,'amount')))}</b><span>${conf.length} confirmed bookings</span></div>
+  <div><span>Still to pay</span><b>${esc(sumTxt(sumBy(conf,'toPay')))}</b><span>due at the property or on the day</span></div>
+  <div class="${clashes.length?'alert':''}"><span>Double-booked stays</span><b>${clashes.length}</b><span>${clashes.length?esc(sumTxt(sumBy(clashes,'amount')))+' tied up in clashes':'none, nice'}</span></div>
+  <div><span>Next free-cancellation deadline</span><b>${nx?esc(fk(nx.cancelBy)):'—'}</b><span>${nx?esc(nx.name):'nothing coming up'}</span></div>`;
+  const rows=all.filter(b=>bfilter==='all'||b.status===bfilter);
+  const dates=b=>{if(!isDate(b.start))return'';if(b.kind==='stay'&&isDate(b.end)){const n=Math.round((new Date(b.end)-new Date(b.start))/864e5);return `${fk(b.start)} → ${fk(b.end)}<br><small>${n} night${n===1?'':'s'}</small>`}return isDate(b.end)&&b.end!==b.start?`${fk(b.start)} – ${fk(b.end)}`:fk(b.start)};
+  const dl=b=>{if(!isDate(b.cancelBy)||b.status!=='confirmed')return'—';const c=b.cancelBy<todayKey?'past':b.cancelBy<=addDays(todayKey,14)?'soon':'';return `<span class="dl ${c}">${esc(fk(b.cancelBy))}</span>`};
+  const cur=b=>b.currency||'THB';
+  $('#btable').innerHTML=`<thead><tr><th>Dates</th><th>Booking</th><th class="num">People</th><th class="num">Total</th><th class="num">Still to pay</th><th>Free cancellation until</th><th>Status</th></tr></thead>
+  <tbody>${rows.map(b=>`<tr class="${b.status==='confirmed'?'':'sugg'}${stayClash(b)?' clashr':''}">
+    <td class="dt">${dates(b)}</td>
+    <td class="bname"><b>${esc(b.name)}</b><small>${esc(KINDS[b.kind]||'')}${b.cost?' · '+esc(b.cost):''}</small>${stayClash(b)?'<span class="flag">Double booked</span>':''}${canWrite?`<br><button class="linkbtn" data-goedit="${esc(b.id)}">Edit</button>`:''}</td>
+    <td class="num">${Number(b.people)>0?Number(b.people):'—'}</td>
+    <td class="num">${b.amount!==''&&b.amount!=null?esc(money(b.amount,cur(b))):'—'}</td>
+    <td class="num">${b.toPay!==''&&b.toPay!=null?esc(money(b.toPay,cur(b))):'—'}</td>
+    <td>${dl(b)}</td>
+    <td><span class="bk ${b.status==='confirmed'?'confirmed':'suggested'}">${b.status==='confirmed'?'Confirmed':'Suggested'}</span></td>
+  </tr>`).join('')||'<tr><td colspan="7" class="empty">No bookings yet.</td></tr>'}</tbody>
+  ${bfilter!=='suggested'?`<tfoot><tr><td></td><td>Confirmed total</td><td></td><td class="num">${esc(sumTxt(sumBy(conf,'amount')))}</td><td class="num">${esc(sumTxt(sumBy(conf,'toPay')))}</td><td></td><td></td></tr></tfoot>`:''}`;
+}
+$('#view-bookings').addEventListener('click',e=>{
+  const f=e.target.closest('[data-bf]');if(f){bfilter=f.dataset.bf;$$('[data-bf]').forEach(x=>x.setAttribute('aria-pressed',x===f));renderBookings();return}
+  const g=e.target.closest('[data-goedit]');if(g){const b=bookings.find(x=>x.id===g.dataset.goedit);if(!b)return;const k=b.start<K0?K0:b.start>K1?K1:b.start;location.hash='#diary';route();if(filter!=='all')setFilter('all');openForm({type:'booking',k,id:b.id})}
+});
+
+// ================= TO-DOS =================
+const whenT=s=>{try{return new Date(s).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return''}};
+function renderTodos(){
+  const ts=[...tasks].sort((a,b)=>(Number(a.order)||99)-(Number(b.order)||99)||String(a.at).localeCompare(String(b.at)));
+  const done=ts.filter(t=>t.done).length;
+  $('#tcount').textContent=ts.length?`${done}/${ts.length}`:'0';
+  $('#tcountTxt').textContent=!ts.length?'No to-dos yet':done===ts.length?'All done 🎉':`${ts.length-done} still to do`;
+  $('#tbar').style.width=ts.length?`${Math.round(done/ts.length*100)}%`:'0';
+  $('#meter').classList.toggle('full',ts.length>0&&done===ts.length);
+  $('#due').classList.toggle('late',Date.now()>TODO_DUE.getTime()&&done<ts.length);
+  $('#tasks').innerHTML=ts.length?ts.map(t=>`<li class="task${t.done?' done':''}">
+    <button class="tick" data-tick="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="${t.done?'Untick':'Tick'}: ${esc(t.title)}"${canWrite?'':' disabled'}>${t.done?'✓':''}</button>
+    <div><span class="who">${esc(t.emoji||'')} ${esc(t.who||'')}${t.due?' · due '+esc(t.due):''}</span><h2>${esc(t.title)}</h2>${t.note?`<p>${esc(t.note)}</p>`:''}
+    ${t.done?`<div class="donebar">✅ Done${t.doneBy?' · ticked by '+esc(who(t.doneBy)):''}${t.doneAt?' · '+esc(whenT(t.doneAt)):''}</div>`:`<div class="openbar">Not done yet. Tick the box when it is.</div>`}</div>
+    ${canWrite?`<button class="x" data-tdel="${esc(t.id)}" aria-label="Delete to-do">×</button>`:''}
+  </li>`).join(''):'<p class="empty">No to-dos yet.</p>';
+}
+$('#tasks').addEventListener('click',async e=>{
+  if(!db)return;
+  const tk=e.target.closest('[data-tick]');
+  if(tk){
+    if(!me){$('#pick').hidden=false;return}
+    const t=tasks.find(x=>x.id===tk.dataset.tick);if(!t)return;
+    const done=!t.done;tk.disabled=true;
+    try{await db.collection('tasks').doc(t.id).update({done,doneBy:done?me:'',doneAt:done?new Date().toISOString():''});setStatus(done?'Ticked off. Everyone can see it.':'To-do re-opened')}catch(err){tk.disabled=false;refused(err)}
+    return;
+  }
+  const d=e.target.closest('[data-tdel]');
+  if(d){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}try{await db.collection('tasks').doc(d.dataset.tdel).delete();setStatus('To-do deleted')}catch(err){refused(err)}}
+});
+$('#tform').addEventListener('submit',async e=>{
+  e.preventDefault();if(!db||!canWrite)return;
+  const f=e.target,g=n=>f.elements[n].value.trim();
+  if(!g('title'))return;
+  try{
+    await db.collection('tasks').add({who:g('who').slice(0,40),emoji:g('emoji').slice(0,8),title:g('title').slice(0,200),note:g('note').slice(0,500),due:'',order:99,done:false,doneBy:'',doneAt:'',at:new Date().toISOString(),addedBy:me});
+    f.elements.title.value='';f.elements.emoji.value='';f.elements.note.value='';setStatus('To-do added');
+  }catch(err){refused(err)}
+});
+
+// ================= LINKS =================
+function renderLinks(){
+  const ok=u=>/^https:\/\//i.test(String(u||''));
+  const ls=[...links].sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||String(a.title).localeCompare(String(b.title)));
+  $('#links').innerHTML=ls.length?ls.map(l=>`<li class="link"><div>${ok(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`:`<b>${esc(l.title)}</b>`}${l.cat?`<span class="cat">${esc(l.cat)}</span>`:''}<small>${esc(l.url)}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div>${canWrite?`<button class="x" data-dell="${esc(l.id)}" aria-label="Delete link">×</button>`:''}</li>`).join(''):'<p class="empty">No links yet.</p>';
+}
+$('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();let url=g('url');if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:');
+  try{await db.collection('links').add({title:g('title').slice(0,120)||url.slice(0,120),url:url.slice(0,500),cat:g('cat'),note:g('note').slice(0,300),by:me,at:new Date().toISOString()});f.reset();setStatus('Link added')}catch(err){refused(err)}});
+$('#links').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
+
+// ================= tabs =================
+const TABS=['diary','bookings','todos','links'];
+function route(){
+  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'diary';
+  for(const x of TABS)$('#view-'+x).hidden=x!==t;
+  $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();
+}
+window.addEventListener('hashchange',route);
+function renderAll(){render();renderBookings();renderTodos();renderLinks()}
+
+// ================= start up =================
+async function seedOnce(fs, fdb){
+  // Copies the trip data across from the Claude version the first time the app runs.
+  const flag=fs.doc(fdb,'meta','seed-v2');
+  if((await fs.getDoc(flag)).exists())return;
+  const seed=await fetch('/seed.json').then(r=>r.json());
+  const b=fs.writeBatch(fdb);
+  b.set(flag,{at:new Date().toISOString()});
+  for(const [col,docs] of Object.entries(seed))for(const [id,data] of Object.entries(docs))b.set(fs.doc(fdb,col,id),data);
+  try{await b.commit()}catch(e){console.warn('seed skipped',e)}
+}
+
+showMe();route();
+(async()=>{
+  try{
+    const [{initializeApp},fs,cfg]=await Promise.all([
+      import(`${SDK}/firebase-app.js`),
+      import(`${SDK}/firebase-firestore.js`),
+      fetch('/__/firebase/init.json').then(r=>{if(!r.ok)throw new Error('no config');return r.json()})
+    ]);
+    const fdb=fs.getFirestore(initializeApp(cfg));
+    await seedOnce(fs,fdb);
+    db=wrapDb(fs,fdb);connected=true;updateWrite();renderAll();
+    const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);
+    const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
+    const fail=err=>{console.error(err);clearTimeout(timer);setStatus('Trip data unavailable right now')};
+    db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render()},fail);
+    db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render()},fail);
+    db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings()},fail);
+    db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks()},fail);
+    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats()},fail);
+  }catch(err){
+    console.error(err);setStatus('Offline');
+    showNotice('<p class="notice">Couldn\'t connect to the trip data. Check your internet connection and reload.</p>');
+  }
+})();
+</script>
+</body>
+</html>

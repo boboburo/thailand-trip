@@ -1,0 +1,70 @@
+{
+  "days": {
+    "2026-12-15": {"activity":"Land 19:50 (EK396 from Dubai). Sleep near the airport / Rassada pier side.","place":"Phuket","status":"booked","stay":""},
+    "2026-12-16": {"activity":"Ferry from Rassada pier (~2 hrs). Dive refresher day 1.","place":"Koh Phi Phi","status":"planned","stay":""},
+    "2026-12-17": {"activity":"Dive refresher day 2. Maya Bay.","place":"Koh Phi Phi","status":"planned","stay":""},
+    "2026-12-18": {"activity":"Viewpoint hike, Bamboo Island.","place":"Koh Phi Phi","status":"planned","stay":""},
+    "2026-12-19": {"activity":"Morning ferry back from Phi Phi, check in at Laguna, then EDC Thailand (second-last day). Rhythm Park, Laguna Phuket, roughly 15:00 to midnight.","place":"Phuket – Laguna","status":"planned","stay":"Laguna / Bang Tao area","tag":"EDC Thailand · Day 2"},
+    "2026-12-20": {"activity":"EDC Thailand, last day. Rhythm Park, Laguna Phuket, roughly 15:00 to midnight.","place":"Phuket – Laguna","status":"planned","stay":"Laguna / Bang Tao area","tag":"EDC Thailand · Final day"},
+    "2026-12-21": {"activity":"NOT DECIDED: Lucy's Flexi Liveaboard option, 21–23 Dec from Khao Lak (pick-up in Khao Lak area). See booking below. Laguna → Khao Lak ~1 hr.","at":"2026-11-29T19:07:56.254Z","by":"Brian","place":"Similan Islands","status":"idea","stay":"Lucy's Flexi Liveaboard? (not decided)","tag":"☐ TO DO: Eoin to confirm liveaboard"},
+    "2026-12-22": {"activity":"NOT DECIDED: diving on Lucy's Flexi Liveaboard (6 dives). Ask about Koh Bon / Koh Tachai / Richelieu Rock.","at":"2026-11-29T19:02:33.970Z","by":"Brian","place":"Similan Islands","status":"idea","stay":"Lucy's Flexi Liveaboard? (not decided)","tag":""},
+    "2026-12-23": {"activity":"Last dives, back to Khao Lak.","place":"Similan Islands","status":"planned","stay":"Liveaboard"},
+    "2026-12-24": {"activity":"Khao Lak → Khao Sok (~1.5 hrs). Christmas Eve on the lake.","place":"Khao Sok","status":"planned","stay":"Cheow Lan Lake raft house"},
+    "2026-12-25": {"activity":"Christmas Day. Jungle trek.","place":"Khao Sok","status":"planned","stay":""},
+    "2026-12-26": {"activity":"A: Surat Thani → Koh Phangan/Samui. B: Phang Nga pier → Koh Yao Noi.","place":"Islands (route A or B)","status":"idea","stay":""},
+    "2026-12-27": {"activity":"A: Ang Thong / Koh Tao day trip. B: James Bond Island, Phang Nga Bay.","place":"Islands (route A or B)","status":"idea","stay":""},
+    "2026-12-28": {"activity":"Island time.","place":"Islands (route A or B)","status":"idea","stay":""},
+    "2026-12-29": {"activity":"Island time.","place":"Islands (route A or B)","status":"idea","stay":""},
+    "2026-12-30": {"activity":"Fly to Bangkok (book early, New Year peak).","place":"Bangkok","status":"planned","stay":""},
+    "2026-12-31": {"activity":"New Year's Eve in Bangkok.","place":"Bangkok","status":"planned","stay":""},
+    "2027-01-01": {"activity":"Retreat week (location and dates TBC).","place":"Retreat","status":"idea","stay":""},
+    "2027-01-02": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-03": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-04": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-05": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-06": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-07": {"activity":"","place":"Retreat","status":"idea","stay":""},
+    "2027-01-08": {"activity":"Fly BKK → Hat Yai or Trang, speedboat from Pak Bara.","place":"Koh Lipe","status":"idea","stay":""},
+    "2027-01-09": {"activity":"","place":"Koh Lipe","status":"idea","stay":""},
+    "2027-01-10": {"activity":"","place":"Koh Lipe","status":"idea","stay":""},
+    "2027-01-11": {"activity":"Lipe → Langkawi ferry, then on to Penang. New Thai entry stamp on return.","place":"Penang","status":"idea","stay":""},
+    "2027-01-12": {"activity":"","place":"Penang","status":"idea","stay":""},
+    "2027-01-13": {"activity":"Fly Penang → Bangkok.","place":"Bangkok","status":"idea","stay":""},
+    "2027-01-14": {"activity":"Evening: head to BKK airport. Flight EK385 departs 01:05 on the 15th.","place":"Bangkok","status":"booked","stay":""},
+    "2027-01-15": {"activity":"Bangkok → Dubai → Dublin (EK385/EK163), lands Dublin 18:55.","place":"Flying home","status":"booked","stay":""}
+  },
+  "bookings": {
+    "am-surin": {"amount":9000,"cancelBy":"","cost":"Card on file with Booking.com","currency":"THB","end":"2026-12-21","kind":"stay","name":"AM Surin Place (Booking.com)","notes":"2 rooms, 3 adults. Choeng Thale.","people":3,"ref":"","source":"Email","start":"2026-12-20","status":"confirmed"},
+    "barakuda-dives-phiphi": {"cancelBy":"","cost":"Refresher 3,200 THB · fun dives 2,700 THB/trip","end":"2026-12-18","kind":"activity","name":"Diving with Barakuda (Teague Newhart), Koh Phi Phi","notes":"Two trips a day, 2 dives each:\n• Morning: meet at the shop 06:45, back about 11:45\n• Afternoon: meet 12:45, back 17:30\nIncludes guide, all gear, basic insurance, lunch/snacks on the boat.\nRefresher package (includes 2 dives) 3,200 THB, then fun dives 2,700 THB per trip.\nMarine park fee, cash at the pier: 600 THB day 1, +200 THB each extra day (3 days = 1,000 THB).\nEquipment session in the shop the day before the first dive. Same guide throughout.\nNot booked yet: tell Teague which days and sessions.","people":1,"ref":"","source":"Email","start":"2026-12-17","status":"suggested"},
+    "ferry-phiphi-rassada": {"cancelBy":"","cost":"Ferry about ฿500–700 one way","end":"2026-12-19","kind":"travel","name":"Ferry Phi Phi (Tonsai Pier) → Rassada Pier: times","notes":"Big ferries (about 2 hrs):\n• 09:00 Chaokoh\n• 11:00 Andaman Wave Master\n• 14:30 Andaman Wave Master / Phi Phi Cruiser\n• 15:00 Chaokoh\nSpeedboats (about 1 hr) run roughly 08:30–15:30.\nEDC starts about 15:00, so the 09:00 or 11:00 ferry leaves time to check in first.\nTimes from 2026 published timetables; check live times and book on 12Go (Handy links).","people":"","ref":"","source":"Website","start":"2026-12-19","status":"suggested"},
+    "ferry-rassada-phiphi": {"cancelBy":"","cost":"Ferry about ฿500–700 one way","end":"2026-12-17","kind":"travel","name":"Ferry Rassada Pier → Phi Phi (Tonsai Pier): times","notes":"Big ferries (about 2 hrs):\n• 08:30 Andaman Wave Master / Phi Phi Cruiser\n• 11:00 Chaokoh\n• 13:30 Phi Phi Cruiser\n• 13:45 Andaman Wave Master / Seatran\n• 15:00 Chaokoh (last ferry, arrives about 17:00)\nSpeedboats (about 1 hr) run roughly 08:30–15:30.\nNo regular boats in the evening. Get to the pier 30–60 min early. Phuket Old Town to the pier is 10–15 min.\nTimes from 2026 published timetables; check live times and book on 12Go (Handy links).","people":"","ref":"","source":"Website","start":"2026-12-16","status":"suggested"},
+    "film-house-phiphi": {"amount":5000,"cancelBy":"2026-12-14","cost":"Balance cash on arrival","currency":"THB","end":"2026-12-19","kind":"stay","name":"Film House, Koh Phi Phi (Hostelworld)","notes":"Standard 4-bed private ensuite, 4 guests. Loh Dalum Bay. Check-in 12:00–18:00.","people":4,"ref":"","source":"Email","start":"2026-12-17","status":"confirmed","toPay":4000},
+    "film-house-phiphi-16": {"amount":1650,"cancelBy":"2026-12-13","cost":"Balance on arrival","currency":"THB","end":"2026-12-17","kind":"stay","name":"Film House, Koh Phi Phi – extra night (Hostelworld)","notes":"Standard twin room, private ensuite, 2 guests.","people":2,"ref":"","source":"Email","start":"2026-12-16","status":"confirmed","toPay":1320},
+    "flight-ek385": {"cancelBy":"","cost":"","end":"2027-01-15","kind":"travel","name":"Emirates EK385/EK163 Bangkok → Dubai → Dublin","notes":"Departs BKK 01:05 on 15 Jan — be at the airport the evening of 14 Jan. Lands Dublin 18:55. Booking is for Brian only.","people":1,"ref":"","source":"Email","start":"2027-01-14","status":"confirmed"},
+    "flight-ek396": {"cancelBy":"","cost":"","end":"2026-12-15","kind":"travel","name":"Emirates EK396 Dubai → Phuket","notes":"Departs 10:35, lands Phuket 19:50. Booking is for Brian only.","people":1,"ref":"","source":"Email","start":"2026-12-15","status":"confirmed"},
+    "keeree-khao-sok": {"amount":15300,"cancelBy":"2026-12-20","cost":"","currency":"THB","end":"2026-12-26","kind":"stay","name":"Keeree Khao Sok River (Booking.com)","notes":"Quadruple room, 3 adults. Check-in 14:00–21:00. After 20 Dec, cancelling costs the first night.","people":3,"ref":"","source":"Email","start":"2026-12-24","status":"confirmed"},
+    "mad-monkey-bkk": {"amount":9355.52,"cancelBy":"2026-12-26","cost":"Balance on arrival","currency":"THB","end":"2027-01-02","kind":"stay","name":"Mad Monkey Bangkok (Hostelworld)","notes":"4-bed mixed dorm ensuite, 2 guests.","people":2,"ref":"","source":"Email","start":"2026-12-30","status":"confirmed","toPay":6174.64},
+    "maya-bay-afternoon": {"amount":"","cancelBy":"","cost":"National park fee ฿400 cash","currency":"THB","end":"2026-12-18","kind":"activity","name":"Afternoon trip to Maya Bay (17 and/or 18 Dec)","notes":"Pick the 17th, the 18th, or both. Each fits after a morning dive trip (back about 11:45).\nAfternoon tours leave from Tonsai (Marlin statue) at about 14:00 or 14:30 and take about 4 hours: Monkey Beach, Viking Cave, Pileh Lagoon, then Maya Bay.\nOr hire a longtail: about ฿1,500 for 3 hours, park fee extra.\nBoatmen say Maya Bay is quieter after 15:00, once the Phuket and Krabi day boats leave.\nPark fee ฿400 per adult in cash at Loh Samah pier (often not included in the tour price).\nAbout 1 hour on the beach. No swimming, knee-deep wading only. Bay open about 07:00–18:00.","people":"","ref":"","source":"Other","start":"2026-12-17","status":"suggested","toPay":""},
+    "norn-talay": {"amount":7746.9,"cancelBy":"","cost":"Nothing paid yet","currency":"THB","end":"2026-12-20","kind":"stay","name":"Norn Talay Surin Beach (Booking.com)","notes":"Deluxe double/twin with sea view, 3 adults.","people":3,"ref":"","source":"Email","start":"2026-12-19","status":"confirmed","toPay":7746.9},
+    "primego-phuket-town": {"amount":855,"cancelBy":"2026-12-08","cost":"","currency":"THB","end":"2026-12-17","kind":"stay","name":"Primego Boutique Hotel, Phuket Town (Booking.com)","notes":"Deluxe King room, 1 adult. Thalang Road, Phuket Town. Check-in 14:30–21:00.","people":1,"ref":"","source":"Email","start":"2026-12-16","status":"confirmed"},
+    "rock-patong": {"amount":12066,"cancelBy":"2026-12-04","cost":"Balance on arrival","currency":"THB","end":"2026-12-21","kind":"stay","name":"The Rock Patong Comfort Stay (Hostelworld)","notes":"Deluxe 3-bed family room, 3 guests. Patong.","people":3,"ref":"","source":"Email","start":"2026-12-19","status":"confirmed","toPay":8446.2},
+    "lucy-liveaboard": {"amount":"","at":"2026-11-29T19:02:50.363Z","by":"Brian","cancelBy":"","cost":"Twin 14,900 / master 15,900 THB pp + extras","currency":"THB","end":"2026-12-23","kind":"stay","name":"Lucy's Flexi Liveaboard, Similans (not decided)","notes":"NOT DECIDED YET. From Jo in the Tomorrowland WhatsApp group (29 Nov).\n21–23 Dec, listed as 2 days / 1 night, 6 dives – check with Lucy how that fits 21–23.\nTwin cabin 14,900 THB pp · Master cabin 15,900 THB pp.\nIncluded: breakfast, lunch, snacks and drinks; pick-up and drop-off in Khao Lak area; professional guide.\nNot included: park fee 1,400 THB; gear 1,000 THB (no dive computer or torch); insurance 400 THB/day.","people":"","ref":"","source":"WhatsApp","start":"2026-12-21","status":"suggested","toPay":""}
+  },
+  "notes": {
+    "n-eoin-liveaboard": {"at":"2026-11-29T19:07:44.298Z","by":"Brian","day":"2026-12-21","text":"☐ ACTION FOR EOIN: confirm Lucy's liveaboard with her (2 days/1 night or full 21–23 Dec, which cabin, pick-up/pier). Eoin: when done, tap Edit day and change the label at the top to “✅ DONE – Eoin confirmed” so everyone can see."},
+    "n-eoin-arrives": {"at":"2026-11-29T18:46:33.840Z","by":"Brian","day":"2026-12-16","text":"eoin arrives"},
+    "n-maya": {"at":"2026-11-29T18:48:43.379Z","by":"Brian","day":"2026-12-18","text":"afternoon mays"},
+    "n-afternoon-dive": {"at":"2026-11-29T18:48:15.615Z","by":"Brian","day":"2026-12-17","text":"giuys want to day afternoon dive"},
+    "n-edc-19": {"at":"2026-11-29T18:51:01.339Z","by":"Brian","day":"2026-12-19","text":"edc tickets to biy"},
+    "n-edc-20": {"at":"2026-11-29T18:51:10.702Z","by":"Brian","day":"2026-12-20","text":"edc tickets to buy"}
+  },
+  "links": {
+    "12go": {"at":"2026-11-27T15:00:00Z","cat":"Transport","note":"Book ferries, buses, trains and transfers around Thailand.","title":"12Go","url":"https://12go.asia/"},
+    "o2-similan": {"at":"2026-11-28T15:01:18.866Z","by":"Brian","cat":"Diving","note":"Similan liveaboard, if that's what it's for","title":"O2 Similan","url":"https://o2similan.com"}
+  },
+  "tasks": {
+    "eoin-liveaboard": {"order":1,"who":"Eoin","emoji":"🤿","title":"Check liveaboard times: Phuket pick-up on 21 Dec, drop back on 24 Dec","note":"Flexi Liveaboard (Aum Scuba, Similans). Flyer says Phuket pick-up is 600 THB. Find out the pick-up time on the 21st and what time we're dropped back in Phuket on the 24th.","at":"2026-11-29T19:45:00Z","due":"Tue 1 Dec, morning","done":false,"doneBy":"","doneAt":""},
+    "brian-accommodation": {"order":2,"who":"Brian","emoji":"🏨","title":"Book Phuket accommodation for 24 and 25 Dec","note":"","at":"2026-11-29T19:45:01Z","due":"Tue 1 Dec, morning","done":false,"doneBy":"","doneAt":""},
+    "joanna-khaosok": {"order":3,"who":"Joanna","emoji":"🌴","title":"Investigate Khao Sok for after that","note":"For after Phuket, from 26 Dec.","at":"2026-11-29T19:45:02Z","due":"Tue 1 Dec, morning","done":false,"doneBy":"","doneAt":""}
+  }
+}
