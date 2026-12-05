@@ -109,6 +109,9 @@ form.edit label,form.bform label,form.lform label,form.add label{font-size:13px;
 .bk-row b{display:block}.bk-row small{display:block;font-size:13px;color:var(--mute)}
 .bk-row small.cx{color:var(--ok)}.bk-row small.cx.soon{color:#d92d20;font-weight:700}
 .bk-row small.bn{white-space:pre-wrap;color:var(--ink)}
+.day.nobed{border:2px dashed #f59e0b;background:repeating-linear-gradient(135deg,light-dark(#fffaf0,#1c1608) 0 14px,var(--card) 14px 28px)}
+.day.nobed:not(.hl):not(.xmas) .date{background:#f59e0b;color:#1b1200;border-right-color:transparent}.day.nobed:not(.hl):not(.xmas) .date span{color:#4a3300}
+.nobedpill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:#f59e0b;color:#1b1200;white-space:nowrap}
 .day.xmas{border:2px solid #c8102e;position:relative;background:linear-gradient(180deg,light-dark(#fff8f2,#1a1410),var(--card) 60%)}
 .day.xmas::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#c8102e 0 14px,#f5c542 14px 20px,#0f7a3d 20px 34px,#f5c542 34px 40px);z-index:1}
 .day.xmas .date{background:linear-gradient(160deg,#c8102e,#8a0b20 55%,#0f5a2e);color:#fff;border-right-color:transparent;position:relative;overflow:hidden}
@@ -614,8 +617,8 @@ function dayView(d){
   const bookHtml=bs.length||co.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}${co.map(b=>`<li class="bk-row out"><span class="bk out">Check-out</span><div><b>${esc(b.name)}</b></div></li>`).join('')}</ul>`:'';
   const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
   const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
-  return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}" id="d-${k}">${date}<div class="body">
-    <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}</div>
+  return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}${!clash&&!hasBed(k)?' nobed':''}" id="d-${k}">${date}<div class="body">
+    <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}${!clash&&!hasBed(k)?'<span class="nobedpill">🛏️ No bed booked</span>':''}</div>
     ${clashHtml}${overlap}
     <dl><div><dt>Bed tonight</dt>${stayDd}</div><div><dt>Doing</dt><dd>${v.activity?esc(v.activity):'—'}</dd></div></dl>
     ${bookHtml}${bform}
