@@ -109,6 +109,12 @@ form.edit label,form.bform label,form.lform label,form.add label{font-size:13px;
 .bk-row b{display:block}.bk-row small{display:block;font-size:13px;color:var(--mute)}
 .bk-row small.cx{color:var(--ok)}.bk-row small.cx.soon{color:#d92d20;font-weight:700}
 .bk-row small.bn{white-space:pre-wrap;color:var(--ink)}
+.day.xmas{border:2px solid #c8102e;position:relative;background:linear-gradient(180deg,light-dark(#fff8f2,#1a1410),var(--card) 60%)}
+.day.xmas::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:repeating-linear-gradient(90deg,#c8102e 0 14px,#f5c542 14px 20px,#0f7a3d 20px 34px,#f5c542 34px 40px);z-index:1}
+.day.xmas .date{background:linear-gradient(160deg,#c8102e,#8a0b20 55%,#0f5a2e);color:#fff;border-right-color:transparent;position:relative;overflow:hidden}
+.day.xmas .date span{color:#ffe3e3}
+.day.xmas .date::after{content:"❄ ✦ ❄";position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:12px;letter-spacing:2px;color:rgba(255,255,255,.75)}
+.day.xmas .tag{background:#0f7a3d;color:#fff}
 .day.clash{border:2px solid #d92d20}.day.clash .date{background:#d92d20;color:#fff}.day.clash .date span{color:#ffe1dd}
 .clashbar{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#d92d20;color:#fff}
 .warnbar{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--sunsoft);color:var(--ink);font-size:15px}
@@ -522,6 +528,7 @@ const fk=k=>{try{return fmt(new Date(k+'T00:00:00Z'),{day:'numeric',month:'short
 const num=v=>{const n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)&&n>=0?Math.round(n*100)/100:''};
 const money=(n,c)=>`${c||'THB'} ${Number(n).toLocaleString('en-GB',{maximumFractionDigits:2})}`;
 const isDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(String(s||''));
+const XMAS=new Set(['2026-12-24','2026-12-25','2026-12-26']);
 const STATUS={booked:'Booked',planned:'Planned',idea:'Idea'};
 const KINDS={stay:'Stay',travel:'Travel',activity:'Activity'};
 const SOURCES=['Email','WhatsApp','Friend','Website','Other'];
@@ -607,7 +614,7 @@ function dayView(d){
   const bookHtml=bs.length||co.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}${co.map(b=>`<li class="bk-row out"><span class="bk out">Check-out</span><div><b>${esc(b.name)}</b></div></li>`).join('')}</ul>`:'';
   const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
   const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
-  return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}" id="d-${k}">${date}<div class="body">
+  return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}" id="d-${k}">${date}<div class="body">
     <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}</div>
     ${clashHtml}${overlap}
     <dl><div><dt>Bed tonight</dt>${stayDd}</div><div><dt>Doing</dt><dd>${v.activity?esc(v.activity):'—'}</dd></div></dl>
