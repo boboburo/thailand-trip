@@ -255,6 +255,15 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .qotd .another{background:none;border:0;color:var(--seatext);font:700 13px Karla,sans-serif;cursor:pointer;padding:0;text-decoration:underline}
 @media(max-width:860px){.crew{grid-template-columns:1fr 1fr}.crew .qotd{grid-column:1/-1}}
 @media(max-width:560px){.crew{grid-template-columns:1fr}.count b{font-size:44px}}
+/* Bangkok malls */
+.malls{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.mall{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px 18px;display:grid;gap:6px;align-content:start}
+.mall .mtag{font:700 12px Karla,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.mall h3{margin:0;font:700 18px Sora,sans-serif}
+.mall p{margin:0;font-size:15px}
+.mall small{color:var(--mute);font-size:13px}
+.mall .tip{font-size:14px;color:var(--seatext)}
+.mall a{color:var(--seatext);font-weight:700;font-size:14px}
 /* sauna + nails pairs */
 .pairs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .pair{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
@@ -362,6 +371,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#ideas" data-tab="ideas">Ideas</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#pairs" data-tab="pairs" hidden style="display:none">Saunas &amp; nails</a><!-- hidden for now; remove hidden + style to bring it back -->
+      <a href="#malls" data-tab="malls">Malls</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
     </nav>
@@ -459,6 +469,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <div class="pintro"><h2>🧖‍♂️ Saunas &amp; 💅 mani-pedis</h2><p>Each gay sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
   <div class="ifilters" id="pfilters"></div>
   <ul class="pairs" id="pairList"></ul>
+</div></main>
+
+<main class="band" id="view-malls" hidden><div class="wrap">
+  <div class="pintro"><h2>🛍️ Bangkok shopping malls</h2><p>A few malls worth a look while we're in Bangkok (30 Dec – 2 Jan, and again before the flight on 14 Jan). Most open 10am–10pm. Ask for the tourist VAT refund form when you pay.</p></div>
+  <div class="ifilters" id="mfilters"></div>
+  <ul class="malls" id="mallList"></ul>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -971,14 +987,35 @@ $('#view-pairs').addEventListener('click',e=>{
 });
 $('#view-pairs').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=f.elements.c.value.trim();if(!c)return;saveRating(f.dataset.pid,f.dataset.side,{c:c.slice(0,140)});f.reset()});
 
+// ================= BANGKOK MALLS =================
+const MALLS=[
+ {name:'Siam Paragon',type:'Luxury',area:'Siam',transit:'BTS Siam (direct link)',hours:'10am–10pm',info:'Big-name luxury brands, the Gourmet Eats food hall and SEA Life aquarium underneath.',tip:'Paragon Hall is one of the White Party venues, so easy to combine.',q:'Siam Paragon, 991 Rama I Rd, Bangkok'},
+ {name:'Siam Center & Siam Discovery',type:'Thai design',area:'Siam',transit:'BTS Siam (next door to Paragon)',hours:'10am–10pm',info:'Thai fashion labels, street style and design-led concept stores. Siam Square\'s little shops are across the road.',tip:'Do it the same afternoon as Paragon and MBK – all walkable.',q:'Siam Discovery, Rama I Rd, Bangkok'},
+ {name:'MBK Center',type:'Bargains',area:'Siam',transit:'BTS National Stadium (skywalk)',hours:'10am–10pm',info:'Eight floors and 2,000+ shops: cheap phones and electronics, luggage, sunglasses, streetwear.',tip:'Haggle, and watch for fakes in the electronics market.',q:'MBK Center, 444 Phaya Thai Rd, Bangkok'},
+ {name:'CentralWorld',type:'All-rounder',area:'Ratchaprasong',transit:'BTS Chit Lom / Siam (skywalk)',hours:'10am–10pm',info:'Thailand\'s biggest one-stop mall: fashion, food, groceries, cinema.',tip:'The square outside is Bangkok\'s big New Year countdown spot – packed on the 31st.',q:'CentralWorld, 999/9 Rama I Rd, Bangkok'},
+ {name:'Platinum Fashion Mall',type:'Bargains',area:'Pratunam',transit:'~10 min walk from BTS Chit Lom',hours:'9am–8pm',info:'Seven floors of wholesale fashion stalls. Very cheap clothes and swimwear.',tip:'Buy 2+ pieces from one stall for the wholesale price. Closes early.',q:'Platinum Fashion Mall, 222 Phetchaburi Rd, Bangkok'},
+ {name:'Terminal 21 Asok',type:'Fun & cheap eats',area:'Sukhumvit',transit:'BTS Asok / MRT Sukhumvit',hours:'10am–10pm',info:'Each floor themed on a different city (Tokyo, London, Istanbul…). Smaller local brands.',tip:'Pier 21 food court on the top floor: meals around 40–150 THB.',q:'Terminal 21 Asok, 88 Sukhumvit Soi 19, Bangkok'},
+ {name:'EmQuartier & Emporium',type:'Luxury',area:'Sukhumvit',transit:'BTS Phrom Phong',hours:'10am–10pm',info:'Upmarket malls facing each other. EmQuartier has an indoor waterfall and garden levels.',tip:'Good with a walk in Benchasiri Park next door.',q:'EmQuartier, 695 Sukhumvit Rd, Bangkok'},
+ {name:'ICONSIAM',type:'Riverside',area:'Riverside',transit:'Free shuttle boat from Sathorn Pier (BTS Saphan Taksin) or Gold Line Charoen Nakhon',hours:'10am–10pm',info:'Huge riverside mall. SOOKSIAM floor has food and crafts from all 77 provinces.',tip:'Go late afternoon for sunset over the river. It also hosts one of the big New Year's Eve fireworks shows.',q:'ICONSIAM, 299 Charoen Nakhon Rd, Bangkok'},
+ {name:'One Bangkok',type:'New',area:'Lumphini',transit:'MRT Lumphini',hours:'10am–10pm',info:'The newest big development: Japanese food hall (Mitsukoshi Depachika) and a 2 km outdoor art loop.',tip:'Pair with Lumphini Park across the road.',q:'One Bangkok, Wireless Rd, Bangkok'}
+];
+let mfilter='All';
+function renderMalls(){
+  if($('#view-malls').hidden)return;
+  const types=['All',...new Set(MALLS.map(m=>m.type))];
+  $('#mfilters').innerHTML=types.map(c=>`<button class="seg" data-mf="${esc(c)}" aria-pressed="${c===mfilter}">${esc(c)}</button>`).join('');
+  $('#mallList').innerHTML=MALLS.filter(m=>mfilter==='All'||m.type===mfilter).map(m=>`<li class="mall"><span class="mtag">${esc(m.type)} · ${esc(m.area)}</span><h3>${esc(m.name)}</h3><small>🚇 ${esc(m.transit)} · 🕙 ${esc(m.hours)}</small><p>${esc(m.info)}</p><p class="tip">💡 ${esc(m.tip)}</p><a href="${GM(m.q)}" target="_blank" rel="noopener">Open in Maps ↗</a></li>`).join('');
+}
+$('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf]');if(f){mfilter=f.dataset.mf;renderMalls()}});
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','links'];
+const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links'];
 function route(){
   const HIDDEN_TABS=['pairs']; // hidden for now
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
