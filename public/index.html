@@ -361,7 +361,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#ideas" data-tab="ideas">Ideas</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
-      <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
+      <a href="#pairs" data-tab="pairs" hidden style="display:none">Saunas &amp; nails</a><!-- hidden for now; remove hidden + style to bring it back -->
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
     </nav>
@@ -974,7 +974,8 @@ $('#view-pairs').addEventListener('submit',e=>{e.preventDefault();const f=e.targ
 // ================= tabs =================
 const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','links'];
 function route(){
-  const t=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'diary';
+  const HIDDEN_TABS=['pairs']; // hidden for now
+  const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
   if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();
