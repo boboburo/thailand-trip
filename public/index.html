@@ -264,6 +264,15 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .mall small{color:var(--mute);font-size:13px}
 .mall .tip{font-size:14px;color:var(--seatext)}
 .mall a{color:var(--seatext);font-weight:700;font-size:14px}
+/* aesthetics question guide */
+.aguide{margin:0 0 18px;display:grid;gap:10px}
+.aguide details{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 16px}
+.aguide summary{cursor:pointer;font:700 16px Sora,sans-serif}
+.aguide p{margin:8px 0 4px;font-size:15px}
+.aguide .meta{color:var(--mute);font-size:14px}
+.aguide ol,.aguide ul{margin:6px 0 2px;padding-left:22px;font-size:15px}
+.aguide li{margin:3px 0}
+.aguide h3{margin:4px 0 0;font-size:18px}
 /* sauna + nails pairs */
 .pairs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .pair{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
@@ -450,6 +459,51 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 
 <main class="band" id="view-aesthetics" hidden><div class="wrap">
   <div class="aintro"><h2>✨ Aesthetics</h2><p>Low-downtime top-ups only: anti-wrinkle, skin boosters, HIFU or Ulthera lifting. Nothing that needs staying out of the sun. Clinics, prices and replies in one place. 👍 the ones you like.</p></div>
+<div class="aguide">
+    <h3>📋 Questions to ask at the consult</h3>
+    <details open><summary>For every clinic</summary><ol>
+      <li>Who does the treatment: a doctor (dermatologist or plastic surgeon) or a nurse? Can I see their licence?</li>
+      <li>Is the consult with that doctor, in English? Is it free or how much? (Bangkok Hospital charges 2,500–3,000 THB.)</li>
+      <li>Which brand and device exactly? Can I see the box / vial / handpiece before you start? Is it genuine and Thai FDA-registered?</li>
+      <li>What is the all-in price: product, doctor fee, numbing, any hospital service charge?</li>
+      <li>Do you treat many men? Can I see before/after photos of men around my age?</li>
+      <li>What's the downtime, and when can I go in the sun, drink, work out, fly and scuba dive?</li>
+      <li>Is a free check / top-up included about 2 weeks later? (We leave 15 Jan.)</li>
+      <li>What happens if there's a side effect after I've gone home to Ireland? Do I get written notes on what was used and how many units?</li>
+    </ol></details>
+    <details><summary>💉 Anti-wrinkle (Botox, Xeomin, Dysport, Nabota, Neuronox)</summary>
+      <p>Relaxes the muscles behind forehead lines, frown lines and crow's feet. Kicks in over 3–14 days. Little or no downtime.</p>
+      <p class="meta">Quotes so far: Menscape Nabota 95 / Xeomin 165 / Allergan 185 THB per unit. Derma Plus Neuronox 3 areas 4,990, Dysport 3 areas 7,990 THB.</p><ul>
+      <li>Which brand is it, and how many units do you plan for each area? Price per unit or per area?</li>
+      <li>How long will it last with that brand (Korean brands like Nabota/Neuronox usually wear off sooner than Allergan/Xeomin)?</li>
+      <li>I want natural movement, not frozen – can we go lighter on the forehead?</li>
+      <li>Rules after: no lying down, rubbing, sauna, alcohol or hard exercise for how long? When can I dive? (Derma Plus says wait 24–48h.)</li>
+    </ul></details>
+    <details><summary>✨ Skin boosters (Profhilo, Rejuran, polynucleotides/Plinest)</summary>
+      <p>Small injections of hyaluronic acid or polynucleotides for hydration, glow and fine crepey skin. Usually small bumps for 1–2 days.</p><ul>
+      <li>Which product would you use for me, and why?</li>
+      <li>How many sessions are needed and how far apart? Can I do one now and one before we fly home (about 4 weeks later)?</li>
+      <li>How long do the bumps or bruises last? Is it okay in the sun and sea right after?</li>
+      <li>Price per syringe or per session?</li>
+    </ul></details>
+    <details><summary>🔊 HIFU and Ulthera (ultrasound lifting)</summary>
+      <p>Focused ultrasound heats the deep layer (SMAS) to tighten the jawline and neck. Ulthera is the original brand; other "HIFU" devices are cheaper and vary a lot. No real downtime; results build over 2–3 months.</p>
+      <p class="meta">Menscape: Ulthera Prime, no downtime, lasts 12–18 months (price not given). Derma Plus: HIFU price list in their email.</p><ul>
+      <li>Is it genuine Ulthera (Ultherapy / Ulthera Prime) or another HIFU device? Which one?</li>
+      <li>How many lines/shots, and where (jawline, neck, under chin)? Price per line?</li>
+      <li>Do you use real-time imaging so the doctor can see the layers?</li>
+      <li>How painful is it, and do you give numbing cream or painkillers?</li>
+      <li>Any risk of nerve bruising or numbness, and how is it handled?</li>
+    </ul></details>
+    <details><summary>📡 XERF (radiofrequency tightening)</summary>
+      <p>Newer monopolar radiofrequency device by Cynosure Lutronic (launched 2024), often called a less painful Thermage. Uses two frequencies to heat the skin at several depths. No needles, no numbing, no downtime. Usually 1–2 sessions, 2–3 months apart.</p>
+      <p class="meta">Derma Plus: XERF price list in their email.</p><ul>
+      <li>Is it the genuine XERF device with a new single-use tip? Can I see the tip packaging?</li>
+      <li>How many shots (300 vs 600) do you recommend for face and neck, and the price for each?</li>
+      <li>XERF or HIFU/Ulthera for my jawline and neck? Is there any point doing both, and in what order?</li>
+      <li>Is it okay if I've had Botox or boosters the same week?</li>
+    </ul></details>
+  </div>
   <div class="ifilters" id="afilters"></div>
   <ul class="ideas" id="aesList"></ul>
   <form class="iform" id="aform">
