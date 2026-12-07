@@ -109,6 +109,11 @@ form.edit label,form.bform label,form.lform label,form.add label{font-size:13px;
 .bk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--sea2)}
 .bk-row.suggested{background:transparent;border:1.5px dashed var(--line)}
 .bk-row.clash{background:light-dark(#fdecea,#3b1512);outline:2px solid #d92d20}
+.day.past{opacity:.75}.day.past .date{padding:6px 0}.day.past .date b{font-size:22px}
+.pastbtn{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;padding:10px 16px;width:100%}
+.pastbtn b{font-size:16px}.pastbtn small{grid-column:1;color:var(--mute);font-size:13px}.pastbtn span{grid-row:1/3;grid-column:2;color:var(--mute)}
+.pastbtn:focus-visible{outline:2px solid var(--sun)}
+.hidepast{float:right;border:0;background:none;color:var(--mute);font-size:13px;cursor:pointer}
 .movebar{margin:8px 0 0;padding:7px 12px;border-radius:10px;background:var(--sea2);font-size:14px}
 .bk-row b{display:block}.bk-row small{display:block;font-size:13px;color:var(--mute)}
 .bk-row small.cx{color:var(--ok)}.bk-row small.cx.soon{color:#d92d20;font-weight:700}
@@ -713,9 +718,10 @@ const KINDS={stay:'Stay',travel:'Travel',activity:'Activity'};
 const SOURCES=['Email','WhatsApp','Friend','Website','Other'];
 // nights that don't need a bed: night of 14 Jan is the overnight flight, 15 Jan is home
 const NOBED=new Set(['2027-01-14','2027-01-15']);
-const openSet=new Set();
+const openSet=new Set(),pastOpen=new Set();
 let ideas=[],ifilter='All',bfilter='all',links=[],days={},notes=[],bookings=[],tasks=[],form=null,filter='all',got={d:0,n:0,b:0,l:0,t:0,i:0};
-const todayKey=new Date().toISOString().slice(0,10);
+const todayKey=(new URLSearchParams(location.search).get('today')||'').match(/^\d{4}-\d\d-\d\d$/)?.[0]||new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+let jumped=0;
 const when=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}catch(e){return''}};
 const dayNotes=k=>notes.filter(n=>n.day===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
 
@@ -724,6 +730,22 @@ function covers(b,k){if(!isDate(b.start))return false;const e=isDate(b.end)?b.en
   if(b.kind==='stay'){const last=e&&e>b.start?addDays(e,-1):b.start;return k>=b.start&&k<=last}
   return k>=b.start&&k<=(e&&e>=b.start?e:b.start)}
 const onDay=k=>bookings.filter(b=>covers(b,k)).sort((a,b)=>(a.kind===b.kind?0:a.kind==='stay'?-1:1)||String(a.start).localeCompare(String(b.start)));
+// rough time of day for ordering a day's bookings
+const hm=x=>{const m=String(x||'').match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/);return m?(+m[1])*60+(+m[2]):null};
+const hhmm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const part=n=>n<720?'Morning':n<1020?'Afternoon':'Evening';
+function slot(b,k){
+  const nm=String(b.name||''),nt=String(b.notes||''),ex=hm(nm+' '+(b.cost||''));
+  if(b.kind==='stay'){if(b.start<k)return{m:-1,l:''};const ci=nt.match(/check-?in[^0-9]{0,12}(\d{1,2}[:.]\d{2})/i);const m=ci?hm(ci[1]):900;return{m:m+1,l:'Check-in'+(ci?' '+hhmm(m):'')}}
+  if(isDate(b.end)&&b.end>b.start&&k>b.start&&k<b.end)return{m:600,l:''};
+  if(isDate(b.end)&&b.end>b.start&&k===b.start&&/evening of/i.test(nt))return{m:1260,l:'Evening'};
+  if(ex!=null&&!(isDate(b.end)&&b.end>b.start))return{m:ex,l:hhmm(ex)};
+  const kw=[[/sunrise/i,270,'Sunrise'],[/night|evening/i,1170,'Evening'],[/afternoon/i,840,'Afternoon'],[/morning/i,480,'Morning'],[/div(e|ing)/i,405,'Morning'],[/pick-?up/i,420,'Morning'],[/day trip/i,540,'Day trip']].find(([r])=>r.test(nm));
+  if(kw)return{m:kw[1],l:kw[2]};
+  const dep=nt.match(/depart\w*\s+(?:\w+\s+)?(\d{1,2}[:.]\d{2})/i);if(dep){const m=hm(dep[1]);return{m,l:hhmm(m)}}
+  const n=hm(nt);if(n!=null)return{m:n,l:part(n)};
+  if(/\b(straight )?after (the|our)\b|gets back|when the boat/i.test(nt))return{m:1000,l:'Afterwards'};
+  return{m:b.kind==='travel'?600:720,l:''}}
 const checkouts=k=>bookings.filter(b=>b.kind==='stay'&&b.end===k&&b.status==='confirmed');
 const confStays=k=>onDay(k).filter(b=>b.kind==='stay'&&b.status==='confirmed');
 const isClash=k=>confStays(k).length>1;
@@ -760,9 +782,9 @@ function bookingForm(k,b){
   </form>`;
 }
 
-function bookingRow(b,k,clash){
+function bookingRow(b,k,clash,tl){
   const ppl=Number(b.people)>0?`${Number(b.people)} ${Number(b.people)===1?'person':'people'}`:'';
-  const meta=[b.kind==='stay'?nightOf(b,k):(KINDS[b.kind]||''),ppl,b.source&&b.status==='suggested'?`via ${b.source}`:'',b.ref?`ref ${b.ref}`:'',b.cost].filter(Boolean).map(esc).join(' · ');
+  const meta=[tl?'🕓 '+tl:'',b.kind==='stay'?nightOf(b,k):(KINDS[b.kind]||''),ppl,b.source&&b.status==='suggested'?`via ${b.source}`:'',b.ref?`ref ${b.ref}`:'',b.cost].filter(Boolean).map(esc).join(' · ');
   const cancel=b.cancelBy&&b.status==='confirmed'?`<small class="cx${b.cancelBy<=addDays(todayKey,7)?' soon':''}">Free cancellation until ${esc(fk(b.cancelBy))}</small>`:'';
   return `<li class="bk-row ${b.status==='confirmed'?'confirmed':'suggested'}${clash&&b.kind==='stay'&&b.status==='confirmed'?' clash':''}">
     <span class="bk ${b.status==='confirmed'?'confirmed':'suggested'}">${b.status==='confirmed'?'Confirmed':'Suggested'}</span>
@@ -774,6 +796,8 @@ function bookingRow(b,k,clash){
 function dayView(d){
   const k=key(d),v=days[k]||{},ns=dayNotes(k),st=STATUS[v.status]?v.status:'',bs=onDay(k),clash=isClash(k),co=checkouts(k).filter(b=>!covers(b,k));
   const date=`<div class="date"><b>${fmt(d,{day:'numeric'})}</b><span>${fmt(d,{weekday:'short'})}</span><span>${fmt(d,{month:'short'})}</span></div>`;
+  if(k<todayKey&&!pastOpen.has(k)&&!(form&&form.k===k)&&filter==='all'){
+    const n=bs.length;return `<article class="day past" id="d-${k}">${date}<button class="pastbtn" data-past="${k}"><b>${v.place?esc(v.place):'—'}</b><small>✓ Done${n?` · ${n} booking${n>1?'s':''}`:''}${ns.length?` · ${ns.length} note${ns.length>1?'s':''}`:''}</small><span aria-hidden="true">▸</span></button></article>`}
   if(form&&form.type==='day'&&form.k===k){
     return `<article class="day" id="d-${k}">${date}<div class="body"><form class="edit" data-k="${k}">
       <label>Where<input name="place" value="${esc(v.place)}" placeholder="e.g. Koh Phi Phi"></label>
@@ -788,14 +812,15 @@ function dayView(d){
   const clashHtml=clash?`<p class="clashbar"><b>Double booked:</b> ${cs.map(b=>esc(b.name)).join(' and ')} are both confirmed for this night. Cancel one.</p>`:'';
   const overlap=!clash&&cs.length&&bs.some(b=>b.kind==='stay'&&b.status==='suggested')?`<p class="warnbar">A suggested stay overlaps the confirmed booking for this night.</p>`:'';
   const stayDd=cs.length?`<dd class="okbed">${cs.map(b=>esc(b.name)).join(' + ')}</dd>`:(NOBED.has(k)?`<dd>${v.stay?esc(v.stay):'Overnight flight / home'}</dd>`:`<dd class="need">${v.stay?esc(v.stay)+' (not booked)':'No bed booked'}</dd>`);
-  const bookHtml=bs.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}</ul>`:'';
+  const ord=bs.map(b=>({b,t:slot(b,k)})).sort((x,y)=>x.t.m-y.t.m);
+  const bookHtml=bs.length?`<ul class="bks">${ord.map(o=>bookingRow(o.b,k,clash,o.t.l)).join('')}</ul>`:'';
   const ins=cs.filter(b=>b.start===k),nm=b=>esc(String(b.name).replace(/^[^A-Za-z0-9]+|\s*\((Booking\.com|Airbnb|Hostelworld|Agoda)\)\s*$/g,'').replace(/^CASH ONLY –\s*/,''));
   const base=b=>nm(b).split(/ – | - /)[0].toLowerCase(),same=co.length&&ins.length&&co.every(o=>ins.some(i=>base(i)===base(o)));
   const moveHtml=co.length&&!same?`<p class="movebar">🧳 <b>Move day:</b> ${co.map(nm).join(' + ')} → ${ins.length?ins.map(nm).join(' + '):(NOBED.has(k)?'travelling':'next stop not booked')}</p>`:'';
   const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
   const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
   return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}${!clash&&!hasBed(k)?' nobed':''}" id="d-${k}">${date}<div class="body">
-    <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}${!clash&&!hasBed(k)?'<span class="nobedpill">🛏️ No bed booked</span>':''}</div>
+    ${k<todayKey?`<button class="hidepast" data-hidepast="${k}">Collapse ▴</button>`:''}<div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}${!clash&&!hasBed(k)?'<span class="nobedpill">🛏️ No bed booked</span>':''}</div>
     ${clashHtml}${overlap}${moveHtml}
     <dl><div><dt>Bed tonight</dt>${stayDd}</div><div><dt>Doing</dt><dd>${v.activity?esc(v.activity):'—'}</dd></div></dl>
     ${bookHtml}${bform}
@@ -825,6 +850,7 @@ function render(){
     html+=dayView(d)}
   $('#list').innerHTML=html||`<p class="empty">${filter==='clash'?'No double bookings. Nice.':'No days match this filter.'}</p>`;
   $$('#list form').forEach(f=>{for(const el of f.elements){const id=f.className+f.dataset.k+el.name;if(el.name&&el.type!=='radio'&&id in keep)el.value=keep[id];if(id===actId)el.focus()}});
+  if(!jumped&&got.d&&got.b&&todayKey>K0&&todayKey<=K1&&(!location.hash||location.hash==='#diary')){jumped=1;setTimeout(()=>document.getElementById('d-'+todayKey)?.scrollIntoView({block:'start'}),150)}
 }
 
 function setFilter(f){filter=f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
@@ -835,6 +861,8 @@ $('#ribbon').addEventListener('click',e=>{const b=e.target.closest('[data-go]');
 $('#stats').addEventListener('click',e=>{if(e.target.closest('.alarm')){location.hash='#diary';setFilter('clash')}if(e.target.closest('[data-jump]'))location.hash='#todos'});
 $('#list').addEventListener('click',async e=>{
   const t=e.target;
+  const pb=t.closest('[data-past]');if(pb){pastOpen.add(pb.dataset.past);render();return}
+  const hp=t.closest('[data-hidepast]');if(hp){pastOpen.delete(hp.dataset.hidepast);render();document.getElementById('d-'+hp.dataset.hidepast)?.scrollIntoView({block:'nearest'});return}
   const ed=t.closest('[data-edit]');if(ed)return openForm({type:'day',k:ed.dataset.edit});
   const ab=t.closest('[data-addb]');if(ab)return openForm({type:'booking',k:ab.dataset.addb,id:null});
   const eb=t.closest('[data-editb]');if(eb)return openForm({type:'booking',k:eb.dataset.k,id:eb.dataset.editb});
