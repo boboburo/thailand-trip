@@ -109,7 +109,7 @@ form.edit label,form.bform label,form.lform label,form.add label{font-size:13px;
 .bk-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 12px;border-radius:10px;background:var(--sea2)}
 .bk-row.suggested{background:transparent;border:1.5px dashed var(--line)}
 .bk-row.clash{background:light-dark(#fdecea,#3b1512);outline:2px solid #d92d20}
-.bk-row.out{padding:6px 12px;opacity:.8}
+.movebar{margin:8px 0 0;padding:7px 12px;border-radius:10px;background:var(--sea2);font-size:14px}
 .bk-row b{display:block}.bk-row small{display:block;font-size:13px;color:var(--mute)}
 .bk-row small.cx{color:var(--ok)}.bk-row small.cx.soon{color:#d92d20;font-weight:700}
 .bk-row small.bn{white-space:pre-wrap;color:var(--ink)}
@@ -788,12 +788,14 @@ function dayView(d){
   const clashHtml=clash?`<p class="clashbar"><b>Double booked:</b> ${cs.map(b=>esc(b.name)).join(' and ')} are both confirmed for this night. Cancel one.</p>`:'';
   const overlap=!clash&&cs.length&&bs.some(b=>b.kind==='stay'&&b.status==='suggested')?`<p class="warnbar">A suggested stay overlaps the confirmed booking for this night.</p>`:'';
   const stayDd=cs.length?`<dd class="okbed">${cs.map(b=>esc(b.name)).join(' + ')}</dd>`:(NOBED.has(k)?`<dd>${v.stay?esc(v.stay):'Overnight flight / home'}</dd>`:`<dd class="need">${v.stay?esc(v.stay)+' (not booked)':'No bed booked'}</dd>`);
-  const bookHtml=bs.length||co.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}${co.map(b=>`<li class="bk-row out"><span class="bk out">Check-out</span><div><b>${esc(b.name)}</b></div></li>`).join('')}</ul>`:'';
+  const bookHtml=bs.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}</ul>`:'';
+  const ins=cs.filter(b=>b.start===k),nm=b=>esc(String(b.name).replace(/^[^A-Za-z0-9]+|\s*\((Booking\.com|Airbnb|Hostelworld|Agoda)\)\s*$/g,'').replace(/^CASH ONLY –\s*/,''));
+  const moveHtml=co.length?`<p class="movebar">🧳 <b>Move day:</b> ${co.map(nm).join(' + ')} → ${ins.length?ins.map(nm).join(' + '):(NOBED.has(k)?'travelling':'next stop not booked')}</p>`:'';
   const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
   const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
   return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}${!clash&&!hasBed(k)?' nobed':''}" id="d-${k}">${date}<div class="body">
     <div class="top"><h3 class="${v.place?'':'blank'}">${v.place?esc(v.place):'Nothing planned yet'}</h3>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}${st?`<span class="chip ${st}">${STATUS[st]}</span>`:''}${!clash&&!hasBed(k)?'<span class="nobedpill">🛏️ No bed booked</span>':''}</div>
-    ${clashHtml}${overlap}
+    ${clashHtml}${overlap}${moveHtml}
     <dl><div><dt>Bed tonight</dt>${stayDd}</div><div><dt>Doing</dt><dd>${v.activity?esc(v.activity):'—'}</dd></div></dl>
     ${bookHtml}${bform}
     ${notesHtml}
