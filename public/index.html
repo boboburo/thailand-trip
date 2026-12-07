@@ -285,8 +285,11 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .bo-card h3{margin:0;font-size:18px}
 .bo-card .bo-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;padding:14px 16px}
 .bo-card img{width:100%;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)}
-.bo-f{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:15px;align-content:start}
-.bo-f span{color:var(--mute);font-size:13px}.bo-f b{font-family:ui-monospace,Menlo,monospace;font-size:15px;word-break:break-all}
+.bo-f{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:0;align-items:baseline}
+.bo-f dt{color:var(--mute);font-size:14px}
+.bo-f dd{margin:0;font-size:18px;font-weight:700;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.bo-more{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);gap:5px 14px}
+.bo-more dt{font-size:12px}.bo-more dd{font-size:14px;font-weight:500}
 .bo-pic{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
 .bo-f button,.bo-card header button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
 .bo-f button.ok,.bo-card header button.ok{background:var(--ink);color:var(--bg)}
@@ -1084,11 +1087,11 @@ $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf
 const BO_USERS=[['Brian','brianthomascarter@gmail.com'],['Eoin','eoinhodge@gmail.com'],['Jo','joannagumularz@gmail.com']];
 const BO_EMAILS=BO_USERS.map(u=>u[1]);let boWho=(()=>{try{return localStorage.getItem('boWho')||''}catch(e){return ''}})();
 let boFs=null,boDb=null,auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
-const BO_FIELDS=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['sex','Sex'],['pob','Place of birth'],['issued','Issued'],['expires','Expires'],['email','Email'],['mobile','Mobile']];
+const BO_MAIN=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['email','Email'],['mobile','Mobile']];
+const BO_MORE=[['expires','Passport expires'],['issued','Issued'],['sex','Sex'],['pob','Place of birth']];
 function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1400)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>{fallback()});else fallback();
   function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
-const boAll=p=>BO_FIELDS.map(([k,l])=>`${l}: ${p[k]||''}`).join('\n');
 function renderBackoffice(){
   if($('#view-backoffice').hidden)return;
   const el=$('#boBody');
@@ -1098,10 +1101,11 @@ function renderBackoffice(){
     <input type="password" name="pw" autocomplete="current-password" placeholder="Password" required aria-label="Password">
     ${boErr?`<p class="bo-err">${esc(boErr)}</p>`:''}<button class="btn go" type="submit"${boBusy?' disabled':''}>${boBusy?'Checking…':'Unlock'}</button></form>`;return}
   const list=[...boPeople].sort((a,b)=>(a.order||0)-(b.order||0));
-  el.innerHTML=`<div class="bo-top"><span>Signed in. Tap <b>Copy</b> next to anything to paste it into a booking form.</span><button class="btn" type="button" id="boOut">Lock again</button></div>
-  <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><span><label class="bo-pic">${p.img?'Replace photo':'📷 Add photo'}<input type="file" accept="image/*" data-bopic="${esc(p.id)}" hidden></label> <button type="button" data-boall="${esc(p.id)}">Copy all</button></span></header>
+  el.innerHTML=`<div class="bo-top"><span>Signed in. Press and hold (or double-click) any detail to select and copy it.</span><button class="btn" type="button" id="boOut">Lock again</button></div>
+  <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><label class="bo-pic">${p.img?'Replace photo':'📷 Add photo'}<input type="file" accept="image/*" data-bopic="${esc(p.id)}" hidden></label></header>
     <div class="bo-body">${p.img?`<img src="${esc(p.img)}" alt="Passport photo page for ${esc(p.fullName||'')}" data-zoom>`:'<p class="empty">No photo yet.</p>'}
-    <div class="bo-f">${BO_FIELDS.filter(([k])=>p[k]).map(([k,l])=>`<span>${esc(l)}</span><b>${esc(p[k])}</b><button type="button" data-bocopy="${esc(p.id)}|${k}">Copy</button>`).join('')}</div></div></li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
+    <div><dl class="bo-f">${BO_MAIN.filter(([k])=>p[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl>
+    <dl class="bo-f bo-more">${BO_MORE.filter(([k])=>p[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl></div></div></li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
 }
 $('#view-backoffice').addEventListener('submit',async e=>{
   if(e.target.id!=='boLogin')return;e.preventDefault();if(!auth)return;
@@ -1115,8 +1119,6 @@ $('#view-backoffice').addEventListener('click',e=>{
   const w=e.target.closest('[data-bowho]');if(w){boWho=w.dataset.bowho;try{localStorage.setItem('boWho',boWho)}catch(_){}boErr='';$$('[data-bowho]').forEach(x=>x.setAttribute('aria-pressed',x===w));return}
   if(e.target.closest('#boOut')){authApi.signOut(auth);return}
   const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
-  const c=e.target.closest('[data-bocopy]');if(c){const [id,k]=c.dataset.bocopy.split('|');const p=boPeople.find(x=>x.id===id);if(p)boCopy(c,p[k]||'');return}
-  const a=e.target.closest('[data-boall]');if(a){const p=boPeople.find(x=>x.id===a.dataset.boall);if(p)boCopy(a,boAll(p))}
 });
 $('#view-backoffice').addEventListener('change',async e=>{
   const inp=e.target.closest('[data-bopic]');if(!inp||!inp.files.length||!boUser)return;
