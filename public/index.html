@@ -1085,7 +1085,7 @@ $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf
 
 // ================= BACKOFFICE (password protected) =================
 const BO_USERS=[['Brian','brianthomascarter@gmail.com'],['Eoin','eoinhodge@gmail.com'],['Jo','joannagumularz@gmail.com']];
-const BO_EMAILS=BO_USERS.map(u=>u[1]);let boWho=(()=>{try{return localStorage.getItem('boWho')||''}catch(e){return ''}})();
+const BO_EMAILS=BO_USERS.map(u=>u[1]);const BO_LOGIN=BO_USERS[0][1]; // one shared password: always signs in with this account
 let boFs=null,boDb=null,auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
 const BO_MAIN=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['email','Email'],['mobile','Mobile']];
 const BO_MORE=[['expires','Passport expires'],['issued','Issued'],['sex','Sex'],['pob','Place of birth']];
@@ -1096,8 +1096,7 @@ function renderBackoffice(){
   if($('#view-backoffice').hidden)return;
   const el=$('#boBody');
   if(!auth){el.innerHTML='<p class="empty">Connecting…</p>';return}
-  if(!boUser){el.innerHTML=`<form class="bo-lock" id="boLogin"><h2>Unlock the Backoffice</h2><p>Pick your name and enter the Backoffice password.</p>
-    <div class="ifilters" style="margin:0">${BO_USERS.map(([n,e])=>`<button type="button" class="seg" data-bowho="${esc(e)}" aria-pressed="${boWho===e}">${esc(n)}</button>`).join('')}</div>
+  if(!boUser){el.innerHTML=`<form class="bo-lock" id="boLogin"><h2>Unlock the Backoffice</h2><p>Enter the Backoffice password.</p>
     <input type="password" name="pw" autocomplete="current-password" placeholder="Password" required aria-label="Password">
     ${boErr?`<p class="bo-err">${esc(boErr)}</p>`:''}<button class="btn go" type="submit"${boBusy?' disabled':''}>${boBusy?'Checking…':'Unlock'}</button></form>`;return}
   const list=[...boPeople].sort((a,b)=>(a.order||0)-(b.order||0));
@@ -1110,13 +1109,11 @@ function renderBackoffice(){
 $('#view-backoffice').addEventListener('submit',async e=>{
   if(e.target.id!=='boLogin')return;e.preventDefault();if(!auth)return;
   boBusy=true;boErr='';renderBackoffice();
-  if(!BO_EMAILS.includes(boWho)){boBusy=false;boErr='Pick your name first.';renderBackoffice();return}
-  try{await authApi.signInWithEmailAndPassword(auth,boWho,e.target.elements.pw.value)}
+  try{await authApi.signInWithEmailAndPassword(auth,BO_LOGIN,e.target.elements.pw.value)}
   catch(err){console.warn(err);boErr=/too-many/.test(err.code||'')?'Too many tries. Wait a few minutes.':'Wrong password, try again.'}
   boBusy=false;renderBackoffice();
 });
 $('#view-backoffice').addEventListener('click',e=>{
-  const w=e.target.closest('[data-bowho]');if(w){boWho=w.dataset.bowho;try{localStorage.setItem('boWho',boWho)}catch(_){}boErr='';$$('[data-bowho]').forEach(x=>x.setAttribute('aria-pressed',x===w));return}
   if(e.target.closest('#boOut')){authApi.signOut(auth);return}
   const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
 });
