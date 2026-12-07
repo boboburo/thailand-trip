@@ -273,6 +273,23 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .aguide ol,.aguide ul{margin:6px 0 2px;padding-left:22px;font-size:15px}
 .aguide li{margin:3px 0}
 .aguide h3{margin:4px 0 0;font-size:18px}
+/* backoffice */
+.bo-lock{max-width:420px;margin:10px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:grid;gap:12px}
+.bo-lock h2{margin:0;font-size:20px}.bo-lock p{margin:0;color:var(--mute);font-size:15px}
+.bo-lock input{width:100%}
+.bo-err{color:#b3261e;font-weight:700;font-size:14px}
+.bo-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.bo-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.bo-card{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.bo-card header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(110deg,color-mix(in srgb,var(--sea) 16%,var(--card)),color-mix(in srgb,var(--sun) 14%,var(--card)))}
+.bo-card h3{margin:0;font-size:18px}
+.bo-card .bo-body{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;padding:14px 16px}
+.bo-card img{width:100%;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)}
+.bo-f{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:15px;align-content:start}
+.bo-f span{color:var(--mute);font-size:13px}.bo-f b{font-family:ui-monospace,Menlo,monospace;font-size:15px;word-break:break-all}
+.bo-f button,.bo-card header button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
+.bo-f button.ok,.bo-card header button.ok{background:var(--ink);color:var(--bg)}
+@media(max-width:640px){.bo-card .bo-body{grid-template-columns:1fr}}
 /* sauna + nails pairs */
 .pairs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .pair{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
@@ -383,6 +400,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#malls" data-tab="malls">Malls</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
+      <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
     </nav>
   </div>
 </header>
@@ -529,6 +547,11 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <div class="pintro"><h2>🛍️ Bangkok shopping malls</h2><p>A few malls worth a look while we're in Bangkok (30 Dec – 2 Jan, and again before the flight on 14 Jan). Most open 10am–10pm. Ask for the tourist VAT refund form when you pay.</p></div>
   <div class="ifilters" id="mfilters"></div>
   <ul class="malls" id="mallList"></ul>
+</div></main>
+
+<main class="band" id="view-backoffice" hidden><div class="wrap">
+  <div class="pintro"><h2>🔒 Backoffice</h2><p>Passports and other private details. Only visible after signing in – nobody with just the app link can see them.</p></div>
+  <div id="boBody"></div>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -1056,14 +1079,58 @@ function renderMalls(){
 }
 $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf]');if(f){mfilter=f.dataset.mf;renderMalls()}});
 
+// ================= BACKOFFICE (password protected) =================
+const BO_EMAIL='brianthomascarter@gmail.com';
+let auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
+const BO_FIELDS=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['sex','Sex'],['pob','Place of birth'],['issued','Issued'],['expires','Expires']];
+function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1400)};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>{fallback()});else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
+const boAll=p=>BO_FIELDS.map(([k,l])=>`${l}: ${p[k]||''}`).join('\n');
+function renderBackoffice(){
+  if($('#view-backoffice').hidden)return;
+  const el=$('#boBody');
+  if(!auth){el.innerHTML='<p class="empty">Connecting…</p>';return}
+  if(!boUser){el.innerHTML=`<form class="bo-lock" id="boLogin"><h2>Enter the password</h2><p>Ask Brian for the Backoffice password.</p>
+    <input type="password" name="pw" autocomplete="current-password" placeholder="Password" required aria-label="Password">
+    ${boErr?`<p class="bo-err">${esc(boErr)}</p>`:''}<button class="btn go" type="submit"${boBusy?' disabled':''}>${boBusy?'Checking…':'Unlock'}</button></form>`;return}
+  const list=[...boPeople].sort((a,b)=>(a.order||0)-(b.order||0));
+  el.innerHTML=`<div class="bo-top"><span>Signed in. Tap <b>Copy</b> next to anything to paste it into a booking form.</span><button class="btn" type="button" id="boOut">Lock again</button></div>
+  <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><button type="button" data-boall="${esc(p.id)}">Copy all</button></header>
+    <div class="bo-body">${p.img?`<img src="${esc(p.img)}" alt="Passport photo page for ${esc(p.fullName||'')}" data-zoom>`:'<p class="empty">No photo yet.</p>'}
+    <div class="bo-f">${BO_FIELDS.filter(([k])=>p[k]).map(([k,l])=>`<span>${esc(l)}</span><b>${esc(p[k])}</b><button type="button" data-bocopy="${esc(p.id)}|${k}">Copy</button>`).join('')}</div></div></li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
+}
+$('#view-backoffice').addEventListener('submit',async e=>{
+  if(e.target.id!=='boLogin')return;e.preventDefault();if(!auth)return;
+  boBusy=true;boErr='';renderBackoffice();
+  try{await authApi.signInWithEmailAndPassword(auth,BO_EMAIL,e.target.elements.pw.value)}
+  catch(err){console.warn(err);boErr=/too-many/.test(err.code||'')?'Too many tries. Wait a few minutes.':'Wrong password, try again.'}
+  boBusy=false;renderBackoffice();
+});
+$('#view-backoffice').addEventListener('click',e=>{
+  if(e.target.closest('#boOut')){authApi.signOut(auth);return}
+  const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
+  const c=e.target.closest('[data-bocopy]');if(c){const [id,k]=c.dataset.bocopy.split('|');const p=boPeople.find(x=>x.id===id);if(p)boCopy(c,p[k]||'');return}
+  const a=e.target.closest('[data-boall]');if(a){const p=boPeople.find(x=>x.id===a.dataset.boall);if(p)boCopy(a,boAll(p))}
+});
+function startBackoffice(app,fs,fdb,api){
+  authApi=api;auth=api.getAuth(app);
+  api.onAuthStateChanged(auth,u=>{
+    boUser=u&&u.email===BO_EMAIL?u:null;
+    if(boUnsub){boUnsub();boUnsub=null}boPeople=[];
+    if(boUser)boUnsub=fs.onSnapshot(fs.collection(fdb,'backoffice'),s=>{boPeople=s.docs.map(x=>({id:x.id,...x.data()}));renderBackoffice()},err=>{console.error(err);boErr='Could not load the Backoffice.';renderBackoffice()});
+    renderBackoffice();
+  });
+}
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links'];
+const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links','backoffice'];
 function route(){
   const HIDDEN_TABS=[];
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
@@ -1088,7 +1155,8 @@ showMe();route();
       import(`${SDK}/firebase-firestore.js`),
       fetch('/__/firebase/init.json').then(r=>{if(!r.ok)throw new Error('no config');return r.json()})
     ]);
-    const fdb=fs.getFirestore(initializeApp(cfg));
+    const fbApp=initializeApp(cfg);const fdb=fs.getFirestore(fbApp);
+    import(`${SDK}/firebase-auth.js`).then(api=>startBackoffice(fbApp,fs,fdb,api)).catch(err=>{console.error(err);auth=null});
     await seedOnce(fs,fdb);
     db=wrapDb(fs,fdb);connected=true;updateWrite();renderAll();
     const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);

@@ -76,6 +76,13 @@ service cloud.firestore {
         && common(request.resource.data);
     }
 
+    // Backoffice: passports etc. Only the shared Backoffice login can read or write.
+    match /backoffice/{personId} {
+      allow read, write: if request.auth != null
+        && request.auth.token.email == 'brianthomascarter@gmail.com'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
     // One-off flags so the starting data is only copied in once.
     match /meta/{flag} {
       allow read: if true;
