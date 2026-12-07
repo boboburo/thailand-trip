@@ -379,10 +379,10 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#ideas" data-tab="ideas">Ideas</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
-      <a href="#pairs" data-tab="pairs" hidden style="display:none">Saunas &amp; nails</a><!-- hidden for now; remove hidden + style to bring it back -->
+      <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
       <a href="#malls" data-tab="malls">Malls</a>
       <a href="#links" data-tab="links">Handy links</a>
-      <a href="#bookings" data-tab="bookings">Bookings &amp; costs</a>
+      <a href="#bookings" data-tab="bookings">Bookings</a>
     </nav>
   </div>
 </header>
@@ -414,7 +414,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <div class="sum" id="bsum"></div>
   <div class="bfilters"><button class="seg" data-bf="all" aria-pressed="true">All</button><button class="seg" data-bf="confirmed" aria-pressed="false">Confirmed</button><button class="seg" data-bf="suggested" aria-pressed="false">Suggested</button></div>
   <div class="scroll"><table class="bt" id="btable"></table></div>
-  <p class="fine">Totals count confirmed bookings only. "Still to pay" is the amount due at the property or on the day. Add or change prices with the Edit button on a booking.</p>
+  <p class="fine">Costs and splitting are tracked in Revolut. Use the Edit button on a booking to change its details.</p>
 </div></main>
 
 <main class="band" id="view-todos" hidden><div class="wrap">
@@ -645,9 +645,7 @@ function bookingForm(k,b){
       <label>Where it came from<select name="source">${SOURCES.map(s=>`<option${s===src?' selected':''}>${s}</option>`).join('')}</select></label>
       <label>Number of people<input name="people" type="number" min="1" max="30" inputmode="numeric" value="${esc(b.people)}"></label>
       <label>Booking ref<input name="ref" value="${esc(b.ref)}" placeholder="Anyone with the link can see this"></label>
-      <label>Total price<input name="amount" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(b.amount)}"></label>
-      <label>Still to pay<input name="toPay" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(b.toPay)}"></label>
-      <label>Currency<select name="currency">${['THB','EUR','GBP','USD','MYR'].map(c=>`<option${c===(b.currency||'THB')?' selected':''}>${c}</option>`).join('')}</select></label>
+      <input type="hidden" name="amount" value="${esc(b.amount)}"><input type="hidden" name="toPay" value="${esc(b.toPay)}"><input type="hidden" name="currency" value="${esc(b.currency||'THB')}">
       <label>Price note<input name="cost" value="${esc(b.cost)}" placeholder="e.g. cash on arrival"></label>
       <label>Free cancellation until<input type="date" name="cancelBy" value="${esc(b.cancelBy)}"></label>
     </div>
@@ -768,25 +766,21 @@ function renderBookings(){
   const clashes=conf.filter(stayClash);
   const upcoming=conf.filter(b=>isDate(b.cancelBy)&&b.cancelBy>=todayKey).sort((a,b)=>a.cancelBy.localeCompare(b.cancelBy));
   const nx=upcoming[0];
-  $('#bsum').innerHTML=`<div><span>Confirmed total</span><b>${esc(sumTxt(sumBy(conf,'amount')))}</b><span>${conf.length} confirmed bookings</span></div>
-  <div><span>Still to pay</span><b>${esc(sumTxt(sumBy(conf,'toPay')))}</b><span>due at the property or on the day</span></div>
-  <div class="${clashes.length?'alert':''}"><span>Double-booked stays</span><b>${clashes.length}</b><span>${clashes.length?esc(sumTxt(sumBy(clashes,'amount')))+' tied up in clashes':'none, nice'}</span></div>
+  $('#bsum').innerHTML=`<div><span>Confirmed bookings</span><b>${conf.length}</b><span>${all.length-conf.length} suggested</span></div>
+  <div class="${clashes.length?'alert':''}"><span>Double-booked stays</span><b>${clashes.length}</b><span>${clashes.length?'check the dates':'none, nice'}</span></div>
   <div><span>Next free-cancellation deadline</span><b>${nx?esc(fk(nx.cancelBy)):'—'}</b><span>${nx?esc(nx.name):'nothing coming up'}</span></div>`;
   const rows=all.filter(b=>bfilter==='all'||b.status===bfilter);
   const dates=b=>{if(!isDate(b.start))return'';if(b.kind==='stay'&&isDate(b.end)){const n=Math.round((new Date(b.end)-new Date(b.start))/864e5);return `${fk(b.start)} → ${fk(b.end)}<br><small>${n} night${n===1?'':'s'}</small>`}return isDate(b.end)&&b.end!==b.start?`${fk(b.start)} – ${fk(b.end)}`:fk(b.start)};
   const dl=b=>{if(!isDate(b.cancelBy)||b.status!=='confirmed')return'—';const c=b.cancelBy<todayKey?'past':b.cancelBy<=addDays(todayKey,14)?'soon':'';return `<span class="dl ${c}">${esc(fk(b.cancelBy))}</span>`};
   const cur=b=>b.currency||'THB';
-  $('#btable').innerHTML=`<thead><tr><th>Dates</th><th>Booking</th><th class="num">People</th><th class="num">Total</th><th class="num">Still to pay</th><th>Free cancellation until</th><th>Status</th></tr></thead>
+  $('#btable').innerHTML=`<thead><tr><th>Dates</th><th>Booking</th><th class="num">People</th><th>Free cancellation until</th><th>Status</th></tr></thead>
   <tbody>${rows.map(b=>`<tr class="${b.status==='confirmed'?'':'sugg'}${stayClash(b)?' clashr':''}">
     <td class="dt">${dates(b)}</td>
     <td class="bname"><b>${esc(b.name)}</b><small>${esc(KINDS[b.kind]||'')}${b.cost?' · '+esc(b.cost):''}</small>${stayClash(b)?'<span class="flag">Double booked</span>':''}${canWrite?`<br><button class="linkbtn" data-goedit="${esc(b.id)}">Edit</button>`:''}</td>
     <td class="num">${Number(b.people)>0?Number(b.people):'—'}</td>
-    <td class="num">${b.amount!==''&&b.amount!=null?esc(money(b.amount,cur(b))):'—'}</td>
-    <td class="num">${b.toPay!==''&&b.toPay!=null?esc(money(b.toPay,cur(b))):'—'}</td>
     <td>${dl(b)}</td>
     <td><span class="bk ${b.status==='confirmed'?'confirmed':'suggested'}">${b.status==='confirmed'?'Confirmed':'Suggested'}</span></td>
-  </tr>`).join('')||'<tr><td colspan="7" class="empty">No bookings yet.</td></tr>'}</tbody>
-  ${bfilter!=='suggested'?`<tfoot><tr><td></td><td>Confirmed total</td><td></td><td class="num">${esc(sumTxt(sumBy(conf,'amount')))}</td><td class="num">${esc(sumTxt(sumBy(conf,'toPay')))}</td><td></td><td></td></tr></tfoot>`:''}`;
+  </tr>`).join('')||'<tr><td colspan="5" class="empty">No bookings yet.</td></tr>'}</tbody>`;
 }
 $('#view-bookings').addEventListener('click',e=>{
   const f=e.target.closest('[data-bf]');if(f){bfilter=f.dataset.bf;$$('[data-bf]').forEach(x=>x.setAttribute('aria-pressed',x===f));renderBookings();return}
@@ -1065,7 +1059,7 @@ $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf
 // ================= tabs =================
 const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links'];
 function route(){
-  const HIDDEN_TABS=['pairs']; // hidden for now
+  const HIDDEN_TABS=[];
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
