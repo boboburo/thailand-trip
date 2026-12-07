@@ -277,6 +277,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .aguide ol,.aguide ul{margin:6px 0 2px;padding-left:22px;font-size:15px}
 .aguide li{margin:3px 0}
 .aguide h3{margin:4px 0 0;font-size:18px}
+/* get the app */
+.toprow-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.getapp{border:0;border-radius:999px;padding:8px 14px;font:700 14px Karla,sans-serif;background:#ffd84d;color:#1b1030;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.apphelp{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:40;padding:16px}
+.apphelp-box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;max-width:380px;width:100%;display:grid;gap:12px}
+.apphelp-box h2{margin:0;font-size:20px}.apphelp-box ol{margin:0;padding-left:22px;font-size:16px;line-height:1.5}.apphelp-box p{margin:0;color:var(--mute);font-size:14px}
 /* backoffice */
 .bo-lock{max-width:420px;margin:10px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:grid;gap:12px}
 .bo-lock h2{margin:0;font-size:20px}.bo-lock p{margin:0;color:var(--mute);font-size:15px}
@@ -335,6 +341,11 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </head>
 <body>
 <div id="lightbox" hidden><img alt=""></div>
+<div id="appHelp" class="apphelp" hidden role="dialog" aria-modal="true" aria-labelledby="appHelpT"><div class="apphelp-box">
+  <h2 id="appHelpT">📲 Add the app to your phone</h2>
+  <div id="appHelpBody"></div>
+  <button class="btn go" type="button" id="appHelpOk">Got it</button>
+</div></div>
 <div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pickTitle">
   <div class="card">
     <h2 id="pickTitle">Who are you?</h2>
@@ -395,7 +406,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <g fill="#ff5fa2" opacity=".35"><path d="M190 380 c-6 -30 4 -44 0 -60 c10 14 12 32 8 60z"/><path d="M205 382 c4 -22 18 -30 20 -46 c4 18 -6 34 -12 46z"/></g>
 </svg>
   <div class="wrap">
-    <div class="toprow"><h1>Thailand trip</h1><button class="me" id="me" hidden></button></div>
+    <div class="toprow"><h1>Thailand trip</h1><span class="toprow-r"><button class="getapp" id="getApp" type="button" hidden>📲 Get the app</button><button class="me" id="me" hidden></button></span></div>
     <p class="sub">Phuket 15 Dec 2026 → home 15 Jan 2027. Fill in days, add bookings, tick off to-dos and leave notes. Everyone sees changes straight away.</p>
     <div class="stats" id="stats"></div>
     <nav class="ribbon" id="ribbon" aria-label="Route"></nav>
@@ -1136,6 +1147,31 @@ function startBackoffice(app,fs,fdb,api){
     renderBackoffice();
   });
 }
+
+// ================= GET THE APP (install button) =================
+(()=>{
+  const btn=$('#getApp'),box=$('#appHelp'),body=$('#appHelpBody');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(standalone)return; // already installed
+  const ua=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
+  const iosSafari=isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  let deferred=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;deferred=null;setStatus('App added to your home screen')});
+  if(isIOS||isAndroid)btn.hidden=false;
+  const help=()=>{
+    body.innerHTML=isIOS?(iosSafari?`<ol><li>Tap the <b>Share</b> button <b>⬆︎</b> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b>.</li></ol><p>iPhones don't let websites add themselves, so it takes these 3 taps.</p>`
+      :`<ol><li>Open this page in <b>Safari</b> (iPhones only allow this from Safari).</li><li>Tap <b>Share ⬆︎</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>`)
+      :isAndroid?`<ol><li>Tap the <b>⋮</b> menu at the top right of Chrome.</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Tap <b>Install</b>.</li></ol>`
+      :`<p>Open this link on your phone to add it to your home screen: <b>bej-thailand-trip.web.app</b></p>`;
+    box.hidden=false};
+  btn.addEventListener('click',async()=>{
+    if(deferred){deferred.prompt();const r=await deferred.userChoice.catch(()=>null);deferred=null;if(r&&r.outcome==='accepted')btn.hidden=true;return}
+    help()});
+  $('#appHelpOk').addEventListener('click',()=>{box.hidden=true});
+  box.addEventListener('click',e=>{if(e.target===box)box.hidden=true});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+})();
 
 // ================= tabs =================
 const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links','backoffice'];
