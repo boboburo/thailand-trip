@@ -283,6 +283,8 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .apphelp{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;z-index:40;padding:16px}
 .apphelp-box{background:var(--card);color:var(--ink);border-radius:18px;padding:20px;max-width:380px;width:100%;display:grid;gap:12px}
 .apphelp-box h2{margin:0;font-size:20px}.apphelp-box ol{margin:0;padding-left:22px;font-size:16px;line-height:1.5}.apphelp-box p{margin:0;color:var(--mute);font-size:14px}
+.ig-h{margin:22px 0 10px;font-size:19px}
+.ig-links{display:flex;gap:14px;flex-wrap:wrap}
 /* backoffice */
 .bo-lock{max-width:420px;margin:10px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:grid;gap:12px}
 .bo-lock h2{margin:0;font-size:20px}.bo-lock p{margin:0;color:var(--mute);font-size:15px}
@@ -417,6 +419,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
       <a href="#malls" data-tab="malls">Malls</a>
+      <a href="#insta" data-tab="insta">Insta</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
@@ -566,6 +569,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <div class="pintro"><h2>🛍️ Bangkok shopping malls</h2><p>A few malls worth a look while we're in Bangkok (30 Dec – 2 Jan, and again before the flight on 14 Jan). Most open 10am–10pm. Ask for the tourist VAT refund form when you pay.</p></div>
   <div class="ifilters" id="mfilters"></div>
   <ul class="malls" id="mallList"></ul>
+</div></main>
+
+<main class="band" id="view-insta" hidden><div class="wrap">
+  <div class="pintro"><h2>📸 Insta</h2><p>Thailand posts from Brian’s saved collection and the group chat, grouped by topic. Tap Map for the location or Instagram to watch the post.</p></div>
+  <div class="ifilters" id="igfilters"></div>
+  <div id="igList"></div>
 </div></main>
 
 <main class="band" id="view-backoffice" hidden><div class="wrap">
@@ -1173,14 +1182,73 @@ function startBackoffice(app,fs,fdb,api){
   if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
 
+// ================= INSTA (saved posts + group chat shares) =================
+const IG='https://www.instagram.com';
+const INSTA=[
+ // Diving & nature
+ {cat:'Diving & nature',title:'Cheow Lan Lake',where:'Khao Sok National Park',info:'Turquoise lake with limestone karsts – the lake day trip on 23 Dec.',q:'Cheow Lan Lake, Khao Sok',u:'/mercedesalana_/reel/DfxDvPuTvqH/',src:'Saved + chat'},
+ {cat:'Diving & nature',title:'Khao Sok floating bungalows',where:'Khao Sok National Park',info:'Couple of days in the rainforest: caving, wild elephants, morning safari, swimming and sleeping in floating bungalows on the lake.',q:'Khao Sok floating raft houses Cheow Lan Lake',u:'/p/DeQGaKSz7RP/',src:'Chat'},
+ {cat:'Diving & nature',title:'Richelieu Rock',where:'Andaman Sea (Surin)',info:'One of Thailand’s most biodiverse dive sites: octopus, cuttlefish, rays, barracuda and sometimes whale sharks. On Similan liveaboard routes with Koh Bon and Koh Tachai.',q:'Richelieu Rock, Thailand',u:'',src:'Chat (@diving.liveaboard)'},
+ {cat:'Diving & nature',title:'Bioluminescent plankton trip',where:'Phuket',info:'Night boat trip to see the sea glowing. Private (VVIP) trips – contact via their Instagram.',q:'',u:'/p/DgFRUFvz0Ut/',src:'Chat (@rotana_phuket)'},
+ // Spas & wellness
+ {cat:'Spas & wellness',title:'Maxwell Onsen',where:'173/3-5 Surawong Rd, Bangkok',info:'Upscale gay onsen spa: three mineral pools, salt room, sauna, Japanese meal included. 600 THB. WhatsApp +66 81 051 8000.',q:'Maxwell Onsen, 173 Surawong Rd, Bangkok',u:'/the.wandering.gays/reel/DakOAyru7qG/',src:'Saved'},
+ {cat:'Spas & wellness',title:'Vivana Wellness – Boys’ Day',where:'Thonglor, Bangkok',info:'Every Thursday: sauna, ice bath and recovery, 300 THB, 10am–10pm.',q:'Vivana Wellness Thonglor Bangkok',u:'',src:'Chat (@vivanawellness.co)'},
+ {cat:'Spas & wellness',title:'Morning Kiss Spa',where:'Siam Paragon, Bangkok',info:'Highly rated spa inside Siam Paragon mall.',q:'Morning Kiss Spa Siam Paragon',u:'/samzacktyler/reel/Df4O07tAkz8/',src:'Saved'},
+ {cat:'Spas & wellness',title:'Chandee Thai head spa',where:'Bangkok',info:'Full head spa and massage at an affordable price.',q:'Chandee Thai head spa Bangkok',u:'/alanking/reel/Dd2qj8Ns1a_/',src:'Saved'},
+ {cat:'Spas & wellness',title:'Phuket spa & sauna map',where:'Phuket (north to south)',info:'Top 10 spas and saunas, incl. Coqoon Spa at The Slate (Nai Yang) and Breathe Spa (Bang Tao).',q:'',u:'/familiaholiday/p/DgCh72jmh18/',src:'Saved'},
+ {cat:'Spas & wellness',title:'Homa',where:'Phuket',info:'Gym, coworking, kitchen and healthy food in one place.',q:'Homa Phuket',u:'/itsalexbentley/reel/DNp6NhpP-_v/',src:'Saved'},
+ // Aesthetics
+ {cat:'Aesthetics',title:'Thermage FLX – Dermaster Hospital',where:'Bangkok',info:'Radiofrequency skin tightening for jawline and cheeks, no needles, no downtime.',q:'Dermaster Hospital Bangkok',u:'/mr.forrestlee/reel/DfzIK1yuPZE/',src:'Saved + chat'},
+ // Nightlife & events
+ {cat:'Nightlife & events',title:'Void Fest – Countdown 2026',where:'Void Outdoor Arena, Bangkok',info:'30 Dec melodic night (19:26, Omnya, Stylo) and 31 Dec countdown (Blastoyz, Kaaze, Third Party, Josh Le Tissier). Tickets: ticket.voidclubbkk.com',q:'VOID club Bangkok',u:'',src:'Chat (@voidfest.bkk)'},
+ {cat:'Nightlife & events',title:'EDC Thailand after-parties',where:'Illuzion, Patong',info:'Official EDC after-parties 18–22 Dec with Vintage Culture, Dom Dolla, Jamie Jones, Green Velvet, Gudfella. Tickets on sale.',q:'Illuzion Phuket',u:'/illuzion_phuket/p/Df8_FYzE0RD/',src:'Saved'},
+ {cat:'Nightlife & events',title:'Zag Club',where:'Paradise Complex, Patong',info:'Gay club with terrace, lounge and dance floor, drag and go-go shows.',q:'Zag Club Phuket Paradise Complex',u:'/gayborsguide/p/Df4TDzCjy9h/',src:'Saved'},
+ {cat:'Nightlife & events',title:'Spaceplus',where:'Bangkok',info:'Superclub with huge lights, lasers and festival vibe.',q:'Spaceplus Bangkok',u:'/p/Dfhs-nsoK6T/',src:'Chat (@iverp)'},
+ {cat:'Nightlife & events',title:'Muay Thai at Rajadamnern Stadium',where:'Bangkok',info:'One of the best nights out in Bangkok.',q:'Rajadamnern Stadium Bangkok',u:'/samzacktyler/reel/DfUOKM0AK1t/',src:'Saved'},
+ {cat:'Nightlife & events',title:'Tichuca Beach Club',where:'Bang Tao, Phuket',info:'Beach club near Laguna / Bang Tao.',q:'Tichuca Phuket',u:'/samzacktyler/reel/C3-AEj4vhaK/',src:'Saved'},
+ {cat:'Nightlife & events',title:'Carnival Magic',where:'Kamala, Phuket',info:'Light and parade theme park – “the Disneyland of Thailand”.',q:'Carnival Magic Phuket',u:'/samzacktyler/reel/Df_iHGlRTpf/',src:'Saved'},
+ {cat:'Nightlife & events',title:'Time Out Bangkok – December picks',where:'Bangkok',info:'Winter flowers at Suan Luang Rama IX, vintage at Cloud 11, rooftop Home Alone screening by the river.',q:'',u:'/timeoutbangkok/p/DgSADu4k27z/',src:'Saved'},
+ // Food & cafés
+ {cat:'Food & cafés',title:'Little Wood café',where:'Bangkok',info:'Favourite café pick.',q:'Little Wood cafe Bangkok',u:'/malinandjakob/reel/DdEZ_GDpgEB/',src:'Saved'},
+ {cat:'Food & cafés',title:'Pancake Café – mango soufflé pancakes',where:'Bangkok',info:'Seasonal mango soufflé pancakes.',q:'Pancake Cafe Bangkok',u:'/saltsugar.bh/reel/DgW-PgqxYTA/',src:'Saved'},
+ {cat:'Food & cafés',title:'Khao So-i',where:'ICONSIAM, Bangkok',info:'Khao soi noodles in ICONSIAM.',q:'Khao So-i ICONSIAM',u:'/samzacktyler/reel/Dfo5kxsAndv/',src:'Saved'},
+ {cat:'Food & cafés',title:'Michelin food hall',where:'Siam Paragon (ground floor), Bangkok',info:'Several Michelin-listed restaurants under one roof.',q:'Siam Paragon Gourmet Eats',u:'/bydanawang/reel/DfuNu5uP3rf/',src:'Saved'},
+ // Shopping
+ {cat:'Shopping',title:'Thrift & vintage trio',where:'Bangkok',info:'Unfashion District 39, 2nd Street Thailand, Treasure Factory.',q:'2nd Street Bangkok',u:'/xenamagdalena/reel/DZ4tmVXqvY1/',src:'Saved'},
+ {cat:'Shopping',title:'1981 Soul & Sold',where:'49 Ramkhamhaeng Rd, Bang Kapi, Bangkok',info:'Vintage store, open daily 11am–10pm.',q:'1981 Soul & Sold Bangkok',u:'/farahinain_/reel/DfmfSVuKW2H/',src:'Saved'},
+ {cat:'Shopping',title:'Journal Boutique perfume',where:'Song Wat, Bangkok (also CentralWorld, ICONSIAM)',info:'Good perfume and body oil for a fraction of European prices.',q:'Journal Boutique Song Wat Bangkok',u:'/p/DgbpqwdzgjR/',src:'Chat (@lalitagrape)'},
+ {cat:'Shopping',title:'Pronto – Japanese denim',where:'Bangkok',info:'Men’s denim and fashion.',q:'Pronto denim Bangkok',u:'/jawns.archive/reel/Df79W46T3at/',src:'Saved'},
+ {cat:'Shopping',title:'Streetwear spot',where:'Thailand (shown at end of video)',info:'Denim and streetwear shop – location only in the video.',q:'',u:'/joebradyyy/reel/Df0GtbCT6eH/',src:'Saved'},
+ {cat:'Shopping',title:'CentralWorld',where:'Ratchaprasong, Bangkok',info:'Big all-rounder mall (see Malls tab).',q:'CentralWorld Bangkok',u:'/thebackpackerwives/p/DfhLlXuE_Ii/',src:'Saved'},
+ // Guides
+ {cat:'Guides & tips',title:'Bangkok 4 days – cultural edition',where:'Bangkok',info:'Riverside neighbourhoods, Bib Gourmand street food, herbal inhaler workshop at Watapo.',q:'',u:'/thebackpackerwives/p/DfhLlXuE_Ii/',src:'Saved'},
+ {cat:'Guides & tips',title:'Where to stay in Bangkok',where:'Bangkok',info:'Old Town (temples), Siam (shopping, BTS), Sukhumvit (food & nightlife), Riverside (views), Chinatown (street food).',q:'',u:'/1hourtravelguides/reel/DfKZIioMiux/',src:'Saved'},
+ {cat:'Guides & tips',title:'Top 7 places in Bangkok',where:'Bangkok',info:'Quick must-see list.',q:'',u:'/loktitravel/reel/DdgWu0fhh3P/',src:'Saved'},
+ {cat:'Guides & tips',title:'Ferry cheat sheet: Gulf vs Andaman',where:'Southern islands',info:'Andaman (Phuket, Phi Phi, Lanta, Lipe) best Nov–Apr from Rassada, Klong Jilad, Pak Bara. Gulf (Samui, Phangan, Tao) from Donsak / Chumphon. Joint bus+ferry tickets save hassle.',q:'',u:'/travelwithguidebyrich/reel/DfNGJ1Iz9MT/',src:'Saved'},
+ {cat:'Guides & tips',title:'Most aesthetic venues in Bangkok',where:'Bangkok',info:'2026 list of design-led bars and venues (in the video).',q:'',u:'/softervolumes/reel/DYjKPP4AKEo/',src:'Saved'},
+ {cat:'Guides & tips',title:'Thailand’s coolest places',where:'Thailand',info:'Part 27 of a series of hidden spots (in the video).',q:'',u:'/withlaya/reel/DfAcMvhu_Do/',src:'Saved'},
+ {cat:'Guides & tips',title:'Gay-friendly islands in Asia',where:'Thailand & beyond',info:'Round-up of 10 gay-friendly islands.',q:'',u:'/sodotgay/p/DdFEeUiCVDT/',src:'Saved'},
+ {cat:'Guides & tips',title:'Untitled Thailand reel',where:'Thailand',info:'No caption – watch the video for the place.',q:'',u:'/lovethailand247/reel/DeMflcDqJde/',src:'Saved'},
+ // Not Thailand
+ {cat:'After the trip',title:'Tomorrowland 2027 tickets',where:'Belgium',info:'Sale dates: 30 Jan Global Journey, 6 Feb pre-sale, 13 Feb worldwide sale, all 17:00 CET. Pre-register at my.tomorrowland.com.',q:'',u:'/p/DgfGq9bRX2g/',src:'Chat (@kayvan_goes)'}
+];
+const ICATS2=['All',...new Set(INSTA.map(x=>x.cat))];let ifl='All';
+function renderInsta(){
+  if($('#view-insta').hidden)return;
+  $('#igfilters').innerHTML=ICATS2.map(c=>`<button class="seg" data-igf="${esc(c)}" aria-pressed="${c===ifl}">${esc(c)}</button>`).join('');
+  const groups=ICATS2.slice(1).filter(c=>ifl==='All'||c===ifl);
+  $('#igList').innerHTML=groups.map(c=>`<h3 class="ig-h">${esc(c)}</h3><ul class="malls">${INSTA.filter(x=>x.cat===c).map(x=>`<li class="mall"><span class="mtag">📍 ${esc(x.where)}</span><h3>${esc(x.title)}</h3><p>${esc(x.info)}</p><small>From: ${esc(x.src)}</small><span class="ig-links">${x.q?`<a href="${GM(x.q)}" target="_blank" rel="noopener">Map ↗</a>`:''}${x.u?`<a href="${IG+x.u}" target="_blank" rel="noopener">Instagram ↗</a>`:''}</span></li>`).join('')}</ul>`).join('');
+}
+$('#view-insta').addEventListener('click',e=>{const f=e.target.closest('[data-igf]');if(f){ifl=f.dataset.igf;renderInsta()}});
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','links','backoffice'];
+const TABS=['diary','bookings','todos','ideas','aesthetics','pairs','malls','insta','links','backoffice'];
 function route(){
   const HIDDEN_TABS=[];
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='backoffice')renderBackoffice();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
