@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dive Prep">
+<title>Dive Refresher Prep</title>
+<link rel="manifest" href="/dive/manifest.json">
+<link rel="apple-touch-icon" href="/dive/icons/apple-touch-icon.png">
+<link rel="icon" href="/dive/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clear instructor on a dive deck — confident, never alarming
+   IDEA: a dive computer + wrist slate you study from
+   PICTURE: live depth gauge — water column, shrinking air bubble, big readouts
+   COLOUR/TYPE: ocean #0b3a5b, sand white, SMB orange #ff6a1a; Barlow Condensed + Barlow
+   LAYOUT: app shell, sticky bottom tab bar, one column, cards stack */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#071a28);--card:light-dark(#fff,#0d2a3f);--ink:light-dark(#0b2233,#e8f1f6);--mute:light-dark(#4d6473,#9db6c5);--sea:#0b3a5b;--sea2:#14628f;--acc:#ff6a1a;--ok:#1f9d6b;--bad:#d64045;--line:light-dark(#dcd6ca,#1c4058)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:30px}h3{font-size:21px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#1b0b00;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:var(--sea);color:#e8f1f6;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+header.top h1{font-size:clamp(32px,7vw,46px);margin:0}
+header.top p{margin:.2em 0 0;color:#a9cbe0}
+.gauge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;padding:18px 0 22px;align-items:stretch}
+.fig{position:relative;min-height:300px;border-radius:14px;overflow:hidden;background:linear-gradient(#2a8bc0,#0b3a5b 55%,#041723)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.r{background:#082b44;border:1px solid #1d5578;border-radius:12px;padding:10px 12px}
+.r b{display:block;font:700 clamp(28px,6vw,40px)/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+.r span{font-size:13px;color:#9cc3da}
+.r.big{grid-column:1/-1}.r.big b{color:var(--acc);font-size:clamp(44px,10vw,64px)}
+.slide{grid-column:1/-1}
+.slide input{width:100%;accent-color:var(--acc);height:44px}
+.note{grid-column:1/-1;font-size:14px;color:#cfe3ef;margin:0}
+@media(max-width:600px){.gauge{grid-template-columns:1fr}.fig{min-height:240px}}
+</style>
+<header class="top"><div class="wrap">
+  <h1>Dive refresher prep</h1>
+  <p>Theory, checks and drills to get you back underwater with confidence.</p>
+  <div class="gauge">
+    <div class="fig" id="fig"><svg id="col" aria-label="Water column showing depth and air volume"></svg></div>
+    <div class="read">
+      <div class="r big"><b id="dD">10 m</b><span>Depth — drag the slider</span></div>
+      <div class="r"><b id="dP">2.0 bar</b><span>Absolute pressure</span></div>
+      <div class="r"><b id="dV">1/2</b><span>Volume of a surface lungful</span></div>
+      <div class="r"><b id="dA">×2.0</b><span>Air use vs surface</span></div>
+      <div class="r"><b id="dT">~25 min</b><span>12 L tank, 200→50 bar*</span></div>
+      <div class="slide"><input type="range" id="depth" min="0" max="40" step="1" value="10" aria-label="Depth in metres"></div>
+      <p class="note" id="dNote"></p>
+    </div>
+  </div>
+</div></header>
+
+<style>
+.view{display:none;padding-top:20px}.view.on{display:block}
+.topics{display:grid;gap:10px}
+details.card{padding:0}
+details.card summary{list-style:none;padding:16px 18px;display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer}
+details.card summary::-webkit-details-marker{display:none}
+summary .tag{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#fff;font:700 16px "Barlow Condensed"}
+summary h3{margin:0;flex:1}
+summary .done{flex:none;font-size:13px;color:var(--ok);font-weight:600}
+.body{padding:0 18px 18px}
+.body ul{padding-left:1.1em;margin:.4em 0}.body li{margin:.3em 0}
+.key{border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fff4ec,#2a2018);border-radius:0 8px 8px 0;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+</style>
+<main class="wrap">
+<section class="view on" id="v-learn">
+  <h2>Study notes</h2>
+  <p class="small">Tap a topic to open it. Mark it studied when you're done — progress is saved on this device.</p>
+  <div class="topics" id="topics"></div>
+</section>
+
+<style>
+.fc{perspective:1000px;height:300px;margin-bottom:14px}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.front{background:var(--sea);color:#fff;font:600 24px/1.25 "Barlow Condensed",sans-serif}
+.back{background:var(--card);border:2px solid var(--acc);transform:rotateY(180deg);font-size:17px}
+.face small{position:absolute;top:12px;left:0;right:0;font:500 13px Barlow;opacity:.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1}
+.why-btn{width:100%;min-height:48px;margin:0 0 12px;border-radius:10px;border:1px dashed var(--acc);background:transparent;color:var(--ink);font-weight:600}
+.why-btn[aria-expanded=true]{border-style:solid}
+.why-box{background:light-dark(#fff4ec,#2a2018);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:12px 14px;margin:-4px 0 14px;font-size:16px}
+.why-box b{font-family:"Barlow Condensed";font-size:18px;display:block;margin-bottom:2px}
+</style>
+<section class="view" id="v-cards">
+  <h2>Flashcards</h2>
+  <div class="row" style="margin-bottom:12px"><span class="small" id="fcCount"></span></div>
+  <div class="fc" id="fc"><div class="fc-in"><div class="face front"><small>Tap to flip</small><span id="fcQ"></span></div><div class="face back"><small>Answer</small><span id="fcA"></span></div></div></div>
+  <button class="why-btn" id="fcWhyBtn" aria-expanded="false" hidden>Why? Show the reasoning</button>
+  <div class="why-box" id="fcWhy" hidden></div>
+  <div class="row">
+    <button class="btn ghost" id="fcPrev">Previous</button>
+    <button class="btn ghost" id="fcAgain">Review again</button>
+    <button class="btn" id="fcGot">Got it</button>
+  </div>
+  <p class="small" id="fcStat"></p>
+  <button class="btn ghost" id="fcShuffle">Shuffle and restart</button>
+</section>
+
+<style>
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f6ef,#0e3326)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fbe9ea,#3a1517)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 16px}.bar i{display:block;height:100%;background:var(--acc)}
+.why{margin-top:10px;font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+</style>
+<section class="view" id="v-quiz">
+  <h2>Quiz</h2>
+  <div class="filters" id="qf"></div>
+  <div id="quiz"></div>
+</section>
+
+<style>
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin-top:2px}
+.ck b{font-family:"Barlow Condensed";font-size:19px;color:var(--acc);margin-right:4px}
+</style>
+<section class="view" id="v-check">
+  <h2>Pre-dive check</h2>
+  <p class="small">Run this with a buddy before every dive until it's automatic. Memory hook: <b>B</b>egin <b>W</b>ith <b>R</b>eview <b>A</b>nd <b>F</b>riend.</p>
+  <div class="card" id="checks"></div>
+  <button class="btn ghost" id="ckReset">Reset for next dive</button>
+  <h3 style="margin-top:24px">Kit assembly order</h3>
+  <div class="card" id="assembly"></div>
+  <h3>Hand signals to rehearse</h3>
+  <div class="card"><table class="stack"><thead><tr><th>Signal</th><th>Meaning</th></tr></thead><tbody id="sig"></tbody></table></div>
+</section>
+
+<section class="view" id="v-plan">
+  <h2>Three-day plan</h2>
+  <p class="small">About 30–45 minutes a day. Tick sessions off as you go.</p>
+  <div id="plan"></div>
+  <div class="card"><h3>Before you go</h3><ul id="tips" style="padding-left:1.1em;margin:0"></ul></div>
+  <p class="small">*Air time assumes ~20 L/min surface breathing on a 12 L cylinder — a rough teaching figure; your real rate will vary. Always follow your dive computer, instructor and dive centre. This is a self-made revision aid, not official course material.</p>
+</section>
+</main>
+
+<style>
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--sea);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5;box-shadow:0 -4px 16px #0003}
+nav.tabs a{color:#a9cbe0;text-decoration:none;text-align:center;font:600 13px Barlow;padding:10px 2px 8px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+</style>
+<nav class="tabs" id="tabs">
+  <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Learn</a>
+  <a href="#cards" data-v="cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>Cards</a>
+  <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/></svg>Quiz</a>
+  <a href="#check" data-v="check"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Checks</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('dive.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('dive.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- TOPICS (original revision notes) ---------- */
+const T=[
+{id:'phys',t:'Pressure, volume and density',h:`<p>At the surface you're under 1 bar of air pressure. Every 10 m of seawater adds another bar, so 10 m = 2 bar, 20 m = 3 bar, 30 m = 4 bar.</p>
+<table><thead><tr><th>Depth</th><th class="n">Pressure</th><th class="n">Air volume</th><th class="n">Density</th></tr></thead><tbody>
+<tr><td>0 m</td><td class="n">1 bar</td><td class="n">1</td><td class="n">×1</td></tr><tr><td>10 m</td><td class="n">2 bar</td><td class="n">1/2</td><td class="n">×2</td></tr><tr><td>20 m</td><td class="n">3 bar</td><td class="n">1/3</td><td class="n">×3</td></tr><tr><td>30 m</td><td class="n">4 bar</td><td class="n">1/4</td><td class="n">×4</td></tr></tbody></table>
+<div class="key">The biggest <em>relative</em> volume change happens between 0 and 10 m. That's why buoyancy is hardest to control in the shallows and why the last few metres of an ascent need the most care.</div>
+<ul><li>Air spaces (ears, sinuses, mask, lungs, BCD, wetsuit bubbles) shrink on the way down and expand on the way up.</li><li>Denser air means each breath empties the tank faster — at 20 m you use roughly three times as much as at the surface.</li><li>Water conducts heat away about 20 times faster than air, so you cool even in 28°C Thai water on repeat dives.</li><li>Light is absorbed: reds go first, then oranges and yellows. Objects look about a third bigger and closer.</li><li>Sound travels about 4 times faster underwater, so it's hard to tell which direction it's coming from.</li></ul>`},
+{id:'eq',t:'Equalising and air spaces',h:`<ul><li>Equalise early and often — about every metre at the start of the descent, <em>before</em> you feel pressure.</li><li>Methods: pinch the nose and blow gently, swallow, or wiggle the jaw. Never force it hard.</li><li>If an ear won't clear: stop, ascend a metre or two, try again. Never continue down with pain — that's how eardrums rupture.</li><li>Exhale a little through your nose into the mask as you descend to stop mask squeeze.</li><li><b>Reverse block</b> (pain on ascent): slow down, descend slightly, let it vent gradually.</li><li>Don't dive with a cold or congestion — decongestants can wear off mid-dive and cause a reverse block.</li></ul>
+<div class="key">Descend feet first, slowly, holding the descent line if there is one. It gives you control and time to equalise.</div>`},
+{id:'lung',t:'Breathing and lung overexpansion',h:`<div class="key">The number one rule: breathe continuously and never hold your breath on scuba.</div>
+<ul><li>If you ascend while holding a lungful of compressed air, it expands and can rupture lung tissue — this can happen from as little as a couple of metres.</li><li>Possible results: air embolism (air bubbles reach the arteries/brain — stroke-like symptoms), pneumothorax (collapsed lung), mediastinal or subcutaneous emphysema (air under the skin around the neck, voice change).</li><li>When the regulator is out of your mouth, blow a tiny stream of bubbles.</li><li>Breathe slowly and deeply. Fast shallow breathing builds CO₂, which causes headache, air hunger and can snowball into panic. If you feel breathless: stop, hold onto something or hover, and slow your breathing down.</li></ul>`},
+{id:'n2',t:'Nitrogen: decompression and narcosis',h:`<ul><li>The deeper and longer you stay, the more nitrogen your body absorbs. Come up too fast or stay too long and it forms bubbles — <b>decompression sickness (DCS)</b>.</li><li>Signs: unusual fatigue, joint or limb pain, tingling or numbness, skin rash or itching, dizziness, weakness, confusion. Symptoms usually show within hours of surfacing.</li><li>First aid: lay the diver down, give 100% oxygen, keep them hydrated if conscious, contact emergency services / DAN, and get to a recompression chamber.</li><li>Risk factors: dehydration, fatigue, cold, hard exercise, alcohol, multiple deep days, ascending fast, flying too soon.</li><li><b>Nitrogen narcosis</b>: drunk-like effect usually noticeable from about 30 m. Fix: ascend a few metres — it clears quickly.</li></ul>
+<div class="key">Ascend no faster than 18 m/min (slower is better — ~9 m/min is a good habit) and make a 3-minute safety stop at 5 m on every dive.</div>`},
+{id:'gear',t:'Your equipment',h:`<ul><li><b>Mask</b>: test fit by placing it on your face without the strap and breathing in through your nose — it should stay put. Defog before every dive.</li><li><b>Regulator</b>: first stage on the tank, primary second stage (in mouth), alternate (octopus — usually yellow, in the triangle from chin to lower ribs), low-pressure hose to the BCD, and SPG/console.</li><li><b>BCD</b>: inflate button, deflate button, oral inflator, dump valves (shoulder and lower back). Know where the quick-release buckles and weight pockets are on a rented BCD before you get in.</li><li><b>Weights</b>: enough to sink at eye level with an empty BCD and a normal breath — then 1–2 kg less is often fine once you're relaxed. Over-weighting makes buoyancy harder.</li><li><b>Dive computer</b>: tracks depth, time, no-stop limit and ascent rate. Learn its alarms on the boat, not underwater.</li><li><b>SMB</b> (surface marker buoy): important on drift dives — the boat looks for it.</li></ul>`},
+{id:'plan',t:'Planning and gas management',h:`<ul><li>Plan the dive, dive the plan: max depth, max time, turn pressure, signals, lost-buddy procedure.</li><li>Open Water max depth is 18 m. Stay within your training and recent experience — after a long break, keep the first dives shallow and easy.</li><li>Do the deepest dive first, then progressively shallower.</li><li>Common gas rule: start the dive with ~200 bar, turn around at ~120–100 bar or by plan, start your ascent with enough to reach the surface with <b>50 bar</b> left.</li><li>Check your gauge often — at least every few minutes and when you change depth.</li><li>No-stop limits shrink fast with depth: roughly about an hour at 18 m but only around 20 minutes at 30 m on air. Your computer tracks this for you.</li><li>Surface intervals let nitrogen off-gas; repeat dives have shorter limits.</li><li><b>Flying after diving</b>: wait at least 12 hours after a single dive, and 18 hours or more after multiple dives or multiple days of diving.</li></ul>`},
+{id:'prob',t:'Problem management',h:`<div class="key">Stop · Breathe · Think · Act. Most problems underwater are small and solvable if you pause and breathe first.</div>
+<ul><li><b>Out of air, options in order</b>: 1) buddy's alternate air source, 2) controlled emergency swimming ascent (CESA) — swim up continuously exhaling "ahhh", 3) buoyant emergency ascent (drop weights) as a last resort.</li><li>Prevention beats all of them: watch your gauge and stay close to your buddy.</li><li><b>Lost buddy</b>: look around for up to a minute, then ascend slowly and reunite at the surface.</li><li><b>Regulator free-flowing</b>: keep breathing from it, sipping from the side of the mouthpiece, and end the dive.</li><li><b>Cramp</b>: stretch the muscle (pull fin tip towards you).</li><li><b>Tired at the surface</b>: inflate the BCD, drop weights if needed, rest, signal the boat.</li><li><b>Current</b>: swim across it rather than against it; on a drift, stay low near the reef and use your SMB.</li></ul>`},
+{id:'skills',t:'Skills to expect in a refresher',h:`<ul><li>Pre-dive safety check with buddy.</li><li>Regulator clear (blast or exhale method) and regulator recovery (arm sweep).</li><li>Partial and full mask flood and clear; mask removal and replacement.</li><li>Alternate air source use — as donor and receiver.</li><li>Fin pivot / hovering — fine buoyancy with breath control.</li><li>Controlled descent and ascent with safety stop.</li><li>Low-pressure inflator disconnect and oral inflation.</li><li>Weight-system removal and replacement at the surface.</li></ul>
+<div class="key">Tell your instructor what you want to focus on — equipment checks and anything that's felt shaky before. A good refresher is paced to you.</div>`},
+{id:'env',t:'Environment and liveaboard diving',h:`<ul><li>Andaman Sea water is around 27–29°C in December–January; a 3 mm suit is typical, and it helps on four dives a day.</li><li>Look, don't touch: corals are living animals, and fin kicks near the reef break them. Keep gauges and the octopus clipped in.</li><li>Many marine animals are harmless if left alone. Watch for titan triggerfish around nests (swim away horizontally, not up), lionfish and scorpionfish spines, sea urchins, and fire coral.</li><li>Liveaboard routine: briefings before every dive, giant stride entries from the boat, multiple dives per day — hydrate, sleep and skip a dive if you feel off.</li><li>Many boats offer Nitrox (more oxygen, less nitrogen) — it needs its own certification and a tank analysis before each dive.</li><li>Reef-safe sunscreen; no alcohol between dives.</li></ul>`}];
+
+const done=store.get('done',{});
+const renderTopics=()=>{$('topics').innerHTML=T.map((x,i)=>`<details class="card" id="t-${x.id}"><summary><span class="tag">${i+1}</span><h3>${x.t}</h3><span class="done">${done[x.id]?'Studied ✓':''}</span></summary><div class="body">${x.h}<button class="btn ${done[x.id]?'ghost':''}" data-done="${x.id}">${done[x.id]?'Mark as not studied':'Mark as studied'}</button></div></details>`).join('')};
+renderTopics();
+$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(!b)return;const k=b.dataset.done;done[k]=!done[k];store.set('done',done);renderTopics();$('t-'+k).open=true;renderPlan()});
+
+/* ---------- DEPTH GAUGE ---------- */
+const svg=$('col');let dep=10;
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const top=24,bot=H-16,y=d=>top+(bot-top)*d/40,P=1+dep/10,r=Math.max(6,Math.min(W,H)*0.17/Math.cbrt(P));
+let s='';for(let d=0;d<=40;d+=10){s+=`<line x1="0" x2="${W}" y1="${y(d)}" y2="${y(d)}" stroke="#ffffff30" stroke-dasharray="4 6"/><text x="8" y="${y(d)-5}" fill="#d8ecf7" font-size="13" font-family="Barlow">${d} m</text>`}
+s+=`<rect x="0" y="0" width="${W}" height="${top}" fill="#bfe3f5" opacity=".25"/>`;
+const cx=W*0.62,cy=y(dep);
+s+=`<line x1="${cx}" x2="${cx}" y1="${top}" y2="${cy-r}" stroke="#ffffff55" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffffff2a" stroke="#fff" stroke-width="2"/><ellipse cx="${cx-r*.35}" cy="${cy-r*.35}" rx="${r*.25}" ry="${r*.16}" fill="#fff" opacity=".7"/>`;
+s+=`<circle cx="${cx}" cy="${cy}" r="${r+10}" fill="none" stroke="#ff6a1a" stroke-width="3" stroke-dasharray="3 5"/>`;
+svg.innerHTML=s};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+const upd=()=>{dep=+$('depth').value;const P=1+dep/10;$('dD').textContent=dep+' m';$('dP').textContent=P.toFixed(1)+' bar';$('dV').textContent=dep===0?'1':(Number.isInteger(P)?'1/'+P:(1/P).toFixed(2));$('dA').textContent='×'+P.toFixed(1);$('dT').textContent='~'+Math.round(150*12/(20*P))+' min';
+$('dNote').textContent=dep===0?'Surface: 1 bar of air pressure on you.':dep<=10?'Shallowest zone: biggest volume change per metre — equalise often, ascend slowest here.':dep<=18?'Open Water range. Check your gauge more often — air goes faster here.':dep<=30?'Advanced range. Narcosis may start near 30 m; no-stop time is short.':'Beyond 30 m: recreational limit is 40 m, needs deep training. Narcosis likely.';draw()};
+$('depth').addEventListener('input',upd);upd();
+
+/* ---------- FLASHCARDS ---------- */
+const FC=[
+['How much pressure does 10 m of seawater add?','1 bar. So at 10 m you\'re under 2 bar absolute.','A 10 m column of seawater weighs about the same as the whole atmosphere stacked above you. So every 10 m down, you add one more "atmosphere" on top of the one you started with.'],
+['Where is the greatest relative volume change?','Between the surface and 10 m — volume halves.','From 0 to 10 m, pressure goes from 1 to 2 bar — it doubles. From 30 to 40 m it only goes from 4 to 5 bar, a 25% rise. Gas volume follows the ratio, not the metres, so the shallows are where your BCD, lungs and ears feel the biggest swings.'],
+['Most important rule in scuba?','Breathe continuously — never hold your breath.','Your lungs are a bag of air you can\'t vent unless your airway is open. Rise even a couple of metres near the surface with a held breath and that air expands by around a fifth — enough to overstretch delicate lung tissue. Breathing normally keeps the airway open so expanding air just escapes.'],
+['Max ascent rate?','No faster than 18 m/min; ~9 m/min is a good habit.','Nitrogen leaves your tissues through your blood and lungs, and that takes time. Come up slowly and it comes out of solution gently and gets breathed off; come up fast and it can form bubbles — like opening a fizzy drink quickly versus slowly. A slow ascent also makes buoyancy far easier to control.'],
+['Safety stop?','3 minutes at 5 m, every dive.','Two reasons. 1) The last 5 m is the biggest relative pressure drop of the whole ascent (1.5 bar to 1 bar — a third). Pausing just before it gives your body a few minutes to off-gas nitrogen while still under some pressure; studies measuring bubbles after dives found a short stop like this noticeably reduced them. 2) It forces a controlled finish: you check buoyancy, slow down, and look up for boats before surfacing. Three minutes is the practical sweet spot — meaningful benefit without using much air.'],
+['Ear won\'t equalise on descent — what do you do?','Stop, ascend a little, try again gently. Never force or continue with pain.','As you descend, water presses the eardrum inwards and squeezes the tube that lets air into your middle ear shut. The deeper you go, the tighter it\'s clamped. Going up a metre eases the pressure so the tube can open again. Blowing hard against a blocked tube can damage the inner ear — a much worse injury than a missed dive.'],
+['What is a reverse block?','An air space that can\'t vent on ascent. Slow down, descend slightly, let it release.','It\'s the mirror image of a squeeze: air trapped in an ear or sinus expands as you rise and can\'t get out. Dropping down a little takes the pressure off, and going up slowly gives the blocked passage time to let the air seep out bit by bit.'],
+['First aid for suspected DCS?','Lie diver down, 100% oxygen, fluids if conscious, call emergency/DAN, get to a chamber.','Pure oxygen means there\'s no nitrogen in what they breathe, so nitrogen floods out of the body faster and bubbles shrink. It also gets oxygen to tissues that bubbles may be starving. The chamber is the real fix: it re-pressurises the body to squash bubbles back into solution, then brings the pressure down slowly.'],
+['Where does narcosis typically start?','Around 30 m. Ascend a few metres and it clears.','At high pressure, nitrogen has an effect on your nerves a bit like an anaesthetic — slowing thinking and judgement. Because it depends on the pressure right now (not on what you\'ve built up), reducing depth reduces it almost immediately. No hangover.'],
+['Out-of-air options, in order?','1) Buddy\'s alternate air, 2) CESA, 3) buoyant emergency ascent.','They go from most control to least. With your buddy\'s air you can breathe normally and ascend slowly, with a safety stop. A CESA is still under your control but you\'re on one breath. A buoyant ascent (dropping weights) can rocket you up uncontrolled — only if the first two aren\'t possible.'],
+['How do you do a CESA?','Look up, hand up, swim up steadily while exhaling continuously ("ahhh").','The air in your lungs expands as you rise, so you have to keep letting it out. Saying "ahhh" keeps your airway open without emptying your lungs in one go. Keep the regulator in your mouth — as the pressure drops, the tank may give you an extra breath.'],
+['What does BWRAF stand for?','BCD, Weights, Releases, Air, Final OK.','Most equipment incidents are simple: a valve not fully open, a buckle not fastened, a weight pocket loose, a buddy who doesn\'t know how to dump your weights. A fixed order runs roughly top to bottom and makes sure nothing is skipped — and doing it on each other\'s kit means a second pair of eyes.'],
+['Reserve pressure at the surface?','About 50 bar.','It\'s your buffer for the unexpected: a slower ascent, an extra safety stop, a current to fight, or sharing air with a buddy (two people breathing from one tank empties it twice as fast). Remember your gauge drains faster at depth, so 50 bar at 20 m doesn\'t last long.'],
+['Flying after one no-stop dive?','At least 12 hours. Multiple dives or days: 18 h or more.','Airliner cabins are pressurised to roughly what you\'d feel high on a mountain — lower than at sea level. Any leftover nitrogen in your tissues can bubble out at that lower pressure, just like ascending too fast. Repeat dives load more nitrogen, so you need longer to clear it.'],
+['Lost buddy procedure?','Search up to a minute, then ascend slowly and reunite at the surface.','Searching for ages burns air and time, and you could both end up alone and low. A minute is long enough to find someone nearby. The surface is a meeting point you both know, so it\'s the fastest way back together.'],
+['Free-flowing regulator?','Keep breathing from it — sip from the side of the mouthpiece — and end the dive.','A free-flow is too much air, not no air. Letting the excess escape from the side of your mouth means you still get breaths without swallowing water. But it\'s draining your tank fast, so you head up while you still have plenty.'],
+['Why do you use more air at depth?','Each breath is denser — at 20 m (3 bar) you use ~3× the surface rate.','Your lungs take in the same volume each breath, but the regulator supplies air at the surrounding pressure. At 3 bar that lungful contains three times as many air molecules, all from your tank.'],
+['Proper weighting test?','Float at eye level with an empty BCD and a normal breath held briefly at the surface.','The less lead you carry, the less air you need in the BCD to balance it — and less air in the BCD means smaller swings as it expands and shrinks with depth. Right weighting makes buoyancy calmer, saves effort and saves air.'],
+['Mask squeeze prevention?','Exhale gently through your nose into the mask as you descend.','Your mask is an air space too. As pressure rises, the air inside shrinks and the mask sucks against your face — enough to burst small blood vessels around the eyes. A little puff from your nose tops it back up.'],
+['Fast shallow breathing, headache, air hunger?','CO₂ build-up. Stop, rest, slow and deepen your breathing.','The urge to breathe is driven by carbon dioxide, not lack of oxygen. Dense air at depth is harder to move, and shallow breaths mostly just shuffle air in your windpipe and hoses without clearing CO₂ from your lungs. Slow, deep breaths actually flush it out — and stop the feeling from spiralling.'],
+['Which colour disappears first with depth?','Red.','Water absorbs light, and it soaks up the long, low-energy wavelengths first — red, then orange, then yellow. That\'s why everything looks blue-green at depth and why a torch suddenly makes the reef colourful again.'],
+['How do objects appear underwater?','About a third bigger and closer.','Light bends as it passes from water through the mask glass into the air in front of your eyes. That bending works like a magnifying lens — handy to know when judging the size of a shark story afterwards.'],
+['Swimming in a current?','Across it, not against it; stay low near the reef.','Fighting a current exhausts you and empties your tank fast. Swimming sideways gets you out of the stream with far less effort. Close to the reef, friction with the bottom slows the water, so the current is weaker down there.'],
+['Signs of lung overexpansion injury?','Chest pain, breathing difficulty, stroke-like symptoms, voice change or crackling skin at the neck.','Expanding air that can\'t escape forces its way where it shouldn\'t be: into the blood (bubbles reaching the brain cause stroke-like signs), into the chest cavity (a collapsed lung), or up around the throat and under the skin (voice change, crackly skin). Each symptom matches where the air went.']];
+let deck=store.get('deck',null),fi=store.get('fi',0),known=store.get('known',[]);
+if(!deck||deck.length!==FC.length)deck=FC.map((_,i)=>i);
+const hideWhy=()=>{$('fcWhy').hidden=true;$('fcWhyBtn').hidden=true;$('fcWhyBtn').setAttribute('aria-expanded','false');$('fcWhyBtn').textContent='Why? Show the reasoning'};
+const showFc=()=>{if(fi>=deck.length)fi=0;const c=FC[deck[fi]];$('fc').classList.remove('flip');hideWhy();$('fcQ').textContent=c[0];setTimeout(()=>{$('fcA').textContent=c[1]},150);$('fcCount').textContent=`Card ${fi+1} of ${deck.length}`;$('fcStat').textContent=`${known.length} of ${FC.length} marked as known`;store.set('fi',fi);store.set('deck',deck);store.set('known',known)};
+$('fc').addEventListener('click',()=>{const f=$('fc').classList.toggle('flip');const w=FC[deck[fi]][2];if(f&&w){$('fcWhyBtn').hidden=false}else if(!f){hideWhy()}});
+$('fcWhyBtn').onclick=()=>{const open=$('fcWhy').hidden;const w=FC[deck[fi]][2];$('fcWhy').innerHTML='<b>The reasoning</b>';$('fcWhy').append(document.createTextNode(w));$('fcWhy').hidden=!open;$('fcWhyBtn').setAttribute('aria-expanded',open);$('fcWhyBtn').textContent=open?'Hide the reasoning':'Why? Show the reasoning'};
+$('fcGot').onclick=()=>{const k=deck[fi];if(!known.includes(k))known.push(k);fi=(fi+1)%deck.length;showFc()};
+$('fcAgain').onclick=()=>{const k=deck[fi];known=known.filter(x=>x!==k);fi=(fi+1)%deck.length;showFc()};
+$('fcPrev').onclick=()=>{fi=(fi-1+deck.length)%deck.length;showFc()};
+$('fcShuffle').onclick=()=>{const unk=FC.map((_,i)=>i).filter(i=>!known.includes(i)),rest=FC.map((_,i)=>i).filter(i=>known.includes(i));const sh=a=>a.sort(()=>Math.random()-.5);deck=[...sh(unk),...sh(rest)];fi=0;showFc()};
+showFc();
+
+/* ---------- QUIZ ---------- */
+const Q=[
+['phys','At 20 m, what is the absolute pressure?',['2 bar','3 bar','4 bar','20 bar'],1,'1 bar of atmosphere + 2 bar of water.'],
+['phys','A balloon holds 6 L at the surface. Its volume at 20 m?',['3 L','2 L','1.5 L','6 L'],1,'Volume ÷ 3 at 3 bar.'],
+['phys','Where is buoyancy hardest to control?',['Below 30 m','Between 10 and 20 m','Near the surface','It\'s the same everywhere'],2,'The largest relative volume change is between 0 and 10 m.'],
+['phys','A tank lasts 60 min at the surface rate. Roughly how long at 20 m?',['60 min','30 min','20 min','15 min'],2,'3 bar → 3× the consumption.'],
+['phys','Why do you get cold even in warm water?',['Pressure','Water conducts heat ~20× faster than air','Nitrogen','Salt'],1,'Heat loss is much faster in water.'],
+['eq','When should you start equalising?',['When it hurts','At 5 m','Right away, before you feel pressure','Only if needed'],2,'Early and often — about every metre at first.'],
+['eq','You can\'t clear your ear at 6 m. What next?',['Blow harder','Keep descending slowly','Ascend a little and retry gently','Abort and surface fast'],2,'Reduce pressure, then retry gently.'],
+['eq','How do you prevent mask squeeze?',['Tighten the strap','Exhale into the mask through your nose','Use a bigger mask','Hold your breath'],1,'Adding air equalises the mask space.'],
+['lung','The most important rule in scuba is:',['Always dive deep','Breathe continuously and never hold your breath','Stay down as long as possible','Ascend quickly when low on air'],1,'Holding your breath on ascent risks lung overexpansion.'],
+['lung','Fast, shallow breathing and a headache suggest:',['Narcosis','Carbon dioxide build-up','DCS','Hypothermia'],1,'Stop, rest, breathe slowly and deeply.'],
+['n2','Maximum ascent rate?',['9 m/min','18 m/min','30 m/min','As fast as bubbles'],1,'No faster than 18 m/min; slower is better.'],
+['n2','A safety stop is:',['1 min at 10 m','3 min at 5 m','5 min at 3 m','Only for deep dives'],1,'Recommended on every dive.'],
+['n2','Which increases DCS risk?',['Hydration','Slow ascents','Dehydration and hard exercise','Safety stops'],2,'Also cold, fatigue, alcohol, flying too soon.'],
+['n2','First aid for suspected DCS starts with:',['A hot shower','100% oxygen','Going back underwater','Painkillers and wait'],1,'Then emergency services/DAN and a chamber.'],
+['n2','You feel giddy and slow at 30 m. Best action?',['Go deeper','Ascend a few metres','Hold your breath','Remove your mask'],1,'Narcosis clears as you ascend.'],
+['gear','The alternate air source should be secured:',['Behind your back','In the triangle between chin and lower ribs','Hanging free','In a pocket'],1,'Visible and easy for a buddy to grab.'],
+['gear','BWRAF stands for:',['Buoyancy, Weight, Reg, Air, Fins','BCD, Weights, Releases, Air, Final OK','Breathe, Wait, Relax, Ascend, Float','None of these'],1,'Begin With Review And Friend.'],
+['gear','During the air check you should:',['Just look at the gauge','Breathe from the reg while watching the gauge needle','Smell the air','Only check the octopus'],1,'The needle shouldn\'t drop or flicker — and check the valve is fully open.'],
+['gear','Correct weighting at the surface:',['Sink fast','Float at eye level with empty BCD and normal breath','Float at chest level','Any amount is fine'],1,'Over-weighting makes buoyancy harder.'],
+['plan','You should begin your ascent with enough air to surface with:',['0 bar','20 bar','About 50 bar','150 bar'],2,'A standard reserve.'],
+['plan','On a multi-dive day, the deepest dive should be:',['Last','First','Middle','Doesn\'t matter'],1,'Deepest first, then shallower.'],
+['plan','Minimum wait before flying after multiple dives over several days:',['2 hours','6 hours','12 hours','18 hours or more'],3,'12 h for a single dive; 18 h+ for repetitive or multi-day diving.'],
+['prob','First choice if you run out of air?',['CESA','Buddy\'s alternate air source','Drop weights','Hold breath and swim up'],1,'Why buddy proximity matters.'],
+['prob','During a CESA you should:',['Hold your breath','Exhale continuously as you swim up','Inhale deeply','Swim as fast as possible'],1,'Make an "ahhh" sound.'],
+['prob','You lose your buddy. What\'s the standard procedure?',['Keep diving','Search up to a minute, then surface to reunite','Search until you find them','Go to the boat\'s anchor'],1,''],
+['prob','Your regulator is free-flowing. You:',['Spit it out','Keep breathing from it by sipping, and end the dive','Hold your breath','Switch the tank off'],1,''],
+['env','Swimming in a current, you should generally:',['Swim against it','Swim across it','Ascend','Hold the coral'],1,'And stay low near the reef on drifts.'],
+['env','A titan triggerfish charges you. Swim:',['Up','Towards it','Away horizontally','In circles'],2,'Its territory is a cone above its nest.'],
+['env','Which colour fades first with depth?',['Blue','Green','Red','Yellow'],2,''],
+['skills','Where should you hold your arm for regulator recovery by sweep?',['Forward over head','Down to your thigh, sweep back and forward','Behind your neck','Across your chest'],1,'Lean slightly right, sweep from hip backwards then forwards.']];
+const cats={all:'All',phys:'Physics',eq:'Ears',lung:'Lungs',n2:'Nitrogen',gear:'Gear',plan:'Planning',prob:'Problems',env:'Environment',skills:'Skills'};
+let qc='all',qs=[],qi=0,sc=0,ans=false;const best=store.get('best',{});
+$('qf').innerHTML=Object.entries(cats).map(([k,v])=>`<button class="chip ${k==='all'?'on':''}" data-c="${k}">${v}</button>`).join('');
+$('qf').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;qc=b.dataset.c;[...$('qf').children].forEach(c=>c.classList.toggle('on',c===b));startQ()};
+const startQ=()=>{qs=Q.filter(q=>qc==='all'||q[0]===qc).sort(()=>Math.random()-.5);if(qc==='all')qs=qs.slice(0,15);qi=0;sc=0;showQ()};
+const showQ=()=>{const box=$('quiz');ans=false;
+if(qi>=qs.length){const pct=Math.round(sc/qs.length*100);if(!(best[qc]>=pct))best[qc]=pct;store.set('best',best);box.innerHTML=`<div class="card"><h3>${sc} / ${qs.length} correct</h3><p>${pct>=80?'Solid — you\'re ready for this topic.':'Worth another pass — reread the notes and try again.'}</p><p class="small">Best on ${cats[qc]}: ${best[qc]}%</p><button class="btn" id="qAgain">Try again</button></div>`;$('qAgain').onclick=startQ;renderPlan();return}
+const q=qs[qi];box.innerHTML=`<div class="bar"><i style="width:${qi/qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${qs.length} · ${cats[q[0]]}</p><div class="card"><h3>${q[1]}</h3>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<div id="why"></div></div>`;
+box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const i=+b.dataset.i,ok=i===q[3];if(ok)sc++;b.classList.add(ok?'right':'wrong');box.querySelector(`[data-i="${q[3]}"]`).classList.add('right');$('why').innerHTML=`<p class="why"><b>${ok?'Correct.':'Not quite.'}</b> ${q[4]}</p><button class="btn" id="qNext">${qi+1<qs.length?'Next':'See score'}</button>`;$('qNext').onclick=()=>{qi++;showQ()}})};
+startQ();
+
+/* ---------- CHECKS ---------- */
+const CK=[['B','BCD — inflates, deflates, dumps work; tank band snug and tank doesn\'t slip'],['W','Weights — right amount, secure, buddy knows how to drop them'],['R','Releases — locate and check every buckle and quick-release'],['A','Air — valve fully open; breathe from primary and octopus while watching the gauge (needle steady); full pressure; air tastes and smells normal'],['F','Final OK — mask, fins, computer on, SMB, quick head-to-toe on each other']];
+let ck=store.get('ck',[]);
+const rCk=()=>{$('checks').innerHTML=CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-k="${i}" ${ck.includes(i)?'checked':''}><span><b>${c[0]}</b>${c[1]}</span></label>`).join('')+`<p class="small" style="margin:10px 0 0">${ck.length===CK.length?'All clear — good dive!':`${ck.length} of ${CK.length} done`}</p>`};
+$('checks').onchange=e=>{const k=+e.target.dataset.k;ck=e.target.checked?[...ck,k]:ck.filter(x=>x!==k);store.set('ck',ck);rCk()};
+$('ckReset').onclick=()=>{ck=[];store.set('ck',ck);rCk()};rCk();
+const AS=['Wet the BCD tank band, slide it on with the valve facing the BCD, top of band about level with the tank shoulder; tighten','Check the O-ring on the tank valve; remove the dust cap','Fit the first stage with the primary hose on your right side; hand-tight only','Connect the low-pressure inflator hose to the BCD','Open the valve slowly, gauge face pointed away, then fully open','Check pressure; test inflate/deflate; breathe from both second stages','Lay the kit down so it can\'t fall over'];
+$('assembly').innerHTML='<ol style="margin:0;padding-left:1.2em">'+AS.map(a=>`<li style="margin:.4em 0">${a}</li>`).join('')+'</ol>';
+const SG=[['Thumb and finger circle','OK? / OK'],['Flat hand rocking','Something\'s wrong'],['Thumb up','Go up / end the dive'],['Thumb down','Go down'],['Fist on chest','Low on air (at reserve)'],['Flat hand across throat','Out of air'],['Fingers to mouth / reg','Share air'],['Palm down, flat','Level off / stay at this depth'],['Two fingers at eyes, then point','Look / watch me'],['Fist crossed with fist','Stay together / buddy up']];
+$('sig').innerHTML=SG.map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('');
+
+/* ---------- PLAN ---------- */
+const PL=[['Day 1 — How the water works',['phys','eq','lung'],'Quiz: Physics, Ears and Lungs. Play with the depth gauge until the volume halving feels obvious.'],['Day 2 — Gear and checks',['gear','skills'],'Quiz: Gear and Skills. If you can, handle a BCD and reg at home or the dive shop and run BWRAF out loud.'],['Day 3 — Planning and problems',['n2','plan','prob','env'],'Run through every flashcard until all are known, then take the full quiz twice.']];
+const renderPlan=()=>{$('plan').innerHTML=PL.map(p=>{const n=p[1].filter(k=>done[k]).length;return `<div class="card"><h3>${p[0]}</h3><p style="margin:.2em 0 .6em">${p[1].map(k=>{const t=T.find(x=>x.id===k);return `<a href="#learn" data-open="${k}" style="color:var(--sea2);font-weight:600">${t.t}</a>${done[k]?' ✓':''}`}).join(' · ')}</p><div class="bar"><i style="width:${n/p[1].length*100}%"></i></div><p class="small" style="margin:0">${p[2]}</p></div>`}).join('');
+$('tips').innerHTML=['Bring your certification card (or an eCard) and logbook if you have it','Mention any medical changes since you last dived — you may need a medical form signed','Tell your refresher instructor what you want to focus on and anything that\'s worried you before','Get dive insurance that covers recompression treatment','Keep 18 h+ between your last dive and your next flight'].map(t=>`<li style="margin:.3em 0">${t}</li>`).join('')};
+$('plan').addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(a){setTimeout(()=>{const d=$('t-'+a.dataset.open);if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},50)}});
+renderPlan();
+
+/* ---------- ROUTING ---------- */
+const go=()=>{const v=(location.hash||'#learn').slice(1);const ok=['learn','cards','quiz','check','plan'].includes(v)?v:'learn';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))};
+addEventListener('hashchange',go);go();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/dive/sw.js',{scope:'/dive/'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
