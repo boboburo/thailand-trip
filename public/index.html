@@ -287,6 +287,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .bo-card img{width:100%;border-radius:10px;cursor:zoom-in;border:1px solid var(--line)}
 .bo-f{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:15px;align-content:start}
 .bo-f span{color:var(--mute);font-size:13px}.bo-f b{font-family:ui-monospace,Menlo,monospace;font-size:15px;word-break:break-all}
+.bo-pic{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
 .bo-f button,.bo-card header button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
 .bo-f button.ok,.bo-card header button.ok{background:var(--ink);color:var(--bg)}
 @media(max-width:640px){.bo-card .bo-body{grid-template-columns:1fr}}
@@ -1082,7 +1083,7 @@ $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf
 // ================= BACKOFFICE (password protected) =================
 const BO_USERS=[['Brian','brianthomascarter@gmail.com'],['Eoin','eoinhodge@gmail.com'],['Jo','joannagumularz@gmail.com']];
 const BO_EMAILS=BO_USERS.map(u=>u[1]);let boWho=(()=>{try{return localStorage.getItem('boWho')||''}catch(e){return ''}})();
-let auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
+let boFs=null,boDb=null,auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
 const BO_FIELDS=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['sex','Sex'],['pob','Place of birth'],['issued','Issued'],['expires','Expires'],['email','Email'],['mobile','Mobile']];
 function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1400)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>{fallback()});else fallback();
@@ -1098,7 +1099,7 @@ function renderBackoffice(){
     ${boErr?`<p class="bo-err">${esc(boErr)}</p>`:''}<button class="btn go" type="submit"${boBusy?' disabled':''}>${boBusy?'Checking…':'Unlock'}</button></form>`;return}
   const list=[...boPeople].sort((a,b)=>(a.order||0)-(b.order||0));
   el.innerHTML=`<div class="bo-top"><span>Signed in. Tap <b>Copy</b> next to anything to paste it into a booking form.</span><button class="btn" type="button" id="boOut">Lock again</button></div>
-  <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><button type="button" data-boall="${esc(p.id)}">Copy all</button></header>
+  <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><span><label class="bo-pic">${p.img?'Replace photo':'📷 Add photo'}<input type="file" accept="image/*" data-bopic="${esc(p.id)}" hidden></label> <button type="button" data-boall="${esc(p.id)}">Copy all</button></span></header>
     <div class="bo-body">${p.img?`<img src="${esc(p.img)}" alt="Passport photo page for ${esc(p.fullName||'')}" data-zoom>`:'<p class="empty">No photo yet.</p>'}
     <div class="bo-f">${BO_FIELDS.filter(([k])=>p[k]).map(([k,l])=>`<span>${esc(l)}</span><b>${esc(p[k])}</b><button type="button" data-bocopy="${esc(p.id)}|${k}">Copy</button>`).join('')}</div></div></li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
 }
@@ -1117,8 +1118,14 @@ $('#view-backoffice').addEventListener('click',e=>{
   const c=e.target.closest('[data-bocopy]');if(c){const [id,k]=c.dataset.bocopy.split('|');const p=boPeople.find(x=>x.id===id);if(p)boCopy(c,p[k]||'');return}
   const a=e.target.closest('[data-boall]');if(a){const p=boPeople.find(x=>x.id===a.dataset.boall);if(p)boCopy(a,boAll(p))}
 });
+$('#view-backoffice').addEventListener('change',async e=>{
+  const inp=e.target.closest('[data-bopic]');if(!inp||!inp.files.length||!boUser)return;
+  const lab=inp.closest('label');lab.firstChild.textContent='Uploading…';
+  try{const img=await shrink(inp.files[0]);await boFs.setDoc(boFs.doc(boDb,'backoffice',inp.dataset.bopic),{img,at:new Date().toISOString()},{merge:true});setStatus('Photo saved')}
+  catch(err){console.error(err);setStatus('Could not save the photo, try again');renderBackoffice()}
+});
 function startBackoffice(app,fs,fdb,api){
-  authApi=api;auth=api.getAuth(app);
+  boFs=fs;boDb=fdb;authApi=api;auth=api.getAuth(app);
   api.onAuthStateChanged(auth,u=>{
     boUser=u&&BO_EMAILS.includes(u.email)?u:null;
     if(boUnsub){boUnsub();boUnsub=null}boPeople=[];
