@@ -38,6 +38,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
 <style>
 header.top{background:var(--sea);color:#e8f1f6;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;margin-bottom:12px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.home:hover,.home:focus-visible{background:rgba(255,255,255,.24)}
 header.top h1{font-size:clamp(32px,7vw,46px);margin:0}
 header.top p{margin:.2em 0 0;color:#a9cbe0}
 .gauge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;padding:18px 0 22px;align-items:stretch}
@@ -54,6 +56,7 @@ header.top p{margin:.2em 0 0;color:#a9cbe0}
 @media(max-width:600px){.gauge{grid-template-columns:1fr}.fig{min-height:240px}}
 </style>
 <header class="top"><div class="wrap">
+  <a class="home" href="/">← Thailand trip</a>
   <h1>Dive refresher prep</h1>
   <p>Theory, checks and drills to get you back underwater with confidence.</p>
   <div class="gauge">
