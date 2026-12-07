@@ -1153,7 +1153,7 @@ function startBackoffice(app,fs,fdb,api){
   const btn=$('#getApp'),box=$('#appHelp'),body=$('#appHelpBody');
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
   if(standalone)return; // already installed
-  const ua=navigator.userAgent,isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(ua);
+  const ua=navigator.userAgent,isAndroid=/Android/i.test(ua),isIOS=!isAndroid&&(/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
   const iosSafari=isIOS&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   let deferred=null;
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;btn.hidden=false});
