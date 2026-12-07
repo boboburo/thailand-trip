@@ -330,6 +330,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .bo-f{display:grid;grid-template-columns:max-content 1fr;gap:8px 14px;margin:0;align-items:baseline}
 .bo-f dt{color:var(--mute);font-size:14px}
 .bo-f dd{margin:0;font-size:18px;font-weight:700;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
+.bo-tdac{border-top:1px solid var(--line);padding:12px 16px 16px}.bo-tdac summary{cursor:pointer;font:700 16px Sora,sans-serif}.bo-tdac h4{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.bo-tdac .bo-more{margin-top:0;border-top:0;padding-top:0}.bo-tdac-note{margin:8px 0 0;font-size:14px}.bo-tdac-note a{color:var(--seatext);font-weight:700}
 .bo-more{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);gap:5px 14px}
 .bo-more dt{font-size:12px}.bo-more dd{font-size:14px;font-weight:500}
 .bo-pic{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
@@ -1182,7 +1183,10 @@ function renderBackoffice(){
   <ul class="bo-list">${list.length?list.map(p=>`<li class="bo-card"><header><h3>🛂 ${esc(p.fullName||p.id)}</h3><label class="bo-pic">${p.img?'Replace photo':'📷 Add photo'}<input type="file" accept="image/*" data-bopic="${esc(p.id)}" hidden></label></header>
     <div class="bo-body">${p.img?`<img src="${esc(p.img)}" alt="Passport photo page for ${esc(p.fullName||'')}" data-zoom>`:'<p class="empty">No photo yet.</p>'}
     <div><dl class="bo-f">${BO_MAIN.filter(([k])=>p[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl>
-    <dl class="bo-f bo-more">${BO_MORE.filter(([k])=>p[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl></div></div></li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
+    <dl class="bo-f bo-more">${BO_MORE.filter(([k])=>p[k]).map(([k,l])=>`<dt>${esc(l)}</dt><dd>${esc(p[k])}</dd>`).join('')}</dl></div></div>
+    ${Array.isArray(p.tdac)&&p.tdac.length?`<details class="bo-tdac"><summary>🛬 Thailand Arrival Card (TDAC) answers</summary>
+      <p class="bo-tdac-note">Submit within 3 days before arrival (incl. arrival day) on the official site – it’s free. <a href="https://tdac.immigration.go.th/arrival-card/#/home" target="_blank" rel="noopener">Open the TDAC form ↗</a></p>
+      ${p.tdac.map(sec=>`<h4>${esc(sec.h)}</h4><dl class="bo-f bo-more">${(sec.rows||[]).map(r=>`<dt>${esc(r.k)}</dt><dd>${esc(r.v)}</dd>`).join('')}</dl>`).join('')}</details>`:''}</li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
 }
 $('#view-backoffice').addEventListener('submit',async e=>{
   if(e.target.id!=='boLogin')return;e.preventDefault();if(!auth)return;
