@@ -1080,9 +1080,10 @@ function renderMalls(){
 $('#view-malls').addEventListener('click',e=>{const f=e.target.closest('[data-mf]');if(f){mfilter=f.dataset.mf;renderMalls()}});
 
 // ================= BACKOFFICE (password protected) =================
-const BO_EMAIL='brianthomascarter@gmail.com';
+const BO_USERS=[['Brian','brianthomascarter@gmail.com'],['Eoin','eoinhodge@gmail.com'],['Jo','joannagumularz@gmail.com']];
+const BO_EMAILS=BO_USERS.map(u=>u[1]);let boWho=(()=>{try{return localStorage.getItem('boWho')||''}catch(e){return ''}})();
 let auth=null,authApi=null,boUser=null,boPeople=[],boUnsub=null,boErr='',boBusy=false;
-const BO_FIELDS=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['sex','Sex'],['pob','Place of birth'],['issued','Issued'],['expires','Expires']];
+const BO_FIELDS=[['fullName','Full name'],['passportNo','Passport no.'],['nationality','Nationality'],['dob','Date of birth'],['sex','Sex'],['pob','Place of birth'],['issued','Issued'],['expires','Expires'],['email','Email'],['mobile','Mobile']];
 function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textContent='Copied ✓';btn.classList.add('ok');setTimeout(()=>{btn.textContent=t;btn.classList.remove('ok')},1400)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(done,()=>{fallback()});else fallback();
   function fallback(){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){}ta.remove()}}
@@ -1091,7 +1092,8 @@ function renderBackoffice(){
   if($('#view-backoffice').hidden)return;
   const el=$('#boBody');
   if(!auth){el.innerHTML='<p class="empty">Connecting…</p>';return}
-  if(!boUser){el.innerHTML=`<form class="bo-lock" id="boLogin"><h2>Enter the password</h2><p>Ask Brian for the Backoffice password.</p>
+  if(!boUser){el.innerHTML=`<form class="bo-lock" id="boLogin"><h2>Unlock the Backoffice</h2><p>Pick your name and enter the Backoffice password.</p>
+    <div class="ifilters" style="margin:0">${BO_USERS.map(([n,e])=>`<button type="button" class="seg" data-bowho="${esc(e)}" aria-pressed="${boWho===e}">${esc(n)}</button>`).join('')}</div>
     <input type="password" name="pw" autocomplete="current-password" placeholder="Password" required aria-label="Password">
     ${boErr?`<p class="bo-err">${esc(boErr)}</p>`:''}<button class="btn go" type="submit"${boBusy?' disabled':''}>${boBusy?'Checking…':'Unlock'}</button></form>`;return}
   const list=[...boPeople].sort((a,b)=>(a.order||0)-(b.order||0));
@@ -1103,11 +1105,13 @@ function renderBackoffice(){
 $('#view-backoffice').addEventListener('submit',async e=>{
   if(e.target.id!=='boLogin')return;e.preventDefault();if(!auth)return;
   boBusy=true;boErr='';renderBackoffice();
-  try{await authApi.signInWithEmailAndPassword(auth,BO_EMAIL,e.target.elements.pw.value)}
+  if(!BO_EMAILS.includes(boWho)){boBusy=false;boErr='Pick your name first.';renderBackoffice();return}
+  try{await authApi.signInWithEmailAndPassword(auth,boWho,e.target.elements.pw.value)}
   catch(err){console.warn(err);boErr=/too-many/.test(err.code||'')?'Too many tries. Wait a few minutes.':'Wrong password, try again.'}
   boBusy=false;renderBackoffice();
 });
 $('#view-backoffice').addEventListener('click',e=>{
+  const w=e.target.closest('[data-bowho]');if(w){boWho=w.dataset.bowho;try{localStorage.setItem('boWho',boWho)}catch(_){}boErr='';$$('[data-bowho]').forEach(x=>x.setAttribute('aria-pressed',x===w));return}
   if(e.target.closest('#boOut')){authApi.signOut(auth);return}
   const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
   const c=e.target.closest('[data-bocopy]');if(c){const [id,k]=c.dataset.bocopy.split('|');const p=boPeople.find(x=>x.id===id);if(p)boCopy(c,p[k]||'');return}
@@ -1116,7 +1120,7 @@ $('#view-backoffice').addEventListener('click',e=>{
 function startBackoffice(app,fs,fdb,api){
   authApi=api;auth=api.getAuth(app);
   api.onAuthStateChanged(auth,u=>{
-    boUser=u&&u.email===BO_EMAIL?u:null;
+    boUser=u&&BO_EMAILS.includes(u.email)?u:null;
     if(boUnsub){boUnsub();boUnsub=null}boPeople=[];
     if(boUser)boUnsub=fs.onSnapshot(fs.collection(fdb,'backoffice'),s=>{boPeople=s.docs.map(x=>({id:x.id,...x.data()}));renderBackoffice()},err=>{console.error(err);boErr='Could not load the Backoffice.';renderBackoffice()});
     renderBackoffice();
