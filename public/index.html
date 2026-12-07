@@ -308,6 +308,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .pl-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px}.pl-links a{color:var(--seatext);font-weight:700}
 .pl-src{margin-left:auto;color:var(--mute);font-size:12px}
 .psr{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.psr button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;display:grid;gap:2px}.psr button:hover{border-color:var(--seatext)}.psr small,.psr-msg{color:var(--mute);font-size:13px}.psel{margin:0 0 8px;font-weight:700;color:var(--seatext)}
+.pl-contact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl-c{border-radius:999px;padding:6px 12px;font:700 14px Karla,sans-serif;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--card)}
+.pl-c.line{background:#06c755;border-color:#06c755;color:#fff}.pl-c.wa{background:#25d366;border-color:#25d366;color:#fff}
+.pl-edit{border:0;background:none;color:var(--seatext);font:700 13px Karla,sans-serif;cursor:pointer;padding:4px 0}
+.pl-cform{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:8px}.pl-cform label{display:grid;gap:3px;font-size:13px;color:var(--mute)}
+.pl-cform input{min-height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font:500 15px Karla,sans-serif}
 .pmap{height:min(70vh,560px);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 /* backoffice */
 .bo-lock{max-width:420px;margin:10px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:grid;gap:12px}
@@ -609,6 +615,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <label>Category<select name="cat"></select></label>
       <label>Area<select name="area"></select></label>
       <label>Address / neighbourhood (optional)<input name="addr" maxlength="160" placeholder="e.g. Sukhumvit 11"></label>
+      <label>LINE ID (optional)<input name="line" maxlength="200" placeholder="@shopname or https://lin.ee/…"></label>
     </div>
     <label>Note (optional)<input name="note" maxlength="500" placeholder="Why it’s good, price, best time"></label>
     <div class="row"><button class="btn go" type="submit">Add place</button></div>
@@ -1293,11 +1300,15 @@ const PCATS=['Food & drink','Spa & wellness','Nightlife & events','Shopping','Si
 const PCOL={'Food & drink':'#e8590c','Spa & wellness':'#0ca678','Nightlife & events':'#ae3ec9','Shopping':'#1c7ed6','Sights & activities':'#f08c00','Diving & nature':'#1098ad','Stays':'#5c7cfa','Aesthetics':'#d6336c','Guides & tips':'#868e96','Other':'#495057'};
 const PAREAS=['Bangkok','Phuket','Phi Phi','Khao Sok','Similans & Surin','Krabi','Thailand','After the trip'];
 const MIGRATED_IDEAS=new Set(['OFILtb1unsCzm3klFt2X','QRxfUCoLJHaxu312JPU6','TQt89a7DrfOIkCFagrQZ','VLmI7OorZBjmnTisTvYp','ememiinSjUzbLxISbNp4']);
-let seedPlaces=[],placeDocs={},pf={area:'All',cat:'All',src:'All',q:'',view:'list',near:false},myPos=null,pmap=null,player=null,pAdd=false,pBusy=false;
+let pEdit=null,seedPlaces=[],placeDocs={},pf={area:'All',cat:'All',src:'All',q:'',view:'list',near:false},myPos=null,pmap=null,player=null,pAdd=false,pBusy=false;
 fetch('/places.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{seedPlaces=d;renderPlaces()}).catch(()=>{});
 const ideaCatMap={Activity:'Sights & activities',Place:'Sights & activities','Food & drink':'Food & drink',Stay:'Stays',Nightlife:'Nightlife & events',Other:'Other'};
 const PAIR_LL={'ari-s':[13.78168,100.54139],'ari-n':[13.78479,100.54377],'silom-s':[13.72483,100.53247],'silom-n':[13.7291,100.5329],'surawong-s':[13.72908,100.52925],'surawong-n':[13.72725,100.53437],'patong-s':[7.89546,98.29987],'patong-n':[7.89296,98.29900]};
 const AES_LL=[[/menscape/i,13.74403,100.54196],[/derma plus/i,7.88338,98.39472],[/bangkok hospital phuket/i,7.90390,98.37643]];
+const CONTACTS={'maxwell-onsen':{wa:'+66 81 051 8000'},'aes:menscape':{line:'@menscape',wa:'+66 62 462 1347'},'aes:bangkok hospital phuket':{tel:'+66 76 254 425'}};
+const lineUrl=v=>{v=String(v||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('@'))return 'https://line.me/R/ti/p/'+encodeURIComponent(v);return 'https://line.me/ti/p/~'+encodeURIComponent(v)};
+const waUrl=v=>{const d=String(v||'').replace(/[^\d]/g,'');return d?'https://wa.me/'+d:''};
+const telUrl=v=>{const d=String(v||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''};
 function extraPlaces(){
   const out=[];
   for(const pr of PAIRS)for(const side of ['s','n']){const v=pr[side],o=pr[side==='s'?'n':'s'],id=`pair-${pr.id}-${side}`,ll=PAIR_LL[`${pr.id}-${side}`];
@@ -1308,9 +1319,10 @@ function extraPlaces(){
 }
 function allPlaces(){
   const m=new Map([...seedPlaces,...extraPlaces()].map(p=>[p.id,{...p,votes:p.votes||[]}]));
-  for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes||[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
+  for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes??b.votes??[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
   for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating'].includes(i.cat))continue;
     m.set('idea-'+i.id,{id:'idea-'+i.id,name:i.title,cat:ideaCatMap[i.cat]||'Other',area:PAREAS.find(a=>(i.where||'').toLowerCase().includes(a.toLowerCase().split(' ')[0]))||'Thailand',addr:i.where||'',note:i.note||'',src:['Ideas'],ig:/instagram/.test(i.url||'')?i.url:'',maps:/google|goo\.gl/.test(i.url||'')?i.url:'',link:i.url||'',votes:i.votes||[],ideaId:i.id,by:i.by})}
+  for(const p of m.values()){const k=CONTACTS[p.id]||(p.cat==='Aesthetics'&&Object.entries(CONTACTS).find(([key])=>key.startsWith('aes:')&&(p.name||'').toLowerCase().includes(key.slice(4)))?.[1]);if(k)for(const f of ['line','wa','tel'])if(!p[f]&&k[f])p[f]=k[f]}
   return [...m.values()];
 }
 const km=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dn=t(b.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
@@ -1326,11 +1338,15 @@ function filteredPlaces(){
 function placeCard(p){
   const mine=(p.votes||[]).includes(me);
   const links=[p.lat!=null?`<a href="${esc(goUrl(p))}" target="_blank" rel="noopener">🧭 Go</a>`:'',p.maps?`<a href="${esc(p.maps)}" target="_blank" rel="noopener">Google Maps ↗</a>`:'',p.ig?`<a href="${esc(p.ig)}" target="_blank" rel="noopener">Instagram ↗</a>`:'',p.link&&!p.ig&&!p.maps?`<a href="${esc(p.link)}" target="_blank" rel="noopener">Link ↗</a>`:''].filter(Boolean).join('');
+  const contact=[p.line?`<a class="pl-c line" href="${esc(lineUrl(p.line))}" target="_blank" rel="noopener">💬 LINE</a>`:'',p.wa?`<a class="pl-c wa" href="${esc(waUrl(p.wa))}" target="_blank" rel="noopener">WhatsApp</a>`:'',p.tel?`<a class="pl-c" href="${esc(telUrl(p.tel))}">📞 Call</a>`:''].filter(Boolean).join('');
+  const editing=pEdit===p.id;
   return `<li class="pl" data-pid="${esc(p.id)}"><div class="pl-top"><span class="pl-cat" style="--c:${PCOL[p.cat]||'#495057'}">${esc(p.cat)}</span>${pf.near&&p._d!=null?`<span class="pl-dist">📍 ${esc(distTxt(p._d))}</span>`:''}</div>
   <h3>${esc(p.name)}</h3><small class="pl-where">${esc([p.addr,p.area].filter(Boolean).filter((v,i,a)=>a.indexOf(v)===i).join(' · '))}</small>
   ${p.note?`<p>${esc(p.note)}</p>`:''}
   <div class="pl-foot"><button type="button" class="pl-vote${mine?' on':''}" data-pvote="${esc(p.id)}"${canWrite?'':' disabled'}>👍 ${mine?'Want to go ✓':'Want to go'}${p.votes.length?` · ${p.votes.length}`:''}</button>
   ${p.votes.length?`<small class="pl-who">${esc(p.votes.map(v=>v===me?'you':v).join(', '))}</small>`:''}</div>
+  ${contact||canWrite?`<div class="pl-contact">${contact}${canWrite&&!editing?`<button type="button" class="pl-edit" data-pcedit="${esc(p.id)}">${contact?'✏️ Edit contact':'＋ Add LINE / contact'}</button>`:''}</div>`:''}
+  ${editing?`<form class="pl-cform" data-pcform="${esc(p.id)}"><label>LINE ID or link<input name="line" maxlength="200" value="${esc(p.line||'')}" placeholder="@shopname or https://lin.ee/…"></label><label>WhatsApp<input name="wa" maxlength="40" inputmode="tel" value="${esc(p.wa||'')}" placeholder="+66 …"></label><label>Phone<input name="tel" maxlength="40" inputmode="tel" value="${esc(p.tel||'')}" placeholder="+66 …"></label><div class="row"><button class="btn go" type="submit">Save</button><button class="btn" type="button" data-pccancel>Cancel</button></div></form>`:''}
   <div class="pl-links">${links}<span class="pl-src">${esc((p.src||[]).join(' · '))}</span></div></li>`;
 }
 function renderPlaces(){
@@ -1385,15 +1401,23 @@ $('#view-places').addEventListener('click',e=>{
   const v=e.target.closest('[data-pview]');if(v){pf.view=v.dataset.pview;renderPlaces();return}
   if(e.target.closest('[data-pnear]')){pf.near=!pf.near;if(pf.near)locateMe();renderPlaces();return}
   if(e.target.closest('[data-padd]')){pAdd=!pAdd;renderPlaces();return}
+  const ce=e.target.closest('[data-pcedit]');if(ce){pEdit=ce.dataset.pcedit;renderPlaces();return}
+  if(e.target.closest('[data-pccancel]')){pEdit=null;renderPlaces();return}
   const b=e.target.closest('[data-pvote]');if(b&&!b.disabled){toggleVote(b.dataset.pvote);return}
   const j=e.target.closest('[data-pjump]');if(j){e.preventDefault();pf={...pf,area:'All',cat:'All',src:'All',q:'',view:'list'};renderPlaces();const el=document.querySelector(`[data-pid="${CSS.escape(j.dataset.pjump)}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}
+});
+$('#view-places').addEventListener('submit',async e=>{
+  const f=e.target.closest('[data-pcform]');if(!f)return;e.preventDefault();if(!db||!canWrite)return;
+  const id=f.dataset.pcform,g=n=>(f.elements[n].value||'').trim(),base=placeDocs[id]||{};
+  const d={...base,line:g('line').slice(0,200),wa:g('wa').slice(0,40),tel:g('tel').slice(0,40),by:base.by||me,at:new Date().toISOString()};
+  try{await db.collection('places').doc(id).set(d);pEdit=null;setStatus('Contact saved');renderPlaces()}catch(err){refused(err)}
 });
 $('#paddForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!db||!canWrite||pBusy)return;const f=e.target,g=n=>(f.elements[n]?.value||'').trim();
   const name=g('name');if(!name)return;const link=g('link');pBusy=true;const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Saving…';
   let c=f.elements.lat.value?{lat:+f.elements.lat.value,lng:+f.elements.lng.value}:coordsFromUrl(link);if(!c)c=await geocode(`${name}, ${g('area')==='Thailand'?'Thailand':g('area')+', Thailand'}`);
   const id='u-'+Date.now().toString(36);
-  const d={name:name.slice(0,120),cat:g('cat'),area:g('area'),addr:g('addr').slice(0,160),note:g('note').slice(0,500),maps:/google|goo\.gl/.test(link)?link.slice(0,500):'',ig:/instagram/.test(link)?link.slice(0,500):'',src:['Added'],votes:[me],by:me,at:new Date().toISOString()};
+  const d={name:name.slice(0,120),cat:g('cat'),area:g('area'),addr:g('addr').slice(0,160),note:g('note').slice(0,500),maps:/google|goo\.gl/.test(link)?link.slice(0,500):'',ig:/instagram/.test(link)?link.slice(0,500):'',line:g('line').slice(0,200),src:['Added'],votes:[me],by:me,at:new Date().toISOString()};
   if(c){d.lat=c.lat;d.lng=c.lng}
   try{await db.collection('places').doc(id).set(d);f.reset();f.elements.lat.value='';f.elements.lng.value='';$('#psr').innerHTML='';$('#psel').hidden=true;pAdd=false;setStatus(c?'Place added':'Place added (no map pin – location not found)');renderPlaces()}catch(err){refused(err)}
   pBusy=false;btn.disabled=false;btn.textContent='Add place';
