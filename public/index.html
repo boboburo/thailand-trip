@@ -790,7 +790,8 @@ function dayView(d){
   const stayDd=cs.length?`<dd class="okbed">${cs.map(b=>esc(b.name)).join(' + ')}</dd>`:(NOBED.has(k)?`<dd>${v.stay?esc(v.stay):'Overnight flight / home'}</dd>`:`<dd class="need">${v.stay?esc(v.stay)+' (not booked)':'No bed booked'}</dd>`);
   const bookHtml=bs.length?`<ul class="bks">${bs.map(b=>bookingRow(b,k,clash)).join('')}</ul>`:'';
   const ins=cs.filter(b=>b.start===k),nm=b=>esc(String(b.name).replace(/^[^A-Za-z0-9]+|\s*\((Booking\.com|Airbnb|Hostelworld|Agoda)\)\s*$/g,'').replace(/^CASH ONLY –\s*/,''));
-  const moveHtml=co.length?`<p class="movebar">🧳 <b>Move day:</b> ${co.map(nm).join(' + ')} → ${ins.length?ins.map(nm).join(' + '):(NOBED.has(k)?'travelling':'next stop not booked')}</p>`:'';
+  const base=b=>nm(b).split(/ – | - /)[0].toLowerCase(),same=co.length&&ins.length&&co.every(o=>ins.some(i=>base(i)===base(o)));
+  const moveHtml=co.length&&!same?`<p class="movebar">🧳 <b>Move day:</b> ${co.map(nm).join(' + ')} → ${ins.length?ins.map(nm).join(' + '):(NOBED.has(k)?'travelling':'next stop not booked')}</p>`:'';
   const notesHtml=ns.length?`<ul class="notes">${ns.map(n=>`<li><p>${esc(n.text)}<br><small>${esc(who(n.by))||'someone'} · ${esc(when(n.at))}</small></p>${canWrite?`<button class="x" data-del="${esc(n.id)}" aria-label="Delete note">×</button>`:''}</li>`).join('')}</ul>`:'';
   const bform=form&&form.type==='booking'&&form.k===k?bookingForm(k,form.id?bookings.find(b=>b.id===form.id):null):'';
   return `<article class="day${k===todayKey?' today':''}${v.tag?' hl':''}${clash?' clash':''}${XMAS.has(k)?' xmas':''}${!clash&&!hasBed(k)?' nobed':''}" id="d-${k}">${date}<div class="body">
