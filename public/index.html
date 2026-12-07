@@ -51,6 +51,8 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:700}
 .stop:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin-top:22px;flex-wrap:wrap}
 .tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12)}
+.tabs a.dive{background:#ff6a1a;color:#1b0b00;box-shadow:0 0 0 2px #ffd3b8 inset}
+.tabs a.dive:hover,.tabs a.dive:focus-visible{background:#ff8540}
 .tabs a[aria-current=page]{background:#fff;color:#0c2d57;box-shadow:0 0 0 2px var(--sun),0 0 18px rgba(255,46,136,.55)}
 .tabs .n{font-size:12px;background:var(--sun);color:#fff;border-radius:999px;padding:1px 7px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
@@ -459,6 +461,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
+      <a href="/dive/" class="dive">🤿 Dive prep</a>
     </nav>
   </div>
 </header>
