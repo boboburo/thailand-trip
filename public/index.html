@@ -307,6 +307,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .pl-who{color:var(--mute);font-size:13px}
 .pl-links{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px}.pl-links a{color:var(--seatext);font-weight:700}
 .pl-src{margin-left:auto;color:var(--mute);font-size:12px}
+.psr{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}.psr button{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;cursor:pointer;display:grid;gap:2px}.psr button:hover{border-color:var(--seatext)}.psr small,.psr-msg{color:var(--mute);font-size:13px}.psel{margin:0 0 8px;font-weight:700;color:var(--seatext)}
 .pmap{height:min(70vh,560px);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
 /* backoffice */
 .bo-lock{max-width:420px;margin:10px auto;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--card);display:grid;gap:12px}
@@ -438,7 +439,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <nav class="tabs" aria-label="Pages">
       <a href="#diary" data-tab="diary">Diary</a>
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
-      <a href="#places" data-tab="places">📍 Places</a>
+      <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
       <a href="#links" data-tab="links">Handy links</a>
@@ -593,11 +594,15 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-places" hidden><div class="wrap">
-  <div class="pintro"><h2>📍 Places</h2><p>Everything in one list: Brian’s Google Maps saves, Instagram finds, malls and ideas. Filter by area or type, tap 📍 Near me on your phone to sort by distance, and 👍 the ones you want to go to.</p></div>
+  <div class="pintro"><h2>📍 JoJo’s Places</h2><p>Everything in one list: Brian’s Google Maps saves, Instagram finds, malls, ideas, aesthetics clinics, saunas and nail salons. Filter by area or type, tap 📍 Near me on your phone to sort by distance, and 👍 the ones you want to go to.</p></div>
   <div class="pboard" id="pboard"></div>
   <div class="pfbar" id="pfbar"></div>
   <form class="iform" id="paddForm" hidden>
     <h2>Add a place</h2>
+    <label>Search for the place<input type="search" id="psearch" autocomplete="off" placeholder="Type a name, e.g. Jay Fai Bangkok"></label>
+    <ul class="psr" id="psr"></ul>
+    <p class="psel" id="psel" hidden></p>
+    <input type="hidden" name="lat"><input type="hidden" name="lng">
     <div class="g2">
       <label>Name<input name="name" required maxlength="120" placeholder="e.g. Jay Fai"></label>
       <label>Google Maps or Instagram link (optional)<input name="link" type="text" inputmode="url" autocapitalize="off" maxlength="500" placeholder="https://maps.app.goo.gl/…"></label>
@@ -1291,8 +1296,18 @@ const MIGRATED_IDEAS=new Set(['OFILtb1unsCzm3klFt2X','QRxfUCoLJHaxu312JPU6','TQt
 let seedPlaces=[],placeDocs={},pf={area:'All',cat:'All',src:'All',q:'',view:'list',near:false},myPos=null,pmap=null,player=null,pAdd=false,pBusy=false;
 fetch('/places.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{seedPlaces=d;renderPlaces()}).catch(()=>{});
 const ideaCatMap={Activity:'Sights & activities',Place:'Sights & activities','Food & drink':'Food & drink',Stay:'Stays',Nightlife:'Nightlife & events',Other:'Other'};
+const PAIR_LL={'ari-s':[13.78168,100.54139],'ari-n':[13.78479,100.54377],'silom-s':[13.72483,100.53247],'silom-n':[13.7291,100.5329],'surawong-s':[13.72908,100.52925],'surawong-n':[13.72725,100.53437],'patong-s':[7.89546,98.29987],'patong-n':[7.89296,98.29900]};
+const AES_LL=[[/menscape/i,13.74403,100.54196],[/derma plus/i,7.88338,98.39472],[/bangkok hospital phuket/i,7.90390,98.37643]];
+function extraPlaces(){
+  const out=[];
+  for(const pr of PAIRS)for(const side of ['s','n']){const v=pr[side],o=pr[side==='s'?'n':'s'],id=`pair-${pr.id}-${side}`,ll=PAIR_LL[`${pr.id}-${side}`];
+    out.push({id,name:v.name,cat:'Spa & wellness',area:pr.city,addr:v.addr,note:`${side==='s'?'🧖 Sauna':'💅 Mani-pedi'} – ${v.info} Paired with ${o.name} (${pr.walk.toLowerCase()}).`,src:['Saunas & nails'],maps:GM(v.q),...(ll?{lat:ll[0],lng:ll[1]}:{})})}
+  for(const i of ideas){if(i.cat!=='Aesthetics')continue;const ll=AES_LL.find(([r])=>r.test(i.title||''));
+    out.push({id:'aes-'+i.id,name:i.title,cat:'Aesthetics',area:i.where==='Other'?'Thailand':(i.where||'Thailand'),addr:'',note:i.note||'',src:['Aesthetics'],link:i.url||'',ideaId:i.id,votes:i.votes||[],...(ll?{lat:ll[1],lng:ll[2]}:{})})}
+  return out;
+}
 function allPlaces(){
-  const m=new Map(seedPlaces.map(p=>[p.id,{...p,votes:[]}]));
+  const m=new Map([...seedPlaces,...extraPlaces()].map(p=>[p.id,{...p,votes:p.votes||[]}]));
   for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes||[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
   for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating'].includes(i.cat))continue;
     m.set('idea-'+i.id,{id:'idea-'+i.id,name:i.title,cat:ideaCatMap[i.cat]||'Other',area:PAREAS.find(a=>(i.where||'').toLowerCase().includes(a.toLowerCase().split(' ')[0]))||'Thailand',addr:i.where||'',note:i.note||'',src:['Ideas'],ig:/instagram/.test(i.url||'')?i.url:'',maps:/google|goo\.gl/.test(i.url||'')?i.url:'',link:i.url||'',votes:i.votes||[],ideaId:i.id,by:i.by})}
@@ -1376,13 +1391,30 @@ $('#view-places').addEventListener('click',e=>{
 $('#paddForm').addEventListener('submit',async e=>{
   e.preventDefault();if(!db||!canWrite||pBusy)return;const f=e.target,g=n=>(f.elements[n]?.value||'').trim();
   const name=g('name');if(!name)return;const link=g('link');pBusy=true;const btn=f.querySelector('[type=submit]');btn.disabled=true;btn.textContent='Saving…';
-  let c=coordsFromUrl(link);if(!c)c=await geocode(`${name}, ${g('area')==='Thailand'?'Thailand':g('area')+', Thailand'}`);
+  let c=f.elements.lat.value?{lat:+f.elements.lat.value,lng:+f.elements.lng.value}:coordsFromUrl(link);if(!c)c=await geocode(`${name}, ${g('area')==='Thailand'?'Thailand':g('area')+', Thailand'}`);
   const id='u-'+Date.now().toString(36);
   const d={name:name.slice(0,120),cat:g('cat'),area:g('area'),addr:g('addr').slice(0,160),note:g('note').slice(0,500),maps:/google|goo\.gl/.test(link)?link.slice(0,500):'',ig:/instagram/.test(link)?link.slice(0,500):'',src:['Added'],votes:[me],by:me,at:new Date().toISOString()};
   if(c){d.lat=c.lat;d.lng=c.lng}
-  try{await db.collection('places').doc(id).set(d);f.reset();pAdd=false;setStatus(c?'Place added':'Place added (no map pin – location not found)');renderPlaces()}catch(err){refused(err)}
+  try{await db.collection('places').doc(id).set(d);f.reset();f.elements.lat.value='';f.elements.lng.value='';$('#psr').innerHTML='';$('#psel').hidden=true;pAdd=false;setStatus(c?'Place added':'Place added (no map pin – location not found)');renderPlaces()}catch(err){refused(err)}
   pBusy=false;btn.disabled=false;btn.textContent='Add place';
 });
+// --- search to add (OpenStreetMap / Photon, biased to Thailand) ---
+const areaFrom=pp=>{const t=[pp.name,pp.street,pp.city,pp.district,pp.county,pp.state].join(' ').toLowerCase();
+  return /phi phi/.test(t)?'Phi Phi':/khao sok|phanom|surat thani/.test(t)?'Khao Sok':/similan|surin|khao lak|takua pa|phang ?nga/.test(t)?'Similans & Surin':/phuket|patong|kathu|thalang/.test(t)?'Phuket':/krabi|ao nang|railay/.test(t)?'Krabi':/bangkok|samut prakan|nonthaburi/.test(t)?'Bangkok':'Thailand'};
+const catFrom=pp=>{const v=(pp.osm_value||'')+' '+(pp.osm_key||'');return /restaurant|cafe|food|bar_?$|fast_food|bakery|ice_cream/.test(v)?(/bar|pub|nightclub/.test(v)?'Nightlife & events':'Food & drink'):/bar|pub|nightclub/.test(v)?'Nightlife & events':/spa|massage|sauna|beauty|hairdresser|fitness/.test(v)?'Spa & wellness':/mall|shop|marketplace|clothes|department/.test(v)?'Shopping':/hotel|hostel|guest_house|resort/.test(v)?'Stays':/clinic|hospital|doctors/.test(v)?'Aesthetics':/beach|peak|water|natural|park|bay|island/.test(v)?'Diving & nature':'Sights & activities'};
+let psT=null,psRes=[];
+$('#psearch').addEventListener('input',e=>{clearTimeout(psT);const q=e.target.value.trim();if(q.length<3){$('#psr').innerHTML='';return}
+  psT=setTimeout(async()=>{$('#psr').innerHTML='<li class="psr-msg">Searching…</li>';
+    const c=myPos||{lat:13.75,lng:100.52};
+    try{const r=await fetch(`https://photon.komoot.io/api/?limit=8&lang=en&lat=${c.lat}&lon=${c.lng}&q=${encodeURIComponent(q)}`).then(r=>r.json());
+      psRes=(r.features||[]).filter(f=>f.properties.countrycode==='TH'||!f.properties.countrycode);
+      $('#psr').innerHTML=psRes.length?psRes.map((f,i)=>{const pp=f.properties;return `<li><button type="button" data-psr="${i}"><b>${esc(pp.name||pp.street||'Unnamed')}</b><small>${esc([pp.housenumber&&pp.street?pp.housenumber+' '+pp.street:pp.street,pp.district,pp.city||pp.county,pp.state].filter(Boolean).join(', '))}</small></button></li>`}).join(''):'<li class="psr-msg">No matches. Try adding the area (e.g. “Patong”), or paste a Google Maps link below.</li>'}
+    catch(err){$('#psr').innerHTML='<li class="psr-msg">Search isn’t working right now – type the name and paste a Google Maps link instead.</li>'}},350)});
+$('#psr').addEventListener('click',e=>{const b=e.target.closest('[data-psr]');if(!b)return;const f=psRes[+b.dataset.psr];if(!f)return;const pp=f.properties,F=$('#paddForm').elements;
+  F.name.value=(pp.name||pp.street||'').slice(0,120);F.addr.value=[pp.housenumber&&pp.street?pp.housenumber+' '+pp.street:pp.street,pp.district||pp.locality,pp.city||pp.county].filter(Boolean).join(', ').slice(0,160);
+  F.lat.value=f.geometry.coordinates[1].toFixed(5);F.lng.value=f.geometry.coordinates[0].toFixed(5);F.area.value=areaFrom(pp);F.cat.value=catFrom(pp);
+  if(!F.link.value)F.link.value=`https://www.google.com/maps/search/?api=1&query=${F.lat.value},${F.lng.value}`;
+  $('#psr').innerHTML='';$('#psel').hidden=false;$('#psel').textContent=`📍 Pin set for ${F.name.value}. Check the category and area, add a note, then tap Add place.`});
 $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).join('');
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
