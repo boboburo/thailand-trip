@@ -168,6 +168,18 @@ table.bt{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
 .linkbtn{background:none;border:0;color:var(--seatext);font:700 14px Karla,sans-serif;cursor:pointer;padding:6px 0;min-height:32px;text-decoration:underline}
 .fine{font-size:14px;color:var(--mute);margin-top:12px}
 /* links */
+.music-embed{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin:0 0 12px}
+.music-embed iframe{display:block;width:100%;height:380px;border:0}
+.music-acts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.music-acts a,.music-acts button{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-weight:700}
+.music-acts a.sp{background:#1db954;border-color:#1db954;color:#06210f}
+.songs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.song{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.song .disc{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,var(--card) 0 5px,#1db954 6px 9px,#111 10px);}
+.song h3{margin:0;font-size:17px}.song p{margin:4px 0 0}.song small{color:var(--mute)}
+.song .acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.heart{background:none;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 10px;cursor:pointer;color:var(--ink);font:inherit}
+.heart.on{background:var(--sunsoft);border-color:var(--sun);color:var(--sun)}
 .links{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .link a{font:700 18px Sora,sans-serif;color:var(--seatext);text-decoration:none;overflow-wrap:anywhere}
@@ -458,6 +470,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
+      <a href="#music" data-tab="music">🎵 Music</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
@@ -645,6 +658,22 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 <main class="band" id="view-backoffice" hidden><div class="wrap">
   <div class="pintro"><h2>🔒 Backoffice</h2><p>Passports and other private details. Only visible after signing in – nobody with just the app link can see them.</p></div>
   <div id="boBody"></div>
+</div></main>
+
+<main class="band" id="view-music" hidden><div class="wrap">
+  <div class="pintro"><h2>🎵 Trip soundtrack</h2><p>One shared Spotify playlist for the whole trip. Add songs as you go – the one from the beach bar, the one someone on the boat put on – and log where you heard it and who you were with. Share the playlist link with people you meet so they can add theirs too.</p></div>
+  <div id="musicTop"></div>
+  <form class="lform" id="songForm">
+    <h2>Log a song</h2>
+    <div class="g2">
+      <label>Song and artist<input name="title" required maxlength="120" placeholder="e.g. the track from the sunset bar"></label>
+      <label>Where you heard it<input name="where" maxlength="80" placeholder="e.g. Koh Phi Phi, Similan boat"></label>
+      <label>Spotify song link (optional)<input name="url" type="url" placeholder="Spotify → Share → Copy song link"></label>
+      <label>The story / who you met (optional)<input name="note" maxlength="500" placeholder="e.g. Danish divers on the liveaboard"></label>
+    </div>
+    <div class="row"><button class="btn go" type="submit">Add to the log</button></div>
+  </form>
+  <ul class="songs" id="songList"></ul>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -1008,12 +1037,51 @@ $('#tform').addEventListener('submit',async e=>{
 // ================= LINKS =================
 function renderLinks(){
   const ok=u=>/^https:\/\//i.test(String(u||''));
-  const ls=[...links].sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||String(a.title).localeCompare(String(b.title)));
+  const ls=links.filter(l=>l.cat!=='Playlist').sort((a,b)=>String(a.cat).localeCompare(String(b.cat))||String(a.title).localeCompare(String(b.title)));
   $('#linkList').innerHTML=ls.length?ls.map(l=>`<li class="link"><div>${ok(l.url)?`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title||l.url)}</a>`:`<b>${esc(l.title)}</b>`}${l.cat?`<span class="cat">${esc(l.cat)}</span>`:''}<small>${esc(l.url)}</small>${l.note?`<p>${esc(l.note)}</p>`:''}</div>${canWrite?`<button class="x" data-dell="${esc(l.id)}" aria-label="Delete link">×</button>`:''}</li>`).join(''):'<p class="empty">No links yet.</p>';
 }
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();let url=g('url');if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:');
   try{await db.collection('links').add({title:g('title').slice(0,120)||url.slice(0,120),url:url.slice(0,500),cat:g('cat'),note:g('note').slice(0,300),by:me,at:new Date().toISOString()});f.reset();setStatus('Link added')}catch(err){refused(err)}});
 $('#linkList').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
+
+// ================= MUSIC =================
+let plEdit=false;
+const spotifyPlaylist=u=>{const m=String(u||'').match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/([A-Za-z0-9]+)/);return m?m[1]:''};
+function renderMusic(){
+  const pl=links.filter(l=>l.cat==='Playlist').sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
+  const id=pl&&spotifyPlaylist(pl.url);
+  let top='';
+  if(id&&!plEdit){
+    top=`<div class="music-embed"><iframe title="Trip playlist on Spotify" src="https://open.spotify.com/embed/playlist/${esc(id)}?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>
+    <div class="music-acts"><a class="sp" href="https://open.spotify.com/playlist/${esc(id)}" target="_blank" rel="noopener">Open in Spotify to add songs ↗</a><button type="button" id="plCopy">Copy link to share</button>${canWrite?'<button type="button" id="plChange">Change playlist</button>':''}</div>`;
+  }else{
+    top=`<form class="lform" id="plForm"><h2>${id?'Change the playlist':'Connect your Spotify playlist'}</h2>
+    <p style="margin:0">In Spotify: create a playlist → tap ⋯ → <b>Invite collaborators</b> (or make it collaborative), then ⋯ → Share → <b>Copy link</b> and paste it here. Anyone with the link can then add songs.</p>
+    <label>Playlist link<input name="url" type="url" required placeholder="https://open.spotify.com/playlist/…" value="${esc(pl?.url||'')}"></label>
+    <div class="row"><button class="btn go" type="submit">Save playlist</button>${id?'<button class="btn" type="button" id="plCancel">Cancel</button>':''}</div></form>`;
+  }
+  $('#musicTop').innerHTML=top;
+  const ok=u=>/^https:\/\/open\.spotify\.com\//i.test(String(u||''));
+  const songs=ideas.filter(i=>i.cat==='Song').sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('#songList').innerHTML=songs.length?songs.map(s=>{const v=s.votes||[],mine=me&&v.includes(me);const when=s.at?new Date(s.at).toLocaleDateString('en-IE',{day:'numeric',month:'short'}):'';
+    return `<li class="song"><span class="disc" aria-hidden="true"></span><div><h3>${ok(s.url)?`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)} ↗</a>`:esc(s.title)}</h3>${s.where?`<span class="chip">📍 ${esc(s.where)}</span>`:''}${s.note?`<p>${esc(s.note)}</p>`:''}<small>Added by ${esc(s.by||'someone')}${when?` · ${esc(when)}`:''}</small></div>
+    <div class="acts"><button class="heart ${mine?'on':''}" data-sheart="${esc(s.id)}" ${canWrite?'':'disabled'} aria-label="Love this song">♥ ${v.length||''}</button>${canWrite?`<button class="x" data-sdel="${esc(s.id)}" aria-label="Delete song">×</button>`:''}</div></li>`}).join(''):'<p class="empty">No songs logged yet. Add the first one!</p>';
+}
+$('#musicTop').addEventListener('click',async e=>{
+  if(e.target.closest('#plChange')){plEdit=true;renderMusic();return}
+  if(e.target.closest('#plCancel')){plEdit=false;renderMusic();return}
+  const c=e.target.closest('#plCopy');if(c){const pl=links.find(l=>l.cat==='Playlist'&&spotifyPlaylist(l.url));try{await navigator.clipboard.writeText(pl.url);c.textContent='Copied ✓'}catch(err){c.textContent=pl.url}}
+});
+$('#musicTop').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const url=e.target.elements.url.value.trim().replace(/^http:/i,'https:');
+  if(!spotifyPlaylist(url)){setStatus('That doesn\'t look like a Spotify playlist link');return}
+  try{for(const old of links.filter(l=>l.cat==='Playlist'))await db.collection('links').doc(old.id).delete();
+    await db.collection('links').add({title:'Trip playlist',url:url.slice(0,500),cat:'Playlist',note:'',by:me,at:new Date().toISOString()});plEdit=false;setStatus('Playlist saved')}catch(err){refused(err)}});
+$('#songForm').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();let url=g('url');if(url&&!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:');
+  try{await db.collection('ideas').add({title:g('title').slice(0,120),cat:'Song',where:g('where').slice(0,80),url:url.slice(0,500),note:g('note').slice(0,500),votes:[me],by:me,at:new Date().toISOString()});f.reset();setStatus('Song logged 🎵')}catch(err){refused(err)}});
+$('#songList').addEventListener('click',async e=>{
+  const h=e.target.closest('[data-sheart]');if(h&&db&&canWrite&&me){const s=ideas.find(i=>i.id===h.dataset.sheart);if(!s)return;const v=s.votes||[];const votes=v.includes(me)?v.filter(x=>x!==me):[...v,me].slice(0,10);h.disabled=true;try{await db.collection('ideas').doc(s.id).update({votes})}catch(err){h.disabled=false;refused(err)}return}
+  const d=e.target.closest('[data-sdel]');if(d&&db){if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Delete?';return}try{await db.collection('ideas').doc(d.dataset.sdel).delete();setStatus('Song removed')}catch(err){refused(err)}}
+});
 
 // ================= IDEAS =================
 // shrink a photo so it fits in the database (about 1200px, ~150KB)
@@ -1034,7 +1102,7 @@ function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&
     ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
 function renderIdeas(){
   if($('#view-ideas').hidden)return;
-  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating');
+  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating'&&i.cat!=='Song');
   const used=ICATS.filter(c=>plain.some(i=>i.cat===c));
   $('#ifilters').innerHTML=plain.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
   const ok=u=>/^https:\/\//i.test(String(u||''));
@@ -1360,7 +1428,7 @@ function extraPlaces(){
 function allPlaces(withHidden){
   const m=new Map([...seedPlaces,...extraPlaces()].map(p=>[p.id,{...p,votes:p.votes||[]}]));
   for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes??b.votes??[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
-  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating'].includes(i.cat))continue;
+  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating','Song'].includes(i.cat))continue;
     m.set('idea-'+i.id,{id:'idea-'+i.id,name:i.title,cat:ideaCatMap[i.cat]||'Other',area:PAREAS.find(a=>(i.where||'').toLowerCase().includes(a.toLowerCase().split(' ')[0]))||'Thailand',addr:i.where||'',note:i.note||'',src:['Ideas'],ig:/instagram/.test(i.url||'')?i.url:'',maps:/google|goo\.gl/.test(i.url||'')?i.url:'',link:i.url||'',votes:i.votes||[],ideaId:i.id,by:i.by})}
   for(const p of m.values()){const k=CONTACTS[p.id]||(p.cat==='Aesthetics'&&Object.entries(CONTACTS).find(([key])=>key.startsWith('aes:')&&(p.name||'').toLowerCase().includes(key.slice(4)))?.[1]);if(k)for(const f of ['line','wa','tel'])if(!p[f]&&k[f])p[f]=k[f]}
   return [...m.values()].filter(p=>withHidden?p.hidden:!p.hidden);
@@ -1495,17 +1563,17 @@ $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).j
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
 // ================= tabs =================
-const TABS=['diary','bookings','todos','places','aesthetics','pairs','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','bookings','todos','places','aesthetics','pairs','music','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='music')renderMusic();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
+function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderMusic();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -1537,9 +1605,9 @@ showMe();route();
     db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render();renderIdeas();renderBoard()},fail);
     db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render();renderBoard()},fail);
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
-    db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
+    db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderMusic();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderMusic();renderPlaces();renderAes();renderPairs();renderBoard()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
