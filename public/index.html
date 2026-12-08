@@ -180,6 +180,13 @@ table.bt{width:100%;border-collapse:collapse;font-size:15px;min-width:720px}
 .song .acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .heart{background:none;border:1px solid var(--line);border-radius:999px;min-height:36px;padding:0 10px;cursor:pointer;color:var(--ink);font:inherit}
 .heart.on{background:var(--sunsoft);border-color:var(--sun);color:var(--sun)}
+.shop-prog{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.shop-prog b{font-size:28px}
+.shop{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.shop li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.shop input[type=checkbox]{width:24px;height:24px;accent-color:var(--ok);margin:0}
+.shop li.got h3{text-decoration:line-through;opacity:.6}
+.shop h3{margin:0;font-size:17px}.shop p{margin:2px 0 0}.shop small{color:var(--mute)}
 .links{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .link{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .link a{font:700 18px Sora,sans-serif;color:var(--seatext);text-decoration:none;overflow-wrap:anywhere}
@@ -470,6 +477,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
+      <a href="#shopping" data-tab="shopping">🛒 Shopping</a>
       <a href="#music" data-tab="music">🎵 Music</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
@@ -658,6 +666,21 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 <main class="band" id="view-backoffice" hidden><div class="wrap">
   <div class="pintro"><h2>🔒 Backoffice</h2><p>Passports and other private details. Only visible after signing in – nobody with just the app link can see them.</p></div>
   <div id="boBody"></div>
+</div></main>
+
+<main class="band" id="view-shopping" hidden><div class="wrap">
+  <div class="pintro"><h2>🛒 Shopping list</h2><p>Things to pick up on the trip. Tick them off when they're bought – everyone sees it straight away.</p></div>
+  <div class="shop-prog"><b id="shopCount">–</b><span id="shopTxt">Loading…</span></div>
+  <ul class="shop" id="shopList"></ul>
+  <form class="lform" id="shopForm">
+    <h2>Add an item</h2>
+    <div class="g2">
+      <label>Item<input name="title" required maxlength="200" placeholder="e.g. reef-safe sunscreen"></label>
+      <label>For<select name="who" id="shopWho"></select></label>
+      <label>Details (optional)<input name="note" maxlength="500" placeholder="Strength, size, where to buy, price seen"></label>
+    </div>
+    <div class="row"><button class="btn go" type="submit">Add to list</button></div>
+  </form>
 </div></main>
 
 <main class="band" id="view-music" hidden><div class="wrap">
@@ -1043,6 +1066,26 @@ function renderLinks(){
 $('#lform').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();let url=g('url');if(!/^https?:\/\//i.test(url))url='https://'+url;url=url.replace(/^http:/i,'https:');
   try{await db.collection('links').add({title:g('title').slice(0,120)||url.slice(0,120),url:url.slice(0,500),cat:g('cat'),note:g('note').slice(0,300),by:me,at:new Date().toISOString()});f.reset();setStatus('Link added')}catch(err){refused(err)}});
 $('#linkList').addEventListener('click',async e=>{const b=e.target.closest('[data-dell]');if(!b||!db)return;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Delete?';return}try{await db.collection('links').doc(b.dataset.dell).delete()}catch(err){refused(err)}});
+
+// ================= SHOPPING =================
+// Shopping items live in the tasks collection, marked with due:'shopping', so they need no new database rules.
+let shop=[];
+$('#shopWho').innerHTML=[...NAMES,'Everyone'].map(n=>`<option>${esc(n)}</option>`).join('');
+function renderShop(){
+  const L=[...shop].sort((a,b)=>(a.done-b.done)||String(a.at).localeCompare(String(b.at)));
+  const got=L.filter(t=>t.done).length;
+  $('#shopCount').textContent=L.length?`${got}/${L.length}`:'0';
+  $('#shopTxt').textContent=!L.length?'Nothing on the list yet':got===L.length?'All bought 🎉':`${L.length-got} still to buy`;
+  $('#shopList').innerHTML=L.map(t=>`<li class="${t.done?'got':''}"><input type="checkbox" data-buy="${esc(t.id)}" ${t.done?'checked':''} ${canWrite?'':'disabled'} aria-label="Bought ${esc(t.title)}">
+    <div><h3>${esc(t.title)}</h3>${t.note?`<p>${esc(t.note)}</p>`:''}<small>For ${esc(t.who||'Everyone')}${t.done&&t.doneBy?` · bought by ${esc(t.doneBy)}`:''}</small></div>
+    ${canWrite?`<button class="x" data-shopdel="${esc(t.id)}" aria-label="Remove item">×</button>`:''}</li>`).join('');
+}
+$('#shopList').addEventListener('change',async e=>{const c=e.target.closest('[data-buy]');if(!c||!db||!canWrite)return;const done=c.checked;c.disabled=true;
+  try{await db.collection('tasks').doc(c.dataset.buy).update({done,doneBy:done?me:'',doneAt:done?new Date().toISOString():''});setStatus(done?'Ticked off as bought':'Back on the list')}catch(err){c.checked=!done;c.disabled=false;refused(err)}});
+$('#shopList').addEventListener('click',async e=>{const d=e.target.closest('[data-shopdel]');if(!d||!db)return;if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Remove?';return}
+  try{await db.collection('tasks').doc(d.dataset.shopdel).delete();setStatus('Removed from the list')}catch(err){refused(err)}});
+$('#shopForm').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canWrite)return;const f=e.target,g=n=>f.elements[n].value.trim();
+  try{await db.collection('tasks').add({who:g('who').slice(0,40),emoji:'🛒',title:g('title').slice(0,200),note:g('note').slice(0,500),due:'shopping',order:99,done:false,doneBy:'',doneAt:'',at:new Date().toISOString(),addedBy:me});f.elements.title.value='';f.elements.note.value='';f.elements.title.focus();setStatus('Added to the shopping list')}catch(err){refused(err)}});
 
 // ================= MUSIC =================
 let plEdit=false;
@@ -1563,17 +1606,17 @@ $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).j
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
 // ================= tabs =================
-const TABS=['diary','bookings','todos','places','aesthetics','pairs','music','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','bookings','todos','places','aesthetics','pairs','shopping','music','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='music')renderMusic();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='music')renderMusic();if(t==='shopping')renderShop();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderMusic();renderCrew()}
+function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderMusic();renderShop();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -1608,7 +1651,7 @@ showMe();route();
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderMusic();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
     db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderMusic();renderPlaces();renderAes();renderPairs();renderBoard()},fail);
-    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
+    db.collection('tasks').onSnapshot(s=>{const all=s.docs.map(x=>({id:x.id,...x.data()}));tasks=all.filter(t=>t.due!=='shopping');shop=all.filter(t=>t.due==='shopping');got.t=1;done();renderShop();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
     showNotice('<p class="notice">Couldn\'t connect to the trip data. Check your internet connection and reload.</p>');
