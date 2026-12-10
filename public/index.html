@@ -1210,17 +1210,17 @@ function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textConten
 function boVal(v){v=String(v??'');return /^(\+|0)[\d ]{8,}$/.test(v)?`<a href="tel:${esc(v.replace(/ /g,''))}">${esc(v)}</a>`:/^https?:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))} ↗</a>`:/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:esc(v)}
 function boSecs(secs){return (secs||[]).map(sec=>`<h4>${esc(sec.h)}</h4><dl class="bo-f bo-more">${(sec.rows||[]).map(r=>`<dt>${esc(r.k)}</dt><dd>${boVal(r.v)}</dd>`).join('')}</dl>`).join('')}
 // Events added to a person's card the first time someone unlocks the Backoffice (merged into Firestore once, then stored there).
-const BO_EVENTS=[{who:'brianthomascarter@gmail.com',name:'brian',id:'ripe-run-2-2026',ev:{icon:'🏃',date:'2026-12-13',title:'Community Run @ The Ripe Market – Run 2, Dubai · Sun 13 Dec',
+const BO_EVENTS=[{who:'brianthomascarter@gmail.com',name:'brian',id:'ripe-run-2-2026',ev:{v:2,icon:'🏃',date:'2026-12-13',title:'Community Run @ The Ripe Market – 10 km, Dubai · Sun 13 Dec',
   note:'Registration confirmed (guest registration, Premier Online, 17 Nov). Show the check-in QR code from the confirmation email at the start.',
-  secs:[{h:'When and where',rows:[{k:'Date',v:'Sunday 13 December 2026'},{k:'Start times',v:'10 km & 15 km 07:00 · 5 km 07:05 · 2.5 km 07:10'},{k:'Venue',v:'The Ripe Market – Academy Park (Dubai Police Academy), Sheikh Zayed Road, Dubai'},{k:'Map',v:'https://www.google.com/maps/search/?api=1&query=The+Ripe+Market+Academy+Park+Dubai'},{k:'Course',v:'Easy, flat loop inside the Ripe Market grounds'},{k:'Facilities',v:'Parking, toilets, changing rooms, showers, medical cover'}]},
-    {h:'Registration',rows:[{k:'Registered as',v:'Brian (guest registration)'},{k:'Booked via',v:'Premier Online (hopasports)'},{k:'Check-in',v:'QR code in the confirmation email from no-reply@premieronline.com, 17 Nov'},{k:'Includes',v:'Timing, finisher medal, e-certificate, race photos'},{k:'Event page',v:'https://www.hopasports.com/en/event/community-run-at-the-ripe-market-2'}]},
+  secs:[{h:'When and where',rows:[{k:'Date',v:'Sunday 13 December 2026'},{k:'Distance',v:'10 km'},{k:'Start time',v:'07:00 (be there by about 06:30 for check-in)'},{k:'Venue',v:'The Ripe Market – Academy Park (Dubai Police Academy), Sheikh Zayed Road, Dubai'},{k:'Map',v:'https://www.google.com/maps/search/?api=1&query=The+Ripe+Market+Academy+Park+Dubai'},{k:'Course',v:'Easy, flat loop inside the Ripe Market grounds'},{k:'Facilities',v:'Parking, toilets, changing rooms, showers, medical cover'}]},
+    {h:'Registration',rows:[{k:'Registered as',v:'Brian – 10 km (guest registration)'},{k:'Entry fee',v:'AED 137'},{k:'Booked via',v:'Premier Online (hopasports)'},{k:'Check-in',v:'QR code in the confirmation email from no-reply@premieronline.com, 17 Nov'},{k:'Includes',v:'Timing, finisher medal, e-certificate, race photos'},{k:'Event page',v:'https://www.hopasports.com/en/event/community-run-at-the-ripe-market-2'}]},
     {h:'Organiser',rows:[{k:'Organiser',v:'Promoseven Sports Marketing'},{k:'Phone',v:'+971 4 321 0008'},{k:'Email',v:'sports@promosevensports.com'}]}]}}];
 let boAdding=false;
 function boAddEvents(){
   if(boAdding||!boUser||!boFs)return;
   for(const e of BO_EVENTS){
     const p=boPeople.find(x=>(x.email||'').toLowerCase()===e.who||x.id===e.name||new RegExp('^'+e.name,'i').test(x.fullName||'')||new RegExp('^'+e.name,'i').test(x.id));
-    if(!p||(p.events&&p.events[e.id]))continue;
+    if(!p||(p.events&&p.events[e.id]&&(p.events[e.id].v||1)>=(e.ev.v||1)))continue;
     boAdding=true;
     boFs.setDoc(boFs.doc(boDb,'backoffice',p.id),{events:{[e.id]:e.ev}},{merge:true}).catch(err=>console.warn('event add skipped',err)).finally(()=>{boAdding=false});
     return;
