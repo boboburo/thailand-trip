@@ -340,6 +340,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .bo-f dt{color:var(--mute);font-size:14px}
 .bo-f dd{margin:0;font-size:18px;font-weight:700;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}
 .bo-tdac{border-top:1px solid var(--line);padding:12px 16px 16px}.bo-tdac summary{cursor:pointer;font:700 16px Sora,sans-serif}.bo-tdac h4{margin:14px 0 6px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)}.bo-tdac .bo-more{margin-top:0;border-top:0;padding-top:0}.bo-tdac-note{margin:8px 0 0;font-size:14px}.bo-tdac-note a{color:var(--seatext);font-weight:700}
+.bo-qr{margin:12px 0 4px;text-align:center}.bo-qr img{width:220px;max-width:70%;background:#fff;padding:10px;border-radius:12px}.bo-qr figcaption{margin-top:6px;font:700 15px Karla,sans-serif;letter-spacing:.05em}
 .bo-more{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);gap:5px 14px}
 .bo-more dt{font-size:12px}.bo-more dd{font-size:14px;font-weight:500}
 .bo-pic{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:3px 10px;font:700 12px Karla,sans-serif;cursor:pointer;color:var(--ink)}
@@ -1210,10 +1211,10 @@ function boCopy(btn,text){const done=()=>{const t=btn.textContent;btn.textConten
 function boVal(v){v=String(v??'');return /^(\+|0)[\d ]{8,}$/.test(v)?`<a href="tel:${esc(v.replace(/ /g,''))}">${esc(v)}</a>`:/^https?:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v.replace(/^https?:\/\/(www\.)?/,'').slice(0,60))} ↗</a>`:/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)?`<a href="mailto:${esc(v)}">${esc(v)}</a>`:esc(v)}
 function boSecs(secs){return (secs||[]).map(sec=>`<h4>${esc(sec.h)}</h4><dl class="bo-f bo-more">${(sec.rows||[]).map(r=>`<dt>${esc(r.k)}</dt><dd>${boVal(r.v)}</dd>`).join('')}</dl>`).join('')}
 // Events added to a person's card the first time someone unlocks the Backoffice (merged into Firestore once, then stored there).
-const BO_EVENTS=[{who:'brianthomascarter@gmail.com',name:'brian',id:'ripe-run-2-2026',ev:{v:2,icon:'🏃',date:'2026-12-13',title:'Community Run @ The Ripe Market – 10 km, Dubai · Sun 13 Dec',
-  note:'Registration confirmed (guest registration, Premier Online, 17 Nov). Show the check-in QR code from the confirmation email at the start.',
+const BO_EVENTS=[{who:'brianthomascarter@gmail.com',name:'brian',id:'ripe-run-2-2026',ev:{v:3,qr:'https://iccbgib.r.af.d.sendibt2.com/im/8221681/e9c019320d12fe5cfa682c1033bc9925b0dd0537f89d25448ae27c6926db491b.jpg?e=W4JeSerhqfw0va3STExdA3Rn6RptmOE0K4s1pzN5HLbsAQc045Y-8qe9aYuWtJzxQBn4O4_sJFR2RgUrHVs--Pq9xKVtBCcGC8kNwLLQqhYVgXiRq6ez2Bb9g-cr4zU5EvC8YHKQp-Hu-zuls1FDrhOvFLlxsC00wOkg7yhwG8Hq-vD7RDTRAqDbCE6ztpCN6hqbUEHwi1ZtZfPnzj1fOeDCkqlJyZflMsR7g9mTjNb5OgNKSYsrr96iHGAQJF-eCRUKONb3uaf-F7I',qrNo:'2653507',icon:'🏃',date:'2026-12-13',title:'Community Run @ The Ripe Market – 10 km, Dubai · Sun 13 Dec',
+  note:'Registration confirmed (guest registration, Premier Online, 17 Nov). Show the QR code below at check-in – tap it to enlarge.',
   secs:[{h:'When and where',rows:[{k:'Date',v:'Sunday 13 December 2026'},{k:'Distance',v:'10 km'},{k:'Start time',v:'07:00 (be there by about 06:30 for check-in)'},{k:'Venue',v:'The Ripe Market – Academy Park (Dubai Police Academy), Sheikh Zayed Road, Dubai'},{k:'Map',v:'https://www.google.com/maps/search/?api=1&query=The+Ripe+Market+Academy+Park+Dubai'},{k:'Course',v:'Easy, flat loop inside the Ripe Market grounds'},{k:'Facilities',v:'Parking, toilets, changing rooms, showers, medical cover'}]},
-    {h:'Registration',rows:[{k:'Registered as',v:'Brian – 10 km (guest registration)'},{k:'Entry fee',v:'AED 137'},{k:'Booked via',v:'Premier Online (hopasports)'},{k:'Check-in',v:'QR code in the confirmation email from no-reply@premieronline.com, 17 Nov'},{k:'Includes',v:'Timing, finisher medal, e-certificate, race photos'},{k:'Event page',v:'https://www.hopasports.com/en/event/community-run-at-the-ripe-market-2'}]},
+    {h:'Registration',rows:[{k:'Registered as',v:'Brian – 10 km (guest registration)'},{k:'Entry fee',v:'AED 137'},{k:'Booked via',v:'Premier Online (hopasports)'},{k:'Check-in',v:'QR code above (also in the confirmation email from Premier Online, 17 Nov)'},{k:'Includes',v:'Timing, finisher medal, e-certificate, race photos'},{k:'Event page',v:'https://www.hopasports.com/en/event/community-run-at-the-ripe-market-2'}]},
     {h:'Organiser',rows:[{k:'Organiser',v:'Promoseven Sports Marketing'},{k:'Phone',v:'+971 4 321 0008'},{k:'Email',v:'sports@promosevensports.com'}]}]}}];
 let boAdding=false;
 function boAddEvents(){
@@ -1246,7 +1247,7 @@ function renderBackoffice(){
       ${p.ins.note?`<p class="bo-tdac-note">${esc(p.ins.note)}</p>`:''}
       ${boSecs(p.ins.secs)}</details>`:''}
     ${p.events&&typeof p.events==='object'?Object.values(p.events).filter(ev=>ev&&Array.isArray(ev.secs)).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))).map(ev=>`<details class="bo-tdac"><summary>${esc(ev.icon||'🎟️')} ${esc(ev.title||'Event')}</summary>
-      ${ev.note?`<p class="bo-tdac-note">${esc(ev.note)}</p>`:''}${boSecs(ev.secs)}</details>`).join(''):''}</li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
+      ${ev.note?`<p class="bo-tdac-note">${esc(ev.note)}</p>`:''}${ev.qr?`<figure class="bo-qr"><img src="${esc(ev.qr)}" alt="Check-in QR code" data-zoom referrerpolicy="no-referrer"><figcaption>${esc(ev.qrNo||'')} · Show this at check-in</figcaption></figure>`:''}${boSecs(ev.secs)}</details>`).join(''):''}</li>`).join(''):'<p class="empty">Nothing here yet.</p>'}</ul>`;
   boAddEvents();
 }
 $('#view-backoffice').addEventListener('submit',async e=>{
