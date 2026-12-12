@@ -279,6 +279,23 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .mall a{color:var(--seatext);font-weight:700;font-size:14px}
 /* aesthetics question guide */
 .aguide{margin:0 0 18px;display:grid;gap:10px}
+.aplan,.arankbox{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.aplan h3,.arankbox h3,.asub{font:700 18px Sora,sans-serif;margin:0 0 6px}
+.asub{margin:22px 0 10px}
+.aplan .meta,.arankbox .meta{color:var(--mute);font-size:14px;margin:4px 0 10px}
+.aplan2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.aplan2>div{padding:12px 14px;border-radius:14px;background:var(--sea2)}
+.aplan2 ul{margin:6px 0;padding-left:20px;font-size:15px}
+.aplan .why{font-size:14px;margin:6px 0 0}
+.arank{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rcard{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.rnum{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 16px Sora,sans-serif;background:var(--sun);color:#fff}
+.rcard h3{font-size:18px}.rcard .ttl{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.rcard p{margin:6px 0 0;font-size:15px}
+.rarea{color:var(--mute);font-size:14px!important}.rrate{font-weight:700;color:var(--seatext)}
+.rgood{color:var(--ok)}.rwatch{color:var(--mute)}
+.rlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.rlinks a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.arev{padding:8px 10px;border-radius:10px;background:var(--sea2);font-size:14px;white-space:normal!important}
 .aguide details{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:12px 16px}
 .aguide summary{cursor:pointer;font:700 16px Sora,sans-serif}
 .aguide p{margin:8px 0 4px;font-size:15px}
@@ -460,6 +477,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
+      <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
       <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
@@ -541,6 +559,27 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 
 <main class="band" id="view-aesthetics" hidden><div class="wrap">
   <div class="aintro"><h2>✨ Aesthetics</h2><p>Low-downtime top-ups only: anti-wrinkle, skin boosters, HIFU or Ulthera lifting. Nothing that needs staying out of the sun. Clinics, prices and replies in one place. 👍 the ones you like.</p></div>
+<section class="aplan">
+    <h3>🗓️ Suggested plan: 30 Dec and 13 Jan</h3>
+    <p class="meta">Based on what you asked for: low downtime, nothing that means hiding from the sun, done in Bangkok in two visits.</p>
+    <div class="aplan2">
+      <div><b>Visit 1 · Wed 30 Dec (afternoon, after the AirAsia flight lands)</b><ul>
+        <li><b>Consult + lifting:</b> Ulthera Prime (or XERF if you want less pain). Energy devices go first, before any injections, so they don't move fresh product around.</li>
+        <li><b>Anti-wrinkle</b> on forehead, frown and crow's feet, straight after. Ask for Xeomin or Allergan: they usually last longer than the Korean brands.</li>
+        <li><b>Optional:</b> first skin booster (Rejuran or polynucleotides) if you want a stronger glow by the end.</li></ul>
+        <p class="why"><b>Why this order:</b> anti-wrinkle takes up to 14 days to fully work and lifting can leave tenderness or numbness for a few days. Doing both on visit 1 means the doctor can check them on visit 2, before you fly home. Rules for 24–48h: no alcohol, sauna or hard exercise, so you're clear for the White Party on 2 Jan and the retreat.</p></div>
+      <div><b>Visit 2 · Wed 13 Jan (exactly 2 weeks later)</b><ul>
+        <li><b>Review + free touch-up</b> of the anti-wrinkle if anything is uneven (most clinics include this at 2 weeks).</li>
+        <li><b>Skin booster</b> (first or second session). Small bumps settle in 1–2 days, before the 01:05 flight on 15 Jan.</li></ul>
+        <p class="why"><b>Why 13 Jan:</b> it's the earliest day the anti-wrinkle has fully kicked in, and it still leaves 14 Jan as a spare day. Rejuran-type boosters are done 2–4 weeks apart, so a 2-week gap works. Profhilo is usually 4 weeks apart, so it fits less well.</p></div>
+    </div>
+    <p class="meta">Diving is all before Bangkok, so there's no clash. Ask for written notes (brand, units, device, shots) to take home to Ireland.</p>
+  </section>
+  <section class="arankbox">
+    <h3>🏆 Bangkok clinics, ranked for this plan</h3>
+    <p class="meta">Ranked on independent reviews, fit for men, English, having Ulthera + anti-wrinkle + boosters under one roof, and how easy it is to book for 30 Dec. Ratings from Google, Trustindex and WhatClinic, Dec 2026.</p>
+    <ol class="arank" id="aesRank"></ol>
+  </section>
 <div class="aguide">
     <h3>📋 Questions to ask at the consult</h3>
     <details open><summary>For every clinic</summary><ol>
@@ -599,6 +638,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     </ol>
       <div class="watch"><b>⚠️ Watch for afterwards – go back to the clinic if:</b><ul><li>Hard lumps still there after 2 weeks</li><li>Redness, heat, pus or fever (infection)</li><li>Cold sores flaring up (ask for antivirals if you get them)</li></ul><b>🚨 Lip or skin turning white, blue-grey or blotchy, or severe pain: a blocked blood vessel. Go back the same day to have it dissolved. Any change in vision: hospital straight away.</b></div></details>
   </div>
+  <h3 class="asub">📨 Your saved clinics and replies (best ranked first)</h3>
   <div class="ifilters" id="afilters"></div>
   <ul class="ideas" id="aesList"></ul>
   <form class="iform" id="aform">
@@ -612,6 +652,13 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <label>Details (optional)<textarea name="note" maxlength="500" placeholder="Prices, brands, doctor, downtime, how to book"></textarea></label>
     <div class="row"><button class="btn go" type="submit">Add</button></div>
   </form>
+</div></main>
+
+<main class="band" id="view-tattoo" hidden><div class="wrap">
+  <div class="aintro"><h2>🖋️ Bangkok tattoo studios</h2><p><b>Diving first, ink after.</b> A new tattoo can't go in the sea, a pool or a hot tub for about 2–4 weeks, so Bangkok at the end of the trip (30 Dec – 14 Jan) is the time. The good studios book up: message them a few days ahead with your idea and placement.</p></div>
+  <div class="ifilters" id="tfilters"><button class="seg" data-tf="all" aria-pressed="true">All</button><button class="seg" data-tf="modern" aria-pressed="false">Modern studios</button><button class="seg" data-tf="sakyant" aria-pressed="false">Sak Yant</button></div>
+  <ol class="arank" id="tlist"></ol>
+  <p class="fine">Ranked by review strength and reputation. Ratings are from Google via TatScout, inkppl and Trustindex (Dec 2026). "Reviews &amp; photos" opens Google Maps, where customers post photos of their tattoos.</p>
 </div></main>
 
 <main class="band" id="view-pairs" hidden><div class="wrap">
@@ -1044,7 +1091,7 @@ const ICATS=['Activity','Place','Food & drink','Stay','Nightlife','Other'];
 const okUrl=u=>/^https:\/\//i.test(String(u||''));
 function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&v.includes(me);
     return `<li class="idea"><div><div class="ttl"><h3>${esc(i.title)}</h3>${i.cat?`${i.cat==='Aesthetics'?'':`<span class="cat">${esc(i.cat)}</span>`}`:''}${i.where?`<span class="chip">📍 ${esc(i.where)}</span>`:''}</div>
-    ${i.note?`<p>${esc(i.note)}</p>`:''}${Array.isArray(i.imgs)&&i.imgs.length?`<div class="ipics">${i.imgs.filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)||/^\/img\/[\w.-]+\.(jpg|png|webp)$/.test(x)).map(x=>`<img src="${x}" alt="Photo for ${esc(i.title)}" data-zoom>`).join('')}</div>`:''}${okUrl(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
+    ${(()=>{const a=i.cat==='Aesthetics'&&aesInfo(i.title);return a?`<p class="arev">${a.rank<99?`🏆 #${a.rank} for the Bangkok plan · `:''}⭐ ${esc(a.r)}<br>${esc(a.sum)}</p>`:''})()}${i.note?`<p>${esc(i.note)}</p>`:''}${Array.isArray(i.imgs)&&i.imgs.length?`<div class="ipics">${i.imgs.filter(x=>/^data:image\/(jpeg|png|webp);base64,/.test(x)||/^\/img\/[\w.-]+\.(jpg|png|webp)$/.test(x)).map(x=>`<img src="${x}" alt="Photo for ${esc(i.title)}" data-zoom>`).join('')}</div>`:''}${okUrl(i.url)?`<p><a href="${esc(i.url)}" target="_blank" rel="noopener">${esc(i.url.replace(/^https:\/\/(www\.)?/i,'').slice(0,60))}</a></p>`:''}
     <button class="vote" data-vote="${esc(i.id)}" aria-pressed="${mine}"${canWrite?'':' disabled'}>👍 ${v.length}${v.length?` <span>${esc(v.map(n=>n===me?'you':n).join(', '))}</span>`:''}</button>${canWrite&&(i.imgs||[]).length<3?`<label class="addpic">+ Add photo<input type="file" accept="image/*" data-addpic="${esc(i.id)}"></label>`:''}
     <small>${i.by?`Added by ${esc(who(i.by))}`:''}${i.at?` · ${esc(when(i.at))}`:''}</small></div>
     ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
@@ -1062,13 +1109,74 @@ function renderIdeas(){
     ...idays.map(k=>({k,t:`${days[k].place||'Idea'}: ${days[k].activity||'Nothing planned yet'}`,s:`Idea day · ${fk(k)}`,tag:'Day'}))].sort((a,b)=>a.k.localeCompare(b.k));
   $('#fromDiary').innerHTML=items.length?items.map(x=>`<li><span class="bk suggested">${x.tag}</span><div><button data-goday="${x.k}">${esc(x.t)}</button><small>${esc(x.s)}</small></div></li>`).join(''):'<p class="empty">Nothing marked as an idea in the diary.</p>';
 }
+const GMAPS=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+// Aesthetics clinics ranked for Brian's plan (Bangkok, 30 Dec + 13 Jan). re matches saved clinics in the list below.
+const AES_RANK=[
+ {re:/aura/i,n:'Aura Bangkok Clinic',area:'17 Bangkok branches incl. Sathon (near Silom) and CentralWorld',r:'5.0★ · 3,779 reviews (Trustindex, Sathon branch); the clinic says 20,000+ Google reviews across branches',
+  sum:'The most-reviewed aesthetics clinic in Bangkok. Reviewers say the consultations are thorough, the English is clear, and they recommend what suits your budget. One liked choosing exactly how many units of American toxin to have. Genuine FDA-approved products and English-speaking doctors.',
+  good:'Everything in the plan in one place, many branches so easy to book around 30 Dec',watch:'Very high volume, and a lot of the coverage is the clinic\'s own PR. Your 23 Nov enquiry got no reply, so message them on LINE (@botox) instead.',links:[['Website','https://aurabangkokclinic.com/en/home/']]},
+ {re:/menscape/i,n:'Menscape Clinic',area:'Maneeya Center, Ploenchit (BTS Chit Lom)',r:'Google 4.6★ (Bookimed shows 10 reviews); the clinic\'s own guide shows 141',
+  sum:'A men-only clinic, so it\'s the best fit if you want a doctor who treats men every day and natural, masculine results. Reviewers mention privacy, a modern, clean clinic and doctors who take time to explain. They already replied to you with clear per-unit prices and offer Ulthera Prime.',
+  good:'Clear prices: Nabota 95 / Xeomin 165 / Allergan 185 THB per unit. Ulthera Prime with no downtime',watch:'Far fewer independent reviews than the big chains. Consultation for international patients is listed at 1,500 THB.',links:[['Website','https://www.menscapeclinic.com']]},
+ {re:/kkc/i,n:'KKC Clinic',area:'Siam Paragon flagship, plus EmQuartier and Emporium',r:'1,900+ five-star reviews; Google 4.9★ (Daily Vanity)',
+  sum:'Running since 2007 and led by Dr Khongkwan Fujitnirun, with 8 branches. Does anti-wrinkle, fillers, Ultherapy, Thermage and boosters. WhatClinic reviewers say staff patiently answer every worry. Current anti-wrinkle promo is 9,900 THB with a free laser.',
+  good:'Long track record, central malls',watch:'Ultherapy is pricey (listed from 89,000 THB). Jo\'s link didn\'t give prices, so ask.',links:[['Website','https://kkcclinic.com/en/anti-wrinkle-injections/']]},
+ {re:/klinique/i,n:'THE KLINIQUE',area:'Siam Paragon flagship, plus Rama 9, Pinklao and others',r:'Large chain with awards; no single review count found',
+  sum:'A big Thai chain known for genuine Ulthera Prime, Thermage and Ultherapy, plus anti-wrinkle and fillers. A good choice if lifting is the main thing you want and you want an official device.',
+  good:'Lifting devices',watch:'Chain feel; check which doctor you get.',links:[]},
+ {re:/metro beauty/i,n:'Metro Beauty Centers',area:'Park Ventures, Wireless Road (BTS Phloen Chit)',r:'4.8★ from 62 verified WhatClinic reviews',
+  sum:'Popular with tourists. Reviewers on holiday chose it for its reviews and were happy with Korean anti-wrinkle. Also does Ultherapy.',
+  good:'Used to visitors, central',watch:'Fewer reviews than the top three.',links:[]},
+ {re:/mediva/i,n:'Mediva Clinic',area:'Mahatun Plaza, Ploenchit',r:'5.0★ from 8 verified WhatClinic reviews (service score 9.6)',
+  sum:'Smaller doctor-led clinic with a free consultation and anti-wrinkle from 3,900 to 15,000 THB. One reviewer said their skin was better than ever after two weeks.',
+  good:'Free consult, transparent price range',watch:'Very few reviews.',links:[]}
+];
+// Clinics in Phuket: not on the Bangkok dates, but keep their review notes
+const AES_OTHER=[
+ {re:/derma plus/i,r:'Phuket Town · replied 25 Nov',sum:'Free English consult and a free touch-up check 1–2 weeks later with Dr Potchara. Cheapest anti-wrinkle quotes so far. Only useful if you\'re in Phuket for 2 weeks.'},
+ {re:/bangkok hospital phuket/i,r:'Phuket · hospital',sum:'English-speaking hospital doctors, but a 2,500–3,000 THB consult fee on top. Phuket only, so it doesn\'t fit the Bangkok dates.'}
+];
+const aesInfo=t=>{const i=AES_RANK.findIndex(c=>c.re.test(t||''));if(i>=0)return{rank:i+1,...AES_RANK[i]};const o=AES_OTHER.find(c=>c.re.test(t||''));return o?{rank:99,...o}:null};
+function renderAesRank(){
+  const saved=ideas.filter(i=>i.cat==='Aesthetics');
+  $('#aesRank').innerHTML=AES_RANK.map((c,k)=>{const inList=saved.some(i=>c.re.test(i.title||''));
+    const ls=[...c.links,['Reviews & photos',GMAPS(c.n+' Bangkok')]];
+    return `<li class="rcard"><span class="rnum">${k+1}</span><div><div class="ttl"><h3>${esc(c.n)}</h3>${inList?'<span class="chip">In your list</span>':''}</div>
+    <p class="rarea">📍 ${esc(c.area)}</p><p class="rrate">${esc(c.r)}</p><p>${esc(c.sum)}</p>
+    <p class="rgood">👍 ${esc(c.good)}</p><p class="rwatch">⚠️ ${esc(c.watch)}</p>
+    <div class="rlinks">${ls.map(([t,u])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div></div></li>`}).join('');
+}
+const TATTOO=[
+ {n:'ink.inc Tattoo Bangkok',t:'modern',area:'Sukhumvit Soi 11 (Nana / Asok)',r:'5.0★ · about 5,800 Google reviews',styles:'All styles: fine line, traditional, blackwork, bigger custom pieces',sum:'By far the most-reviewed studio in the city, top of TatScout\'s 2026 Bangkok ranking. Part of a chain with Phuket and Pattaya studios, very used to tourists, open late. Book a consultation rather than walking in.',price:'Quoted per design',links:[['Website','https://ink.inc/locations/bangkok-studio']]},
+ {n:'ALL DAY Tattoo',t:'modern',area:'Sukhumvit, Phrom Phong / Rain Hill (777 Sukhumvit)',r:'4.9★ · about 2,600–3,000 Google reviews',styles:'Neo-traditional, geometric, realism and portraits, Polynesian, lettering, watercolour',sum:'On almost every best-of list. Grew from one artist into a big studio, so you can pick an artist who specialises in your style. Reviewers praise how consistent the work and service are. Book ahead.',price:'Older listings: from about 2,500 THB',links:[['Their work','https://www.instagram.com/alldaytattoobkk/'],['Website','https://www.alldaytattoo.com']]},
+ {n:'PUREINK. Tattoo',t:'modern',area:'Charoenkrung Road, Bang Rak (old town, near Silom)',r:'5.0★ · about 1,050 reviews on Trustindex',styles:'Fine line, realism, black and grey, colour, Japanese, Polynesian. Sak Yant by bamboo or machine',sum:'About 15 artists, certified by the Thai Ministry of Public Health. Reviewers mention a very clean shop, friendly staff and detailed work. One got a consult and appointment the same day via WhatsApp.',price:'Quoted per design',links:[['Website','https://pureinkbkk.com/']]},
+ {n:'Sak Yant Thai Tattoo Shrine (Ajarn Sak & Ajarn Nak)',t:'sakyant',area:'Sukhumvit Soi 33',r:'4.9★ · about 580 Google reviews',styles:'Traditional Sak Yant, done as a ritual',sum:'A working shrine where two masters continue a Sak Yant lineage. Authentic Sak Yant without the trip to Wat Bang Phra. Open 9am–9pm.',price:'Ask; usually includes an offering',links:[['Website','https://thaitattooyant.com/']]},
+ {n:'Tattoo O\'d Studio',t:'modern',area:'Sukhumvit Soi 53, Thonglor',r:'Long-running favourite; no current review count found',styles:'Several styles; known for clean line work. Hosts guest artists',sum:'Opened in 2011 by Petchy "OD" Wan, reportedly one of Bangkok\'s first licensed studios. Tiny, 2 clients at a time, so it\'s personal but you must book.',price:'From about 2,000 THB',links:[['Facebook','https://www.facebook.com/tattoo.odstudio']]},
+ {n:'Bangkok Ink Tattoo Studio',t:'sakyant',area:'Sukhumvit Soi 33',r:'Over a decade running; no current review count found',styles:'Sak Yant (two artists still hand-poke with bamboo), plus modern',sum:'Set up like a small Sak Yant house in the city. Visiting masters tattoo here, and they can arrange transport and an interpreter.',price:'Quoted per design',links:[]},
+ {n:'Bloodline Tattoo Bangkok',t:'modern',area:'Sukhumvit Soi 21 (Asok)',r:'About 517 Google reviews; Trustpilot 3.9 from just 5',styles:'Big custom pieces, sleeves, legs',sum:'Recent reviews are positive, including a full leg. One Phuket-branch reviewer felt detail slipped over many sessions, so check the artist\'s portfolio for big work.',price:'Quoted per design',links:[['Website','https://bloodlinetattoobangkok.com']]},
+ {n:'BKK INK',t:'modern',area:'Just off Khao San Road (near Mad Monkey)',r:'Long-established; no current review count found',styles:'Most styles; award-winning artists',sum:'The safe pick around Khao San, where quality varies a lot. First Bangkok studio certified by the Paris Tattoo Convention.',price:'Quoted per design',links:[]},
+ {n:'Lone Wolf Studio',t:'modern',area:'Sukhumvit Soi 101 (BTS Punnawithi)',r:'Small studio',styles:'Delicate single-needle, fine line, dot-work geometric',sum:'For fine, minimal designs. Only open a few days a week, so message first.',price:'Quoted per design',links:[['Facebook','https://www.facebook.com/lonewolfstudiobkk']]},
+ {n:'Wat Bang Phra',t:'sakyant',area:'Nakhon Pathom, about 1 hour west',r:'Thailand\'s most famous Sak Yant temple',styles:'Sak Yant by monks, hand-poked',sum:'The original. Go early in the morning, bring an offering (sold nearby) and dress respectfully.',price:'By donation',links:[]}
+];
+let tfilter='all';
+function renderTattoo(){
+  if($('#view-tattoo').hidden)return;
+  $('#tlist').innerHTML=TATTOO.map((s,k)=>({s,k})).filter(({s})=>tfilter==='all'||s.t===tfilter).map(({s,k})=>{const ls=[...s.links,['Reviews & photos',GMAPS(s.n+' Bangkok')]];
+    return `<li class="rcard"><span class="rnum">${k+1}</span><div><div class="ttl"><h3>${esc(s.n)}</h3><span class="chip">${s.t==='sakyant'?'Sak Yant':'Modern studio'}</span></div>
+    <p class="rarea">📍 ${esc(s.area)}</p><p class="rrate">${esc(s.r)}</p><p>${esc(s.sum)}</p>
+    <p class="meta"><b>Styles:</b> ${esc(s.styles)} · <b>Price:</b> ${esc(s.price)}</p>
+    <div class="rlinks">${ls.map(([t,u])=>`<a class="btn${t==='Their work'?' go':''}" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('')}</div></div></li>`}).join('');
+}
+$('#tfilters').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;tfilter=b.dataset.tf;$$('[data-tf]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderTattoo()});
 let afilter='All';
 function renderAes(){
   if($('#view-aesthetics').hidden)return;
   const all=ideas.filter(i=>i.cat==='Aesthetics');
   const cities=['Bangkok','Phuket','Other'].filter(c=>all.some(i=>(i.where||'Other')===c));
   $('#afilters').innerHTML=all.length?['All',...cities].map(c=>`<button class="seg" data-af="${esc(c)}" aria-pressed="${c===afilter}">${esc(c)}</button>`).join(''):'';
-  const list=all.filter(i=>afilter==='All'||(i.where||'Other')===afilter).sort((a,b)=>((b.votes||[]).length-(a.votes||[]).length)||String(a.title).localeCompare(String(b.title)));
+  renderAesRank();
+  const rk=i=>(aesInfo(i.title)||{rank:50}).rank;
+  const list=all.filter(i=>afilter==='All'||(i.where||'Other')===afilter).sort((a,b)=>(rk(a)-rk(b))||((b.votes||[]).length-(a.votes||[]).length)||String(a.title).localeCompare(String(b.title)));
   $('#aesList').innerHTML=list.length?list.map(ideaCard).join(''):'<p class="empty">Nothing here yet. Add a clinic below.</p>';
 }
 $('#lightbox').addEventListener('click',()=>{$('#lightbox').hidden=true});
@@ -1536,14 +1644,14 @@ $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).j
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
 // ================= tabs =================
-const TABS=['diary','bookings','todos','places','aesthetics','pairs','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
