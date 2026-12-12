@@ -53,6 +53,13 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:700}
 .tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12)}
 .tabs a.dive{background:#ff6a1a;color:#1b0b00;box-shadow:0 0 0 2px #ffd3b8 inset}
 .tabs a.dive:hover,.tabs a.dive:focus-visible{background:#ff8540}
+.tabs a.spicy{position:relative;min-height:50px;padding:0 22px;font:800 17px Sora,sans-serif;letter-spacing:.2px;color:#fff;background:linear-gradient(110deg,#ff1f6d,#ff6a1a 45%,#ffb800 70%,#ff1f6d);background-size:250% 100%;box-shadow:0 0 0 2px #ffd6e6 inset,0 4px 18px rgba(255,46,136,.6);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tabs a.spicy .fl{font-size:19px;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.tabs a.spicy{animation:spicyflow 4s linear infinite,spicypulse 2.2s ease-in-out infinite}.tabs a.spicy .fl{animation:wiggle 1.4s ease-in-out infinite}.tabs a.spicy .fl:last-child{animation-delay:-.7s}}
+@keyframes spicyflow{to{background-position:-250% 0}}
+@keyframes spicypulse{50%{box-shadow:0 0 0 2px #ffd6e6 inset,0 4px 28px rgba(255,46,136,.95);transform:scale(1.04)}}
+@keyframes wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.15)}}
+.tabs a.spicy[aria-current=page]{color:#fff;box-shadow:0 0 0 3px #fff inset,0 0 26px rgba(255,46,136,.9)}
 .tabs a[aria-current=page]{background:#fff;color:#0c2d57;box-shadow:0 0 0 2px var(--sun),0 0 18px rgba(255,46,136,.55)}
 .tabs .n{font-size:12px;background:var(--sun);color:#fff;border-radius:999px;padding:1px 7px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
@@ -368,6 +375,8 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 @media(max-width:640px){.bo-card .bo-body{grid-template-columns:1fr}}
 /* sauna + nails pairs */
 .pairs{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.pair.toppick{outline:3px solid var(--sun);outline-offset:-1px}
+.topbadge{display:inline-block;font:700 13px Karla,sans-serif;padding:2px 10px;border-radius:999px;background:var(--sun);color:#fff;vertical-align:middle;margin-right:4px}
 .pair{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 .pair header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding:12px 18px;background:linear-gradient(110deg,color-mix(in srgb,var(--sea) 16%,var(--card)),color-mix(in srgb,var(--sun) 14%,var(--card)))}
 .pair header h3{font-size:18px}.pair header span{font-size:14px;color:var(--mute);font-weight:700}
@@ -478,7 +487,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
-      <a href="#pairs" data-tab="pairs">Saunas &amp; nails</a>
+      <a href="#pairs" data-tab="pairs" class="spicy"><span class="fl" aria-hidden="true">🔥</span>Eoin’s Gay Saunas<span class="fl" aria-hidden="true">🌶️</span></a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
@@ -662,7 +671,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-pairs" hidden><div class="wrap">
-  <div class="pintro"><h2>🧖‍♂️ Saunas &amp; 💅 mani-pedis</h2><p>Each gay sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
+  <div class="pintro"><h2>🧖‍♂️ Eoin’s Gay Sauna Recommendations</h2><p>Eoin’s picks, top recommendation first. Each sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
   <div class="ifilters" id="pfilters"></div>
   <ul class="pairs" id="pairList"></ul>
 </div></main>
@@ -1262,6 +1271,9 @@ function renderCrew(){renderCountdown();renderBoard();renderQ()}
 // ================= SAUNAS & NAILS =================
 const GM=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const PAIRS=[
+ {id:'onezero',top:true,city:'Bangkok',area:'Surawong (Silom)',walk:'About 5–10 min walk',
+  s:{name:'1/0 Sauna BKK',addr:'113/11 Surawong Rd, Bang Rak',info:'Eoin’s top pick. Sleek, minimalist six-floor sauna that opened in 2025 in the middle of the Silom gay area, in the same building as Togayther Hostel. Google 4.0 from about 130 reviews. Phone 098 286 1010.',q:'1/0 Sauna BKK, 113/11 Surawong Road, Bangkok'},
+  n:{name:'Meganails Spa (Thaniya Plaza)',addr:'Thaniya Shopping Center, 52 Silom Rd',info:'Full-service nail salon steps from BTS Sala Daeng. Separate mani and pedi areas, good value.',q:'Meganails Spa Thaniya Plaza Silom Bangkok'}},
  {id:'ari',city:'Bangkok',area:'Ari',walk:'Same street, about 2 min walk',
   s:{name:'Chakran Sauna',addr:'32 Soi Ari 4, Phahonyothin Soi 7',info:'Upscale five-floor sauna with pool, gym and rooftop onsen. About 7 min walk from BTS Ari. Roughly 2pm or 3pm to midnight, later at weekends.',q:'Chakran Sauna, 32 Soi Ari 4, Bangkok'},
   n:{name:'Glaze (Ari)',addr:'10/9 Soi Ari 4, Phahonyothin Rd',info:'Nail salon on the same soi. Hand and foot spa, manicure and pedicure, gel colours.',q:'Glaze nail, 10/9 Soi Ari 4, Bangkok'}},
@@ -1287,7 +1299,7 @@ function renderPairs(){
   $('#pfilters').innerHTML=['All','Bangkok','Phuket'].map(c=>`<button class="seg" data-pf="${c}" aria-pressed="${c===pfilter}">${c}</button>`).join('');
   $('#pairList').innerHTML=PAIRS.filter(p=>pfilter==='All'||p.city===pfilter).map(p=>{const R=pairRatings(p.id);
    const half=(side,v,emoji,kind)=>`<div class="half"><span class="kind">${emoji} ${kind}</span><h4>${esc(v.name)}</h4><small>${esc(v.addr)}</small><p>${esc(v.info)}</p><a href="${GM(v.q)}" target="_blank" rel="noopener">Open in Maps ↗</a>${starRow(p.id,side,R[RATERS[side]])}</div>`;
-   return `<li class="pair"><header><h3>${esc(p.area)}, ${esc(p.city)}</h3><span>🚶 ${esc(p.walk)}</span></header><div class="halves">${half('s',p.s,'🧖‍♂️','Sauna')}<div class="pjoin" aria-hidden="true"><span>↔</span></div>${half('n',p.n,'💅','Mani-pedi')}</div></li>`}).join('');
+   return `<li class="pair${p.top?' toppick':''}"><header><h3>${p.top?'<span class="topbadge">⭐ Eoin’s top pick</span> ':''}${esc(p.area)}, ${esc(p.city)}</h3><span>🚶 ${esc(p.walk)}</span></header><div class="halves">${half('s',p.s,'🧖‍♂️','Sauna')}<div class="pjoin" aria-hidden="true"><span>↔</span></div>${half('n',p.n,'💅','Mani-pedi')}</div></li>`}).join('');
 }
 async function saveRating(pid,side,patch){
   const rater=RATERS[side];if(me!==rater||!db||!canWrite)return;
@@ -1492,7 +1504,7 @@ const MIGRATED_IDEAS=new Set(['OFILtb1unsCzm3klFt2X','QRxfUCoLJHaxu312JPU6','TQt
 let pEdit=null,seedPlaces=[],placeDocs={},pf={area:'All',cat:'All',src:'All',q:'',view:'list',near:false},myPos=null,pmap=null,player=null,pAdd=false,pBusy=false;
 fetch('/places.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{seedPlaces=d;renderPlaces()}).catch(()=>{});
 const ideaCatMap={Activity:'Sights & activities',Place:'Sights & activities','Food & drink':'Food & drink',Stay:'Stays',Nightlife:'Nightlife & events',Other:'Other'};
-const PAIR_LL={'ari-s':[13.78168,100.54139],'ari-n':[13.78479,100.54377],'silom-s':[13.72483,100.53247],'silom-n':[13.7291,100.5329],'surawong-s':[13.72908,100.52925],'surawong-n':[13.72725,100.53437],'patong-s':[7.89546,98.29987],'patong-n':[7.89296,98.29900]};
+const PAIR_LL={'onezero-s':[13.7286,100.5262],'onezero-n':[13.7291,100.5329],'ari-s':[13.78168,100.54139],'ari-n':[13.78479,100.54377],'silom-s':[13.72483,100.53247],'silom-n':[13.7291,100.5329],'surawong-s':[13.72908,100.52925],'surawong-n':[13.72725,100.53437],'patong-s':[7.89546,98.29987],'patong-n':[7.89296,98.29900]};
 const AES_LL=[[/menscape/i,13.74403,100.54196],[/derma plus/i,7.88338,98.39472],[/bangkok hospital phuket/i,7.90390,98.37643]];
 const CONTACTS={'maxwell-onsen':{wa:'+66 81 051 8000'},'aes:menscape':{line:'@menscape',wa:'+66 62 462 1347'},'aes:bangkok hospital phuket':{tel:'+66 76 254 425'}};
 const lineUrl=v=>{v=String(v||'').trim();if(!v)return'';if(/^https?:\/\//i.test(v))return v;if(v.startsWith('@'))return 'https://line.me/R/ti/p/'+encodeURIComponent(v);return 'https://line.me/ti/p/~'+encodeURIComponent(v)};
@@ -1501,7 +1513,7 @@ const telUrl=v=>{const d=String(v||'').replace(/[^\d+]/g,'');return d?'tel:'+d:'
 function extraPlaces(){
   const out=[];
   for(const pr of PAIRS)for(const side of ['s','n']){const v=pr[side],o=pr[side==='s'?'n':'s'],id=`pair-${pr.id}-${side}`,ll=PAIR_LL[`${pr.id}-${side}`];
-    out.push({id,name:v.name,cat:'Spa & wellness',area:pr.city,addr:v.addr,note:`${side==='s'?'🧖 Sauna':'💅 Mani-pedi'} – ${v.info} Paired with ${o.name} (${pr.walk.toLowerCase()}).`,src:['Saunas & nails'],maps:GM(v.q),...(ll?{lat:ll[0],lng:ll[1]}:{})})}
+    out.push({id,name:v.name,cat:'Spa & wellness',area:pr.city,addr:v.addr,note:`${side==='s'?'🧖 Sauna':'💅 Mani-pedi'} – ${v.info} Paired with ${o.name} (${pr.walk.toLowerCase()}).`,src:['Eoin’s Gay Saunas'],maps:GM(v.q),...(ll?{lat:ll[0],lng:ll[1]}:{})})}
   for(const i of ideas){if(i.cat!=='Aesthetics')continue;const ll=AES_LL.find(([r])=>r.test(i.title||''));
     out.push({id:'aes-'+i.id,name:i.title,cat:'Aesthetics',area:i.where==='Other'?'Thailand':(i.where||'Thailand'),addr:'',note:i.note||'',src:['Aesthetics'],link:i.url||'',ideaId:i.id,votes:i.votes||[],...(ll?{lat:ll[1],lng:ll[2]}:{})})}
   return out;
