@@ -53,6 +53,13 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:700}
 .tabs a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;background:rgba(255,255,255,.12)}
 .tabs a.dive{background:#ff6a1a;color:#1b0b00;box-shadow:0 0 0 2px #ffd3b8 inset}
 .tabs a.dive:hover,.tabs a.dive:focus-visible{background:#ff8540}
+.tabs a.spicy{position:relative;min-height:50px;padding:0 22px;font:800 17px Sora,sans-serif;letter-spacing:.2px;color:#fff;background:linear-gradient(110deg,#ff1f6d,#ff6a1a 45%,#ffb800 70%,#ff1f6d);background-size:250% 100%;box-shadow:0 0 0 2px #ffd6e6 inset,0 4px 18px rgba(255,46,136,.6);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tabs a.spicy .fl{font-size:19px;display:inline-block}
+@media(prefers-reduced-motion:no-preference){.tabs a.spicy{animation:spicyflow 4s linear infinite,spicypulse 2.2s ease-in-out infinite}.tabs a.spicy .fl{animation:wiggle 1.4s ease-in-out infinite}.tabs a.spicy .fl:last-child{animation-delay:-.7s}}
+@keyframes spicyflow{to{background-position:-250% 0}}
+@keyframes spicypulse{50%{box-shadow:0 0 0 2px #ffd6e6 inset,0 4px 28px rgba(255,46,136,.95);transform:scale(1.04)}}
+@keyframes wiggle{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg) scale(1.15)}}
+.tabs a.spicy[aria-current=page]{color:#fff;box-shadow:0 0 0 3px #fff inset,0 0 26px rgba(255,46,136,.9)}
 .tabs a[aria-current=page]{background:#fff;color:#0c2d57;box-shadow:0 0 0 2px var(--sun),0 0 18px rgba(255,46,136,.55)}
 .tabs .n{font-size:12px;background:var(--sun);color:#fff;border-radius:999px;padding:1px 7px}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
@@ -480,7 +487,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
-      <a href="#pairs" data-tab="pairs">🧖‍♂️ Eoin’s Gay Saunas</a>
+      <a href="#pairs" data-tab="pairs" class="spicy"><span class="fl" aria-hidden="true">🔥</span>Eoin’s Gay Saunas<span class="fl" aria-hidden="true">🌶️</span></a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
