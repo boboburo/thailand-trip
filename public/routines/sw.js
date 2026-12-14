@@ -1,6 +1,6 @@
 // Routine Log offline support: network first, saved copy when offline.
-const CACHE = 'routines-v1';
-const CORE = ['/routines/', '/routines/manifest.json', '/icons/icon-192.png'];
+const CACHE = 'routines-v2';
+const CORE = ['/routines/', '/routines/manifest.json', '/routines/calisthenics/', '/icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

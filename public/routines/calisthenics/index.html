@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f3dff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calisthenics">
+<title>Calisthenics training</title>
+<link rel="manifest" href="/routines/manifest.json">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f1f);--ink:light-dark(#0d1220,#eef1ff);--mut:light-dark(#4a5170,#a9b0cf);--blue:light-dark(#1f3dff,#2b44d9);--pan:light-dark(#eef1ff,#151b38);--line:light-dark(#d6dbf2,#28305a);--cor:light-dark(#ff4f2e,#ff6a4d);--ok:light-dark(#0d1220,#eef1ff);--warn:light-dark(#e09a00,#ffcf33);--wbg:light-dark(#fff4d1,#2e2608)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--blue);color:#fff}
+header.band{padding-top:calc(clamp(20px,3vw,40px) + env(safe-area-inset-top,0px))}
+.back{display:inline-flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.back a{color:#dfe5ff;text-decoration:none;font-size:15px;font-weight:600}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,56px)}
+header p{margin:10px 0 0;max-width:60ch;color:#dfe5ff}
+.route{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;list-style:none;padding:0}
+.route a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 16px;border-radius:12px;background:#fff;color:#0d1220;text-decoration:none;font-weight:600}
+.route b{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800}
+.route span{font-size:14px;white-space:nowrap}
+.route a:focus-visible,button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+section{border-bottom:1px solid var(--line)}
+.sh{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px;margin-bottom:22px}
+h2{font-size:clamp(32px,4.5vw,44px)}
+.meta{color:var(--mut);margin:4px 0 0}
+.prog{display:flex;align-items:center;gap:12px}
+.bar{width:140px;height:10px;border-radius:6px;background:var(--pan);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--cor);transition:width .3s}
+.prog span{font-weight:600;white-space:nowrap}
+button{font:inherit;cursor:pointer}
+.reset{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;list-style:none;padding:0;margin:0}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);transition:opacity .2s}
+.card.done{opacity:.55}
+.art{position:relative;background:var(--pan);aspect-ratio:16/10}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.no{position:absolute;top:10px;left:12px;font:800 22px "Barlow Condensed",sans-serif;color:var(--mut)}
+.view{position:absolute;top:12px;right:12px;font-size:13px;color:var(--mut)}
+.body{display:flex;flex-direction:column;gap:8px;padding:16px 18px 18px;flex:1}
+h3{font-size:26px}
+.reps{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.reps b{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--cor);white-space:nowrap}
+.reps span{color:var(--mut);font-size:15px}
+.cue{margin:0}
+.note{margin:0;font-size:14px;color:var(--mut);border-left:3px solid var(--cor);padding-left:10px}
+.tick{margin-top:auto;align-self:start;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600}
+.card.done .tick{background:var(--ink);color:var(--bg)}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:28px;color:var(--mut);max-width:70ch}
+.fg{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round;stroke-width:6}
+.fg .tr{stroke-width:15}
+.fg .hd{fill:var(--ink);stroke:none}
+.gh{opacity:.22}
+.mv{fill:none;stroke:var(--cor);stroke-width:3.5;stroke-linecap:round}
+.gr{stroke:var(--line);stroke-width:3}
+.blade{fill:var(--cor);opacity:.5;stroke:none}
+.back-sh{fill:var(--pan);stroke:var(--ink);stroke-width:5}
+.rule{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:var(--wbg);border-left:6px solid var(--warn);border-radius:12px;padding:14px 18px;margin:0 0 22px}
+.rule b{font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.rule span{flex:1 1 30ch}
+.ring{display:inline-block;width:20px;height:20px;border-radius:50%;border:3px dashed var(--warn);vertical-align:-4px;margin-right:6px}
+.trap{margin:0;background:var(--wbg);border-radius:10px;padding:10px 12px;font-size:15px}
+.trap b{display:block;font-weight:600}
+.trap .lv{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;background:var(--warn);color:#1a1400;margin-right:6px}
+.key{margin:0;background:var(--blue);color:#fff;border-radius:10px;padding:10px 12px;font-size:15px;font-weight:500}
+.key b{display:block;font:800 20px/1.1 "Barlow Condensed",sans-serif;margin-bottom:2px}
+.alt{margin:0;font-size:15px}
+.alt i{font-style:normal;font-weight:600}
+.tz{fill:none;stroke:var(--warn);stroke-width:3;stroke-dasharray:4 4}
+.bd{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round}
+.post{fill:var(--line)}
+.ph{position:relative}
+.ph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--pan)}
+.pa{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.padd{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;border:2px dashed var(--line);border-radius:12px;color:var(--ink);font-weight:600;cursor:pointer;text-align:center;padding:12px}
+.padd span{font-weight:400;font-size:14px;color:var(--mut)}
+.padd:hover{border-color:var(--blue)}
+.ph input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.padd:focus-within,.pbtn:focus-within{outline:3px solid var(--cor);outline-offset:2px}
+.pbtn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer;font-size:15px}
+.pnote{font-size:13px;color:var(--mut);margin:6px 0 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:16px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.daydesc{margin:0 0 22px;max-width:70ch}
+.progn{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;background:var(--pan);border-left:6px solid var(--blue);border-radius:12px;padding:14px 18px;margin:0 0 18px}
+.progn b{font:800 22px/1.1 "Barlow Condensed",sans-serif}
+.progn span{flex:1 1 30ch}
+.newblk{margin:0;background:var(--cor);color:#fff;border-radius:10px;padding:8px 12px;font-weight:600;font-size:15px}
+.lg{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+.lg>span{font-weight:600;font-size:15px}
+.sets{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sets input{width:52px;min-height:44px;font:600 16px Barlow,sans-serif;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sets input:focus-visible,.setg input:focus-visible{outline:3px solid var(--cor);outline-offset:1px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:8px 0 20px}
+.steps div{border-radius:10px;background:var(--pan);padding:10px 12px}
+.steps div.on{background:var(--blue);color:#fff}
+.steps b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif}
+.steps span{font-size:14px}
+.setg{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:12px;margin:10px 0 14px}
+.setg label{display:flex;flex-direction:column;gap:4px;font-size:15px;font-weight:600}
+.setg input{min-height:44px;font:16px Barlow,sans-serif;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lgcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut)}
+td.n{white-space:nowrap}
+.hit{color:var(--blue);font-weight:600}
+.miss{color:var(--cor);font-weight:600}
+.flash{font-size:14px;color:var(--mut);min-height:1.4em;margin:0}
+@media(max-width:900px){.lgcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut)}}
+.tm{display:flex;flex-wrap:wrap;gap:8px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:600;font-size:15px;white-space:nowrap}
+.tbtn:hover{background:var(--blue);color:#fff}
+#timer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--blue);color:#fff;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+#timer[hidden]{display:none}
+#timer.up{background:var(--cor)}
+.tw{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.tl{flex:1 1 12em;font-weight:600;line-height:1.3}
+.tl small{display:block;font-weight:400;font-size:14px;opacity:.9}
+.tt{font:800 clamp(34px,6vw,46px)/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}
+.tc{display:flex;gap:6px;flex-wrap:wrap}
+.tc button{min-height:44px;min-width:48px;padding:0 12px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;font-weight:600;font-size:15px}
+.tc button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tp{flex-basis:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.tp i{display:block;height:100%;background:#fff}
+body.timing{padding-bottom:120px}
+footer{display:block;color:var(--mut);font-size:14px}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bar{width:90px}.route span{white-space:normal}}
+@media(prefers-reduced-motion:reduce){.bar i,.card{transition:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:var(--cor)"/></marker></defs></svg>
+<header class="band"><div class="wrap">
+<div class="back"><a href="/routines/">← Routine Log</a><a href="/">Thailand trip</a></div>
+<h1>Calisthenics training</h1>
+<p>An upper body day and a lower body day, written down as your trainer calls them out. Tap each movement off as you go.</p>
+<ul class="route" id="route"></ul>
+</div></header>
+<main id="main"></main>
+<div id="timer" hidden role="timer" aria-live="polite"><div class="tw"><div class="tl" id="tlab"></div><div class="tt" id="ttime">0:00</div><div class="tc"><button id="tminus" aria-label="15 seconds less">−15</button><button id="tplus" aria-label="15 seconds more">+15</button><button id="tpause">Pause</button><button id="tstop">Close</button></div><div class="tp"><i id="tbar"></i></div></div></div>
+<footer class="band"><div class="wrap">"In / out" means circle one way 10 times, then reverse for 10. Timings are estimates. Notes marked in coral are my reading of the dictation, so check them with your trainer. Ticks, logs and photos are saved on this phone only.</div></footer>
+<script>
+{
+const pt=(cx,cy,r,a)=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(1),(cy+r*Math.sin(a*Math.PI/180)).toFixed(1)];
+const arc=(cx,cy,r,a0,a1,both)=>{const [x0,y0]=pt(cx,cy,r,a0),[x1,y1]=pt(cx,cy,r,a1);return `<path class="mv" d="M${x0} ${y0}A${r} ${r} 0 ${Math.abs(a1-a0)>180?1:0} ${a1>a0?1:0} ${x1} ${y1}" marker-end="url(#ah)"${both?' marker-start="url(#ah)"':''}/>`};
+const ar=(x1,y1,x2,y2,both)=>`<path class="mv" d="M${x1} ${y1}L${x2} ${y2}" marker-end="url(#ah)"${both?' marker-start="url(#ah)"':''}/>`;
+const pl=(p,c='')=>`<polyline class="${c}" points="${p.map(q=>q.join(',')).join(' ')}"/>`;
+const fig=(j,ghost)=>`<g class="fg${ghost?' gh':''}">${pl(j.t,'tr')}${j.l.map(l=>pl(l)).join('')}<circle class="hd" cx="${j.h[0]}" cy="${j.h[1]}" r="10"/></g>`;
+const mv=(j,dx,dy=0)=>({h:[j.h[0]+dx,j.h[1]+dy],t:j.t.map(p=>[p[0]+dx,p[1]+dy]),l:j.l.map(l=>l.map(p=>[p[0]+dx,p[1]+dy]))});
+const legs=[[[76,90],[72,120],[70,148]],[[84,90],[88,120],[90,148]]];
+const front=(aL,aR,lg=legs)=>({h:[80,26],t:[[80,44],[80,88]],l:[aL,aR,...lg]});
+const stand=front([[74,48],[64,70],[62,92]],[[86,48],[96,70],[98,92]]);
+const squat={h:[86,62],t:[[80,76],[62,110]],l:[[[78,80],[98,86],[118,82]],[[62,110],[96,118],[86,146],[100,148]]]};
+const upright={h:[80,24],t:[[80,40],[80,88]],l:[[[80,44],[82,66],[84,88]],[[80,88],[80,118],[80,146],[94,148]]]};
+const ground='<path class="gr" d="M20 152H140"/>';
+const svg=s=>`<svg viewBox="0 0 160 160" preserveAspectRatio="xMidYMid meet" role="img">${ground}${s}</svg>`;
+const tz=(x,y,r=11)=>`<circle class="tz" cx="${x}" cy="${y}" r="${r}"/>`;
+const bd=(x1,y1,x2,y2)=>`<path class="bd" d="M${x1} ${y1}L${x2} ${y2}"/>`;
+const barH='<path d="M34 22H126" style="stroke:var(--ink);stroke-width:5;stroke-linecap:round"/>';
+const dot=(x,y)=>`<circle cx="${x}" cy="${y}" r="5" style="fill:var(--ink)"/>`;
+const hangF=(hx,ex)=>({h:[80,44],t:[[80,60],[80,104]],l:[[[74,64],[80-ex,44],[80-hx,22]],[[86,64],[80+ex,44],[80+hx,22]],[[76,104],[74,128],[76,148]],[[84,104],[86,128],[84,148]]]});
+const topF=(hx,ex)=>({h:[80,11],t:[[80,30],[80,74]],l:[[[74,34],[80-ex,40],[80-hx,22]],[[86,34],[80+ex,40],[80+hx,22]],[[76,74],[74,100],[76,124]],[[84,74],[86,100],[84,124]]]});
+const sp=(free)=>'<rect class="post" x="138" y="60" width="8" height="92"/>'+fig({h:[80,24],t:[[78,40],[76,90]],l:[[[78,44],[80,68],[82,90]],[[76,90],[78,120],[80,148],[94,148]]]},1)+fig({h:[66,50],t:[[62,66],[52,108]],l:[[[62,70],[84,78],[106,78]],[[52,108],[84,112],[84,148],[98,148]],free||[[52,108],[84,114],[84,148],[98,148]]]})+bd(86,112,138,110)+ar(28,60,28,108,1);
+const brg={h:[22,140],t:[[36,142],[84,118]],l:[[[36,144],[56,148],[76,148]],[[84,118],[110,106],[122,148]]]};
+const ball=(x,y)=>`<circle cx="${x}" cy="${y}" r="13" style="fill:color-mix(in srgb,var(--cor) 35%,transparent);stroke:var(--ink);stroke-width:3"/>`;
+const kb=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" style="fill:var(--ink)"/><path d="M${x-5} ${y-6}a5 6 0 0 1 10 0" style="fill:none;stroke:var(--ink);stroke-width:3"/>`;
+const D={
+ kbsumo:()=>svg(fig({h:[80,22],t:[[80,38],[80,80]],l:[[[74,42],[74,66],[78,90]],[[86,42],[86,66],[82,90]],[[76,80],[64,114],[56,148]],[[84,80],[96,114],[104,148]]]},1)+fig({h:[80,40],t:[[80,56],[80,96]],l:[[[74,60],[76,84],[80,106]],[[86,60],[84,84],[80,106]],[[76,96],[54,114],[50,148]],[[84,96],[106,114],[110,148]]]})+kb(80,114)+ar(138,50,138,110,1)),
+ kbswing:()=>svg(fig({h:[100,58],t:[[88,68],[62,94]],l:[[[88,72],[80,100],[72,122]],[[62,94],[74,120],[72,146],[86,148]]]},1)+kb(70,130)+fig({h:[76,24],t:[[76,40],[76,90]],l:[[[76,44],[100,50],[122,54]],[[76,90],[78,120],[78,146],[92,148]]]})+kb(130,58)+arc(76,44,62,95,25)),
+ kbsquat:()=>svg(fig({h:[80,24],t:[[80,40],[80,88]],l:[[[80,44],[94,56],[90,46]],[[80,88],[80,118],[80,146],[94,148]]]},1)+fig({h:[86,62],t:[[80,76],[62,110]],l:[[[80,80],[96,90],[94,78]],[[62,110],[96,118],[86,146],[100,148]]]})+kb(100,74)+ar(136,46,136,112,1)),
+ kbrdl:()=>svg('<rect class="post" x="114" y="112" width="38" height="40" rx="4"/>'+fig({h:[70,22],t:[[70,38],[70,88]],l:[[[64,42],[58,66],[56,88]],[[76,42],[82,64],[84,84]],[[66,88],[66,118],[66,148]],[[76,88],[100,102],[124,110]]]},1)+fig({h:[72,50],t:[[71,64],[72,92]],l:[[[66,66],[58,86],[56,104]],[[77,66],[83,88],[86,108]],[[68,92],[66,120],[66,148]],[[78,92],[102,104],[126,110]]]})+kb(86,116)+ar(34,58,34,112,1)),
+ hamcurl:()=>svg(ball(132,139)+fig({h:[22,140],t:[[36,142],[84,128]],l:[[[36,144],[56,148],[76,148]],[[84,128],[104,128],[124,128]]]},1)+ball(110,139)+fig({h:[22,140],t:[[36,142],[80,112]],l:[[[36,144],[56,148],[76,148]],[[80,112],[100,96],[104,126]]]})+ar(140,108,118,108)),
+ bridge:()=>svg(fig({h:[22,140],t:[[36,142],[82,142]],l:[[[36,144],[56,148],[76,148]],[[82,142],[106,114],[122,148]]]},1)+fig(brg)+ar(66,112,66,90)),
+ march:()=>svg(fig(brg)+fig({h:[22,140],t:[[36,142],[84,118]],l:[[[84,118],[98,84],[124,86]]]})+ar(140,96,140,62,1)),
+ spsingle:()=>svg(sp([[52,108],[44,130],[26,128]])),
+ spdouble:()=>svg(sp()),
+ pullup:()=>svg(barH+fig(hangF(24,18),1)+fig(topF(24,26))+ar(140,120,140,50)+tz(80,60,15)),
+ chinup:()=>svg(barH+fig(hangF(14,12),1)+fig(topF(14,20))+ar(140,120,140,50)+tz(80,60,15)),
+ row:()=>svg(dot(50,66)+fig({h:[30,96],t:[[42,104],[100,124]],l:[[[42,104],[46,86],[50,66]],[[100,124],[140,148]]]},1)+fig({h:[36,72],t:[[48,82],[100,112]],l:[[[48,84],[68,84],[50,66]],[[100,112],[140,148]]]})+ar(78,64,78,40)+tz(46,80,12)),
+ curl:()=>svg(fig(stand,1)+fig(front([[74,48],[66,74],[68,50]],[[86,48],[94,74],[92,50]]))+arc(66,74,24,105,235)+arc(94,74,24,75,-55)),
+ dips:()=>svg('<path class="gr" d="M52 84V152M108 84V152" style="stroke:var(--mut)"/>'+fig({h:[80,54],t:[[80,70],[80,112]],l:[[[73,74],[56,66],[54,84]],[[87,74],[104,66],[106,84]],[[76,112],[72,132],[80,144]],[[84,112],[88,132],[92,144]]]},1)+fig({h:[80,28],t:[[80,44],[80,88]],l:[[[73,48],[58,66],[54,84]],[[87,48],[102,66],[106,84]],[[76,88],[72,110],[80,122]],[[84,88],[88,110],[92,122]]]})+ar(138,56,138,112,1)+tz(80,70,15)),
+ pushup:()=>svg(fig({h:[22,128],t:[[36,134],[110,138]],l:[[[36,136],[54,128],[36,148]],[[110,138],[140,148]]]},1)+fig({h:[24,102],t:[[36,108],[110,128]],l:[[[36,110],[36,130],[36,148]],[[110,128],[140,148]]]})+ar(72,80,72,104,1)),
+ skull:()=>svg(dot(36,80)+fig({h:[44,104],t:[[56,110],[112,130]],l:[[[56,110],[56,92],[36,80]],[[112,130],[140,148]]]},1)+fig({h:[56,84],t:[[66,94],[112,124]],l:[[[66,94],[50,88],[36,80]],[[112,124],[140,148]]]})+arc(36,80,30,40,-10)),
+ door:()=>svg('<rect class="post" x="52" y="0" width="8" height="152"/>'+fig({h:[98,26],t:[[94,42],[90,88]],l:[[[94,46],[64,48],[62,20]],[[90,88],[100,118],[106,148]],[[90,88],[80,118],[72,148]]]})+ar(116,62,140,62)+tz(94,40)),
+ revfly:()=>svg(fig(front([[74,48],[68,66],[66,82]],[[86,48],[92,66],[94,82]]),1)+fig(front([[74,48],[48,48],[22,48]],[[86,48],[112,48],[138,48]]))+bd(22,48,138,48)+arc(74,48,40,105,175)+arc(86,48,40,75,5)+tz(68,40)+tz(92,40)),
+ serratus:()=>svg(fig({h:[28,118],t:[[42,126],[104,128]],l:[[[42,128],[42,146],[66,148]],[[104,128],[140,146]]]},1)+fig({h:[28,106],t:[[42,112],[104,124]],l:[[[42,114],[42,146],[66,148]],[[104,124],[140,146]]]})+ar(70,100,70,78,1)+tz(36,110)),
+ extrot:()=>svg(fig(front([[74,48],[64,74],[72,88]],[[86,48],[96,74],[88,88]]),1)+fig(front([[74,48],[64,74],[38,76]],[[86,48],[96,74],[122,76]]))+bd(38,76,122,76)+arc(64,74,22,80,175)+arc(96,74,22,100,5)+tz(68,40)+tz(92,40)),
+ shext:()=>svg('<rect class="post" x="140" y="10" width="8" height="142"/>'+fig({h:[78,24],t:[[76,40],[76,90]],l:[[[76,46],[80,70],[84,92]]]},1)+fig({h:[78,24],t:[[76,40],[76,90]],l:[[[76,46],[64,70],[52,90]],[[76,90],[78,120],[78,146],[92,148]]]})+bd(52,90,140,80)+arc(76,46,52,85,125)+tz(74,38)),
+ cuban:()=>svg(fig(front([[74,48],[48,48],[48,74]],[[86,48],[112,48],[112,74]]),1)+fig(front([[74,48],[48,48],[48,22]],[[86,48],[112,48],[112,22]]))+arc(48,48,26,105,255)+arc(112,48,26,75,-75)+tz(66,40,12)+tz(94,40,12)),
+ wrist:()=>svg(fig(front([[74,48],[60,74],[52,56]],[[86,48],[100,74],[108,56]]))+arc(52,56,12,200,500,1)+arc(108,56,12,-20,280,1)),
+ elbow:()=>svg(fig(front([[74,48],[48,50],[40,30]],[[86,48],[112,50],[120,30]]))+arc(48,50,25,190,340,1)+arc(112,50,25,200,350,1)),
+ shoulder:()=>svg(fig(stand)+arc(64,46,9,140,420,1)+arc(96,46,9,120,400,1)),
+ armcircle:()=>svg(fig(front([[74,48],[48,48],[22,48]],[[86,48],[112,48],[138,48]]))+arc(22,48,13,60,330)+arc(138,48,13,120,-150)),
+ chest:()=>svg(fig(front([[74,48],[72,66],[94,60]],[[86,48],[88,66],[66,60]]),1)+fig(front([[74,48],[48,54],[24,56]],[[86,48],[112,54],[136,56]]))+ar(62,76,34,76)+ar(98,76,126,76)),
+ scap:()=>svg('<circle class="hd" cx="80" cy="26" r="10" style="fill:var(--ink)"/><rect class="back-sh" x="52" y="42" width="56" height="70" rx="18"/><path class="fg" d="M56 52L44 100M104 52L116 100M70 112L68 148M90 112L92 148"/><path class="blade" d="M62 54L76 56L70 84z"/><path class="blade" d="M98 54L84 56L90 84z"/><path d="M80 48V108" class="fg" style="stroke-width:2;stroke-dasharray:3 5"/>'+arc(69,65,17,150,420,1)+arc(91,65,17,120,390,1)),
+ squat:()=>svg(fig(upright,1)+fig(squat)+ar(136,46,136,112,1)),
+ jacks:()=>svg(fig(stand,1)+fig(front([[74,48],[56,30],[44,10]],[[86,48],[104,30],[116,10]],[[[76,90],[64,120],[52,148]],[[84,90],[96,120],[108,148]]]))+arc(74,48,48,115,215)+arc(86,48,48,65,-35)),
+ jumpsq:()=>svg(fig(mv(squat,-34),1)+fig({h:[112,18],t:[[112,32],[112,80]],l:[[[112,36],[117,20],[120,6]],[[112,80],[113,106],[114,128],[126,134]]]})+ar(144,128,144,62))
+};
+const EX={
+ pullup:{id:'pullup',rest:150,name:'Pull-ups',sets:5,base:5,prog:1,cue:'Overhand grip, a little wider than the shoulders. Pull until the chin clears the bar, then lower under control, stopping just short of a loose hang.',key:'Start in the up position, not a dead drop: hang with the shoulder blades already pulled down and engaged, hold for about a second, then pull. Keep them engaged at the bottom of every rep.',trap:{lv:'Watch',where:'Dropping into a dead hang lets the shoulders ride up to the ears, and the next rep starts with a shrug.',fix:'Keep the shoulder blades set at the bottom of every rep before pulling again.'}},
+ chinup:{id:'chinup',rest:150,name:'Chin-ups',sets:5,base:5,prog:1,cue:'Underhand grip, palms facing you, about shoulder width. Same setup as pull-ups: shoulder blades down first, chin over the bar, slow lower.',trap:{lv:'Watch',where:'Same as pull-ups: the shrug at the bottom of each rep.',fix:'Set the shoulder blades down before every pull.'}},
+ row:{id:'row',rest:90,name:'Australian rows',sets:3,base:10,prog:0,view:'side view',cue:'Low bar or rings at about hip height. Body straight from heels to head. Pull the chest to the bar, squeezing the shoulder blades together and down.',note:'Sets were not given, so 3 sets of 10 is a placeholder.',trap:{lv:'Watch',where:'Shrugging into the bar at the top of the pull.',fix:'Drive the elbows back and down toward the hips.'}},
+ curl:{id:'curl',rest:90,name:'Pelican curls or bicep curls',sets:3,base:10,prog:0,cue:'Pelican curls are done on rings: lean forward with the arms straight behind you, then curl yourself up. A regular bicep curl with a band or weights works too.',note:'Sets and reps were not given, so 3 sets of 10 is a placeholder.'},
+ dips:{id:'dips',rest:150,name:'Dips',sets:5,base:5,prog:1,cue:'On parallel bars, start with the arms locked out. Lower until the upper arms are about level with the bars, then press back up. Slight forward lean.',note:'Reps were not given. Set to start at 5 with the same +1 rep every 2 weeks as the pull work; change it under Training log.',trap:{lv:'Watch',where:'At the bottom, the shoulders sink and rise toward the ears.',fix:'Only go as deep as you can keep the shoulders down; push the bars away at the top.'}},
+ pushup:{id:'pushup',rest:90,name:'Push-ups',sets:5,base:10,prog:1,view:'side view',cue:'Hands under the shoulders, body in one straight line. Lower the chest to just above the floor, then push away fully.',note:'Reps were not given, so 10 is a placeholder; change it under Training log.'},
+ skull:{id:'skull',rest:90,name:'Inverted skull crushers',sets:5,base:8,prog:1,view:'side view',cue:'Hands on a bar at about hip height, body straight and leaning in. Bend only at the elbows so the head drops under the bar, then press back out with the triceps.',note:'Reps were not given, so 8 is a placeholder; change it under Training log.'}
+};
+const SECTIONS=[
+ {id:'warm-up',title:'Warm-up',time:'about 8 min',items:[
+  {id:'wrist',name:'Wrist rotations',big:'10 + 10',unit:'in, then out',cue:'Loose fists, forearms in front. Circle from the wrist only, keeping the elbows still.'},
+  {id:'elbow',name:'Elbow rotations',big:'10 + 10',unit:'in, then out',cue:'Upper arms out to the sides at shoulder height. Circle the forearms around the elbow.'},
+  {id:'shoulder',name:'Shoulder circles',big:'10 + 10',unit:'in, then out',cue:'Arms relaxed by your sides. Roll the shoulders up, round and down in big, slow circles.'},
+  {id:'armcircle',name:'Arm circles, backwards',big:'10',unit:'backwards',view:'front view',cue:'Reach both arms straight out to the sides. Draw circles backwards, small at first and growing bigger.',note:'Reps were not given, so 10 is a placeholder.'},
+  {id:'chest',name:'Chest openers',big:'10',unit:'snaps',cue:'Palms facing forward. Hug the arms in, then snap them wide and back to open the chest. Stay tall and keep it brisk.',note:'Dictated as "open your chest, palms forward, snapping". Read as dynamic chest openers (chest snaps). Reps not given, 10 is a placeholder.'},
+  {id:'scap',name:'Scapular rotations',big:'10 + 10',unit:'in, then out',view:'back view',cue:'Arms long and relaxed. Move only the shoulder blades, drawing circles: up, back, down, forward.'},
+  {id:'squat',name:'Squats',big:'10',unit:'reps',view:'side view',cue:'Feet about shoulder width. Sit the hips back and down, chest up, then stand tall.'},
+  {id:'jacks',name:'Jumping jacks',big:'20',unit:'reps',cue:'Jump the feet wide as the arms sweep overhead, then back together. Light on the toes.'},
+  {id:'jumpsq',name:'Jump squats',big:'10',unit:'reps',view:'side view',cue:'Squat down, then drive up into a jump with the arms overhead. Land softly back into the squat.'}
+ ]},
+ {id:'activation',rest:45,hold:10,title:'Activation',sub:'Scapula and upper back',time:'about 15 min',meta:'6 movements, about 15 min. Sets were only given for the first two, so I suggest 2 of each for the rest. Use light bands throughout.',rule:'Every rep: shoulder blades pulled down. Feel it in the middle back and rotator cuff, never the upper traps or the muscles up the side of the neck (levator scapulae). Yellow rings and boxes mark where the traps tend to sneak in. Rest about 45 seconds between sets.',items:[
+  {id:'door',hold:0,name:'Door frame chest stretch',big:'2 × 20',unit:'reps, then hold',view:'side view',cue:'Forearm on the door frame, elbow about shoulder height. Gently lean through and back 20 times, then stay in the stretch.',alt:'During the hold, slowly turn the head side to side.',note:'Hold time was not given.',trap:{lv:'Watch',where:'As you lean in, the shoulder rides up toward the ear or the elbow creeps above shoulder height.',fix:'Elbow at or just below shoulder height, shoulder blade tucked down and back before you lean.'}},
+  {id:'revfly',name:'Straight-arm band reverse flies',key:'Rotate the palms upward and reach out long through the palms as you pull. That switches on the triceps and rear delts. Keep the traps down the whole time.',big:'10 + 10 s',unit:'hold, 2 to 4 sets',cue:'Very light band (about 5 kg), arms straight in front. Pull the band apart into a T, working triceps and rear delts with the shoulder blades down. Hold the T for 10 seconds.',trap:{lv:'High',where:'The last bit of the pull and the 10 second hold. This is where people finish the move with a shrug.',fix:'Stop the range where the shoulders start to rise, keep the neck long and lead with the backs of the hands.'}},
+  {id:'serratus',name:'Serratus push-ups on elbows',big:'10 + 10 s',unit:'hold',view:'side view',cue:'Forearms on the floor, elbows under the shoulders. Keep the arms still: let the chest sink between the shoulder blades, then push the floor away to round the upper back. Hold at the top.',note:'Dictated as a sphinx position with elbows down. Drawn as a forearm plank. It can also be done from the knees.',trap:{lv:'Watch',where:'Pushing away can turn into hiking the shoulders up to the ears instead of spreading the blades around the ribs.',fix:'Push the floor away and slightly down, keep space between ears and shoulders.'}},
+  {id:'extrot',name:'Band external rotation, palms up',key:'Bring the elbows slightly forward, never back behind the body. That is what connects the movement to the shoulder blade.',big:'10 + 10 s',unit:'hold, both arms',cue:'Elbows tucked to the sides and bent to 90 degrees, palms facing up. Rotate the forearms out against the band, elbows staying glued to your sides. Light band, or a 15 kg band when ready.',alt:'Single arm with a rolled towel under the armpit, using a band or ideally a cable. 10 reps and a 10 second hold each arm.',trap:{lv:'Watch',where:'Chasing range: the shoulder lifts or the elbow peels away from the body.',fix:'Take a smaller range, keep the elbow on the towel and the shoulder blade down and back.'}},
+  {id:'shext',name:'Band shoulder extension',big:'10 + 10 s',unit:'hold',view:'side view',cue:'Band anchored to a pillar in front of you. Arms straight down, fingers reaching for the floor. Sweep the palms back, as far behind the body as you can, then hold.',trap:{lv:'Watch',where:'At the end range, the shoulders roll forward and lift as the hands go behind you.',fix:'Keep reaching long through the fingers, chest proud. Stop where the front of the shoulder starts to tip forward.'}},
+  {id:'cuban',name:'External rotation at shoulder height',key:'Bring the elbows slightly forward, never back behind the body. That is what connects the movement to the shoulder blade.',big:'10 + 10 s',unit:'hold',cue:'Band attached in front at belly-button height or a little higher. Upper arms out level with the shoulders, elbows bent like a Cuban press. Rotate the forearms up and back with the elbows staying level, then hold.',trap:{lv:'High',where:'The riskiest one for traps. Arms at shoulder height make the shoulders want to shrug, most of all as the forearms come up and during the hold.',fix:'Set the shoulder blades down before every rep, use a lighter band, and drop the elbows a touch below shoulder level if you feel the neck working.'}}
+ ]},
+ {id:'main',title:'Main work',sub:'Calisthenics',time:'3 programs',meta:'Pick today’s program. Always do the warm-up and activation above first.',days:[
+  {id:'pull',label:'Pull day',items:['pullup','chinup','row','curl'],desc:'Four pulling exercises, done in order.'},
+  {id:'push',label:'Push day',items:['dips','pushup','skull'],desc:'Three pushing exercises, done in order.'},
+  {id:'mix',label:'Push + pull',items:['pullup','dips','chinup','pushup','row','skull'],pairs:1,desc:'Alternate one pull and one push: pull-ups then dips, chin-ups then push-ups, rows then inverted skull crushers. Curls were not in this version.'}
+ ]},
+ {id:'lower-warm',title:'Lower body warm-up',sub:'Lower body day',time:'about 5 min',meta:'Start the lower body day here, then move on to the banded squats.',items:[
+  {id:'bridge',name:'Hip bridges',key:'During the hold at the end, bring the arms back down to the floor.',big:'2 × 10',unit:'then hold 30 s to 1 min',view:'side view',cue:'Lie on your back, knees bent, feet flat. Squeeze the glutes and lift the hips until knees, hips and shoulders line up, then lower. After the 10th rep, hold the top.',note:'Dictated as "heap bridges" with "32 up to 1 minute holds". Read as hip bridges with a 30 second to 1 minute hold.'},
+  {id:'march',name:'Hip marches',big:'2 × 10',unit:'then hold 30 s to 1 min',view:'side view',cue:'From the top of the bridge, lift one knee toward the chest, put it down, then the other, keeping the hips level and high. Finish with the bridge hold.',note:'Read as 10 marches (alternating legs) from a bridge, then the same 30 second to 1 minute hold. Check whether that means 10 per leg.'}
+ ]},
+ {id:'lower',title:'Lower body',sub:'Lower body day',time:'squats and curls',meta:'After the lower body warm-up.',items:[
+  {id:'spsingle',name:'Banded reverse squat, single leg',key:'Right leg: straighten it fully and point the heel out to the right, so the leg is almost parallel to the floor.',big:'3 × 10 + 10 s',unit:'each leg, then hold',view:'side view',cue:'Band anchored in front of you and looped behind the knees. Stand on one leg and sit the hips back into the band, keeping the shin upright and the chest tall. 10 reps on each leg, then hold the bottom position for 10 seconds.',note:'Dictated as "reverse banded reverse squat". I read it as a band-assisted squat where the band behind the knees lets you sit back, also called a Spanish squat. Check the name with your trainer.'},
+  {id:'spdouble',name:'Banded reverse squat, both legs',key:'Raise the head, eyes forward rather than down, and keep the knees together the whole time. Tilt slightly toward the left so the left side engages.',big:'3 × 10 + 10–15 s',unit:'reps, then hold',view:'side view',cue:'Same band setup on both legs. Sit back into the band with the shins upright, then hold the bottom for 10 to 15 seconds.',note:'Reps were not given, so 10 matches the single-leg version.'},
+  {id:'hamcurl',name:'Ball hamstring curls',key:'Keep the hips up on every rep. It is not working unless you can feel the hamstrings burning.',big:'3 × 10 + 10–30 s',unit:'reps, then hold',view:'side view',cue:'Lie on your back with your heels on the ball and lift the hips. Pull the ball in toward your bottom by bending the knees, then roll it back out. After the 10th rep, hold the curled-in position.',note:'Dictated as "squeeze ball hamstring curls". Read as stability ball hamstring curls.'}
+ ]},
+ {id:'kb',title:'Kettlebell block',sub:'Lower body day',time:'after the curls',meta:'Kettlebell work to finish the lower body day. 3 to 4 sets, with 10 to 20 reps. Start at the low end of each rep range, and when every set reaches the top, move up to a heavier bell. The sumo squat and swings were not part of today’s session.',items:[
+  {id:'kbsquat',name:'Front rack kettlebell squat',key:'Before you start: toes pointing forward and feet parallel. Use a mirror to keep the ribs stacked over the hips, with no bend in the lower back, especially while you move. You tend to shift right (hips drift, ribs side-bend on the right), most of all with the bell on the right side. To correct it, have a partner push gently against your left side, or attach a band to something on your right and loop it round the hips so you actively push left through the lower back and hip.',big:'3 × 10–12',unit:'sets × reps',view:'side view',cue:'Hold one kettlebell at the chest in the front rack, elbows tucked in. Squat down between the heels with the chest tall, then stand back up.',note:'Dictated as "front rock". Read as front rack.'},
+  {id:'kbrdl',name:'Single-leg abducted RDL with kettlebell',key:'Hold the kettlebell on the same side as the leg that is up on the bench.',big:'3 × 10',unit:'each side',cue:'Bench about 50 to 70 cm high. Stand beside it and rest one leg out to the side on the bench. Hinge at the hips with a flat back, lowering the bell toward the floor, then drive the hips through to stand.',note:'I read "abducted" as the leg resting out to the side on the bench. I assume you work both sides.'},
+  {id:'kbsumo',name:'Kettlebell sumo squat',big:'4 × 10–12',unit:'heavy bell, 20–24 kg',cue:'Wide stance with the toes turned slightly out. Hold one heavy bell with both hands between the legs, then squat straight down with the chest tall and the knees tracking over the toes.',note:'Not done in today’s session.'},
+  {id:'kbswing',name:'Kettlebell swings',big:'4 × 15–20',unit:'bell 18–22 kg',view:'side view',cue:'Hinge at the hips and hike the bell back between the legs, then snap the hips forward to float it to chest height with straight arms. The power comes from the hips, not the arms.',note:'Not done in today’s session.'}
+ ]},
+ {id:'log',title:'Training log',kind:'log',items:[]}
+];
+const KEY='ubs-done-v1';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const route=document.getElementById('route'),main=document.getElementById('main');
+/* Photos are kept on this phone (IndexedDB), since this page has no Claude storage. */
+let photos={},purl={};
+const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('cal-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idb=(mode,fn)=>IDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('p',mode);const st=tx.objectStore('p');const out=fn(st);tx.oncomplete=()=>res(out&&out.result);tx.onerror=()=>rej(tx.error)}));
+const urlFor=k=>{if(!photos[k])return null;if(!purl[k])purl[k]=URL.createObjectURL(photos[k]);return purl[k]};
+const phHTML=(k,name)=>{const u=urlFor(k);
+ if(u)return `<div class="ph"><img src="${esc(u)}" alt="${esc('Photo: '+name)}" loading="lazy"><div class="pa"><label class="pbtn">Replace photo<input type="file" accept="image/*" data-p="${k}"></label><button class="pbtn" data-rm="${k}">Remove</button></div></div>`;
+ return `<div class="ph"><label class="padd">+ Add a photo<span>Take or upload a picture of this exercise</span><input type="file" accept="image/*" data-p="${k}"></label></div>`};
+const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b||f),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u});
+const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const pd=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const fmt=x=>{const d=pd(x);return d?d.toLocaleDateString(undefined,{day:'numeric',month:'short'}):''};
+let settings={start:'',base:{}},logs=[],drafts={},sel={},flash='';
+try{const v=JSON.parse(localStorage.getItem('ubs-sel'));if(v&&typeof v==='object')sel=v}catch(e){}
+const weekNo=()=>{const a=pd(settings.start);if(!a)return 1;const b=pd(td());return Math.max(1,Math.floor((b-a)/864e5/7)+1)};
+const baseOf=id=>{const v=settings.base&&settings.base[id];return Number.isFinite(v)&&v>0?v:EX[id].base};
+const target=(id,w=weekNo())=>baseOf(id)+(EX[id].prog?Math.floor((w-1)/2):0);
+const lastLog=id=>logs.filter(l=>l.ex===id).sort((a,b)=>a.date<b.date?1:-1)[0];
+const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+const tmHTML=(i,s)=>{const rest=i.rest||s.rest,hold=i.hold!=null?i.hold:s.hold;if(!rest)return '';return `<div class="tm">${hold?`<button class="tbtn" data-t="${hold}" data-tn="${esc(i.name)}" data-tk="Hold">⏱ Hold ${hold} s</button>`:''}<button class="tbtn" data-t="${rest}" data-tn="${esc(i.name)}" data-tk="Rest">⏱ Rest ${mmss(rest)}</button></div>`};
+const card=(i,label,dk,pk,extra)=>{const d=done[dk];return `<li class="card${d?' done':''}"><div class="art">${D[i.id]?D[i.id]():''}<span class="no">${label}</span>${i.view?`<span class="view">${esc(i.view)}</span>`:''}</div><div class="body"><h3>${esc(i.name)}</h3><div class="reps"><b>${esc(i.big)}</b><span>${esc(i.unit)}</span></div>${extra.top||''}<p class="cue">${esc(i.cue)}</p>${i.key?`<p class="key"><b>Key cue</b>${esc(i.key)}</p>`:''}${i.alt?`<p class="alt"><i>Option:</i> ${esc(i.alt)}</p>`:''}${i.trap?`<p class="trap"><b><span class="lv">${esc(i.trap.lv)} trap risk</span></b>${esc(i.trap.where)} <b>Fix:</b> ${esc(i.trap.fix)}</p>`:''}${i.note?`<p class="note">${esc(i.note)}</p>`:''}${extra.tm||''}${extra.log||''}${phHTML(pk,i.name)}<button class="tick" data-k="${dk}" aria-pressed="${!!d}">${d?'✓ Done':'Mark done'}</button></div></li>`};
+const logHTML=(id,dayId)=>{const e=EX[id],t=target(id),dr=drafts[id]||[],ll=lastLog(id);
+ return `<div class="lg"><span>Log today</span><div class="sets">${Array.from({length:e.sets},(_,j)=>`<input type="number" inputmode="numeric" min="0" max="99" id="lg-${dayId}-${id}-${j}" data-d="${id}" data-j="${j}" value="${esc(dr[j]!=null?dr[j]:t)}" aria-label="Set ${j+1} reps">`).join('')}<button class="pbtn" data-log="${id}" data-day="${dayId}">Save</button></div>${ll?`<p class="pnote">Last: ${esc(fmt(ll.date))}, ${esc(ll.reps.join(' · '))} (target ${esc(ll.target)})</p>`:''}</div>`};
+function render(){
+ const w=weekNo(),newBlk=settings.start&&w>1&&w%2===1;
+ route.innerHTML=SECTIONS.map(s=>{const c=s.days?s.days.length+' programs':s.kind?'week '+w:s.items.length+' moves · '+esc(s.time);return `<li><a href="#${s.id}"><b>${esc(s.title)}</b><span>${c}</span></a></li>`}).join('');
+ main.innerHTML=SECTIONS.map(s=>{
+  if(s.kind==='log')return logSection(w);
+  const day=s.days?(s.days.find(d=>d.id===sel[s.id])||s.days[0]):null;
+  const items=day?day.items.map(id=>{const e=EX[id];return Object.assign({},e,{big:e.sets+' × '+target(id,w),unit:'sets × reps'})}):s.items;
+  const kp=day?s.id+'-'+day.id:s.id,t=items.length,n=items.filter(i=>done[kp+'/'+i.id]).length;
+  const head=`<div class="sh"><div><h2>${esc(s.title)}</h2>${s.sub?`<p class="meta" style="font-weight:600;color:var(--ink)">${esc(s.sub)}</p>`:''}<p class="meta">${s.meta?esc(s.meta):t+' movements, '+esc(s.time)+', done in order without long rests'}</p></div><div class="prog"><div class="bar"><i style="width:${t?100*n/t:0}%"></i></div><span>${n} of ${t} done</span><button class="reset" data-reset="${kp}">Reset</button></div></div>`;
+  const tabs=day?`<div class="tabs" role="group" aria-label="Program">${s.days.map(d=>`<button data-day-sel="${d.id}" data-sec="${s.id}" aria-pressed="${d===day}">${esc(d.label)}</button>`).join('')}</div><p class="daydesc">${esc(day.desc)}</p><div class="progn"><b>Week ${w}</b><span>Every 2 weeks, add 1 rep to every set of pull-ups, chin-ups${day.id==='pull'?'':', dips, push-ups and inverted skull crushers'}. ${settings.start?'Counting from '+esc(fmt(settings.start))+'.':'Set your start date under Training log so the weeks count from day one.'}</span></div>${newBlk?`<p class="newblk" style="margin-bottom:18px">New 2-week block: add 1 rep to every set this week.</p>`:''}`:'';
+  const rule=s.rule?`<div class="rule"><b><span class="ring"></span>Trap watch</b><span>${esc(s.rule)}</span></div>`:'';
+  const cards=items.map((i,k)=>{const label=day&&day.pairs?(Math.floor(k/2)+1)+'ab'[k%2]:k+1;
+   const top=day&&i.prog?`<p class="alt"><i>Progression:</i> ${esc(baseOf(i.id))} reps in weeks 1–2, then +1 every 2 weeks.</p>`:'';
+   return card(i,label,kp+'/'+i.id,day?'main/'+i.id:s.id+'/'+i.id,{top,tm:tmHTML(i,s),log:day?logHTML(i.id,day.id):''})}).join('');
+  return `<section class="band" id="${s.id}"><div class="wrap">${head}${tabs}${rule}<ol class="grid">${cards}</ol></div></section>`;
+ }).join('');
+}
+function logSection(w){
+ const ids=Object.keys(EX),pr=ids.filter(id=>EX[id].prog);
+ const blk=Math.floor((w-1)/2),first=Math.max(0,blk-1);
+ const steps=[0,1,2,3].map(x=>first+x).map(b=>`<div class="${b===blk?'on':''}"><b>${baseOf('pullup')+b}</b><span>weeks ${2*b+1}–${2*b+2}</span></div>`).join('');
+ const rows=logs.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.ex<b.ex?-1:1).slice(0,60).map(l=>{const ok=l.reps.every(x=>x>=l.target);return `<tr><td data-l="Date" class="n">${esc(fmt(l.date))}</td><td data-l="Week" class="n">${esc(l.week)}</td><td data-l="Exercise">${esc(EX[l.ex]?EX[l.ex].name:l.ex)}</td><td data-l="Reps">${esc(l.reps.join(' · '))}</td><td data-l="Target" class="n">${esc(l.target)} <span class="${ok?'hit':'miss'}">${ok?'hit':'short'}</span></td></tr>`}).join('');
+ return `<section class="band" id="log"><div class="wrap"><div class="sh"><div><h2>Training log</h2><p class="meta">You are in week ${w}. Save each exercise from its card above; it lands here.</p></div></div>
+ <div class="lgcols"><div>
+ <h3>Pull-up and chin-up targets</h3><div class="steps">${steps}</div>
+ <form id="setf"><div class="setg"><label for="st-start">Program start date<input type="date" id="st-start" value="${esc(settings.start)}"></label>${ids.map(id=>`<label for="st-${id}">${esc(EX[id].name)}: starting reps<input type="number" inputmode="numeric" min="1" max="99" id="st-${id}" value="${esc(baseOf(id))}"></label>`).join('')}</div><button class="pbtn" type="submit">Save settings</button></form>
+ <p class="flash" aria-live="polite">${esc(flash)}</p>
+ <p class="pnote">Weeks count from the start date. Exercises marked with progression (${esc(pr.map(id=>EX[id].name).join(', '))}) go up by 1 rep per set every 2 weeks. If a set fell short last time, repeat that target before moving on.</p>
+ </div><div>
+ <h3>History</h3>${rows?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Week</th><th>Exercise</th><th>Reps per set</th><th>Target</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">No sessions logged yet. Use "Log today" on any main-work card.</div>`}
+ </div></div></div></section>`;
+}
+const persist=()=>{try{localStorage.setItem('ubs-log',JSON.stringify(logs));localStorage.setItem('ubs-settings',JSON.stringify(settings))}catch(e){}};
+try{const a=JSON.parse(localStorage.getItem('ubs-log'));if(Array.isArray(a))logs=a;const b=JSON.parse(localStorage.getItem('ubs-settings'));if(b&&typeof b==='object')settings=Object.assign(settings,b)}catch(e){}
+main.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.d){(drafts[t.dataset.d]=drafts[t.dataset.d]||[])[+t.dataset.j]=t.value}});
+main.addEventListener('submit',e=>{if(e.target.id!=='setf')return;e.preventDefault();
+ const st=document.getElementById('st-start').value,base={};for(const id of Object.keys(EX)){const v=parseInt(document.getElementById('st-'+id).value,10);if(v>0)base[id]=v}
+ settings={start:pd(st)?st:'',base};persist();flash='Settings saved.';render();});
+const T={end:0,left:0,total:0,run:false,iv:0,ac:null,name:'',kind:''},$=id=>document.getElementById(id);
+const beep=()=>{try{const a=T.ac;if(!a)return;[0,.35,.7].forEach(o=>{const g=a.createGain(),os=a.createOscillator();os.frequency.value=880;g.gain.setValueAtTime(.0001,a.currentTime+o);g.gain.exponentialRampToValueAtTime(.4,a.currentTime+o+.02);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+o+.25);os.connect(g).connect(a.destination);os.start(a.currentTime+o);os.stop(a.currentTime+o+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}};
+const tdraw=()=>{const left=T.run?Math.max(0,Math.ceil((T.end-Date.now())/1000)):T.left;$('ttime').textContent=mmss(left);$('tbar').style.width=(T.total?100*left/T.total:0)+'%';
+ if(T.run&&left<=0){T.run=false;T.left=0;clearInterval(T.iv);$('timer').classList.add('up');$('tlab').innerHTML=esc(T.kind==='Rest'?'Rest over: next set':'Hold done')+'<small>'+esc(T.name)+'</small>';$('tpause').textContent='Restart';beep()}};
+const tstart=(sec,name,kind)=>{try{T.ac=T.ac||new (window.AudioContext||window.webkitAudioContext)();T.ac.resume&&T.ac.resume()}catch(e){}
+ T.total=sec;T.end=Date.now()+sec*1000;T.run=true;T.name=name;T.kind=kind;clearInterval(T.iv);T.iv=setInterval(tdraw,250);
+ const el=$('timer');el.hidden=false;el.classList.remove('up');document.body.classList.add('timing');$('tlab').innerHTML=esc(kind)+'<small>'+esc(name)+'</small>';$('tpause').textContent='Pause';tdraw()};
+$('timer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='tstop'){T.run=false;clearInterval(T.iv);$('timer').hidden=true;document.body.classList.remove('timing');return}
+ if(b.id==='tpause'){if($('timer').classList.contains('up')){tstart(T.total,T.name,T.kind);return}
+  if(T.run){T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));T.run=false;clearInterval(T.iv);b.textContent='Resume'}else{T.end=Date.now()+T.left*1000;T.run=true;T.iv=setInterval(tdraw,250);b.textContent='Pause'}tdraw();return}
+ const d=b.id==='tplus'?15:b.id==='tminus'?-15:0;if(!d||$('timer').classList.contains('up'))return;
+ if(T.run){T.end=Math.max(Date.now(),T.end+d*1000)}else{T.left=Math.max(0,T.left+d)}T.total=Math.max(T.total+d,1);tdraw()});
+main.addEventListener('change',async e=>{
+ const inp=e.target,k=inp.dataset&&inp.dataset.p;if(!k||!inp.files||!inp.files[0])return;
+ const blob=await shrink(inp.files[0]);
+ if(purl[k]){URL.revokeObjectURL(purl[k]);delete purl[k]}
+ photos[k]=blob;render();
+ try{await idb('readwrite',st=>st.put(blob,k))}catch(err){}
+});
+main.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.t){tstart(+b.dataset.t,b.dataset.tn,b.dataset.tk);return}
+ if(b.dataset.daySel){sel[b.dataset.sec]=b.dataset.daySel;try{localStorage.setItem('ubs-sel',JSON.stringify(sel))}catch(err){}render();return}
+ if(b.dataset.log){const id=b.dataset.log,reps=[];for(let j=0;j<EX[id].sets;j++){const el=document.getElementById('lg-'+b.dataset.day+'-'+id+'-'+j);const v=parseInt(el&&el.value,10);reps.push(v>=0?v:0)}
+  const w=weekNo(),date=td(),entry={ex:id,date,week:w,target:target(id,w),reps,day:b.dataset.day};
+  logs=logs.filter(l=>!(l.ex===id&&l.date===date)).concat([entry]);delete drafts[id];persist();render();return}
+ if(b.dataset.rm){const k=b.dataset.rm;if(purl[k]){URL.revokeObjectURL(purl[k]);delete purl[k]}delete photos[k];render();try{await idb('readwrite',st=>st.delete(k))}catch(err){}return}
+ if(b.dataset.k){done[b.dataset.k]=!done[b.dataset.k];if(!done[b.dataset.k])delete done[b.dataset.k]}
+ if(b.dataset.reset){for(const k of Object.keys(done))if(k.startsWith(b.dataset.reset+'/'))delete done[k]}
+ save();render();
+});
+render();
+(async()=>{try{const db=await IDB();const tx=db.transaction('p','readonly'),st=tx.objectStore('p');const ks=st.getAllKeys(),vs=st.getAll();tx.oncomplete=()=>{ks.result.forEach((k,i)=>{photos[k]=vs.result[i]});if(ks.result.length)render()}}catch(e){}})();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/routines/sw.js',{scope:'/routines/'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
