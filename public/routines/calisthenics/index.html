@@ -140,6 +140,19 @@ footer{display:block;color:var(--mut);font-size:14px}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}.bar{width:90px}.route span{white-space:normal}}
 @media(prefers-reduced-motion:reduce){.bar i,.card{transition:none}}
+.route a.on{background:var(--cor);color:#fff}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.plan div{border-radius:12px;background:var(--pan);padding:12px 14px}
+.plan div.on{background:var(--ink);color:var(--bg)}
+.plan b{display:block;font:800 24px/1 "Barlow Condensed",sans-serif}
+.plan span{display:block;font-weight:600}.plan small{opacity:.75}
+.wk{padding-block:22px}
+.kick{margin:0 0 4px;font-weight:600;color:var(--cor)}
+.sug{margin:0;background:color-mix(in srgb,var(--cor) 14%,transparent);border-radius:10px;padding:8px 12px;font-size:14px}
+.sug b{display:block;color:var(--cor);font-weight:700}
+.rest{margin:0;font-size:15px}.rest b{color:var(--blue)}
+table.sum{margin:0 0 22px;max-width:760px}table.sum td span{color:var(--mut);font-size:14px}
+@media(max-width:600px){.plan{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -147,12 +160,12 @@ footer{display:block;color:var(--mut);font-size:14px}
 <header class="band"><div class="wrap">
 <div class="back"><a href="/routines/">← Routine Log</a><a href="/">Thailand trip</a></div>
 <h1>Calisthenics training</h1>
-<p>An upper body day and a lower body day, written down as your trainer calls them out. Tap each movement off as you go.</p>
+<p>Three days a week to build the scapula muscles and even out the hips. Pick today’s day, then work down: warm-up, activation, main work, finisher. Sets, reps and rest are on every card.</p>
 <ul class="route" id="route"></ul>
 </div></header>
 <main id="main"></main>
 <div id="timer" hidden role="timer" aria-live="polite"><div class="tw"><div class="tl" id="tlab"></div><div class="tt" id="ttime">0:00</div><div class="tc"><button id="tminus" aria-label="15 seconds less">−15</button><button id="tplus" aria-label="15 seconds more">+15</button><button id="tpause">Pause</button><button id="tstop">Close</button></div><div class="tp"><i id="tbar"></i></div></div></div>
-<footer class="band"><div class="wrap">"In / out" means circle one way 10 times, then reverse for 10. Timings are estimates. Notes marked in coral are my reading of the dictation, so check them with your trainer. Ticks, logs and photos are saved on this phone only.</div></footer>
+<footer class="band"><div class="wrap">"In / out" means circle one way 10 times, then reverse for 10. Timings are estimates. Exercises marked "Suggested addition" are new; run them past your trainer. This is a general plan, not physio advice: if anything causes pain, stop and get it checked. Ticks, logs and photos are saved on this phone only.</div></footer>
 <script>
 {
 const pt=(cx,cy,r,a)=>[(cx+r*Math.cos(a*Math.PI/180)).toFixed(1),(cy+r*Math.sin(a*Math.PI/180)).toFixed(1)];
@@ -210,64 +223,100 @@ const D={
  squat:()=>svg(fig(upright,1)+fig(squat)+ar(136,46,136,112,1)),
  jacks:()=>svg(fig(stand,1)+fig(front([[74,48],[56,30],[44,10]],[[86,48],[104,30],[116,10]],[[[76,90],[64,120],[52,148]],[[84,90],[96,120],[108,148]]]))+arc(74,48,48,115,215)+arc(86,48,48,65,-35)),
  jumpsq:()=>svg(fig(mv(squat,-34),1)+fig({h:[112,18],t:[[112,32],[112,80]],l:[[[112,36],[117,20],[120,6]],[[112,80],[113,106],[114,128],[126,134]]]})+ar(144,128,144,62))
+,
+ ytraise:()=>svg(fig({h:[26,136],t:[[40,140],[100,142]],l:[[[40,142],[22,146],[6,148]],[[100,142],[140,147]]]},1)+fig({h:[26,134],t:[[40,140],[100,142]],l:[[[40,138],[22,122],[6,110]],[[100,142],[140,147]]]})+ar(14,138,10,112)+tz(42,134,10)),
+ wallslide:()=>svg('<rect class="post" x="20" y="0" width="8" height="152"/>'+fig(front([[74,48],[56,52],[52,30]],[[86,48],[104,52],[108,30]]),1)+fig(front([[74,48],[60,26],[56,4]],[[86,48],[100,26],[104,4]]))+ar(130,60,130,14)+tz(68,40)+tz(92,40)),
+ sideplank:()=>svg(fig({h:[30,104],t:[[42,112],[100,144]],l:[[[42,114],[40,148],[60,148]],[[100,144],[140,148]]]},1)+fig({h:[30,96],t:[[42,104],[100,130]],l:[[[42,106],[40,148],[60,148]],[[100,130],[140,148]]]})+ar(100,150,100,112)),
+ abd:()=>svg(fig({h:[22,138],t:[[36,140],[92,140]],l:[[[92,140],[110,148],[136,148]],[[92,138],[140,138]]]},1)+fig({h:[22,138],t:[[36,140],[92,140]],l:[[[92,140],[110,148],[136,148]],[[92,136],[138,108]]]})+arc(92,138,52,-3,-30)),
+ bandwalk:()=>svg(fig(front([[74,48],[66,70],[70,90]],[[86,48],[94,70],[90,90]],[[[76,90],[70,120],[66,148]],[[84,90],[90,120],[94,148]]]),1)+fig(mv(front([[74,48],[66,70],[70,90]],[[86,48],[94,70],[90,90]],[[[76,90],[62,120],[54,148]],[[84,90],[98,120],[106,148]]]),14))+bd(78,120,110,120)+ar(48,60,14,60)+ar(112,60,146,60)),
+ slbridge:()=>svg(fig({h:[22,140],t:[[36,142],[82,142]],l:[[[36,144],[56,148],[76,148]],[[82,142],[106,114],[122,148]]]},1)+fig({h:[22,140],t:[[36,142],[84,118]],l:[[[36,144],[56,148],[76,148]],[[84,118],[110,106],[122,148]],[[84,118],[112,108],[142,100]]]})+ar(66,112,66,90))
 };
 const EX={
- pullup:{id:'pullup',rest:150,name:'Pull-ups',sets:5,base:5,prog:1,cue:'Overhand grip, a little wider than the shoulders. Pull until the chin clears the bar, then lower under control, stopping just short of a loose hang.',key:'Start in the up position, not a dead drop: hang with the shoulder blades already pulled down and engaged, hold for about a second, then pull. Keep them engaged at the bottom of every rep.',trap:{lv:'Watch',where:'Dropping into a dead hang lets the shoulders ride up to the ears, and the next rep starts with a shrug.',fix:'Keep the shoulder blades set at the bottom of every rep before pulling again.'}},
- chinup:{id:'chinup',rest:150,name:'Chin-ups',sets:5,base:5,prog:1,cue:'Underhand grip, palms facing you, about shoulder width. Same setup as pull-ups: shoulder blades down first, chin over the bar, slow lower.',trap:{lv:'Watch',where:'Same as pull-ups: the shrug at the bottom of each rep.',fix:'Set the shoulder blades down before every pull.'}},
- row:{id:'row',rest:90,name:'Australian rows',sets:3,base:10,prog:0,view:'side view',cue:'Low bar or rings at about hip height. Body straight from heels to head. Pull the chest to the bar, squeezing the shoulder blades together and down.',note:'Sets were not given, so 3 sets of 10 is a placeholder.',trap:{lv:'Watch',where:'Shrugging into the bar at the top of the pull.',fix:'Drive the elbows back and down toward the hips.'}},
- curl:{id:'curl',rest:90,name:'Pelican curls or bicep curls',sets:3,base:10,prog:0,cue:'Pelican curls are done on rings: lean forward with the arms straight behind you, then curl yourself up. A regular bicep curl with a band or weights works too.',note:'Sets and reps were not given, so 3 sets of 10 is a placeholder.'},
- dips:{id:'dips',rest:150,name:'Dips',sets:5,base:5,prog:1,cue:'On parallel bars, start with the arms locked out. Lower until the upper arms are about level with the bars, then press back up. Slight forward lean.',note:'Reps were not given. Set to start at 5 with the same +1 rep every 2 weeks as the pull work; change it under Training log.',trap:{lv:'Watch',where:'At the bottom, the shoulders sink and rise toward the ears.',fix:'Only go as deep as you can keep the shoulders down; push the bars away at the top.'}},
- pushup:{id:'pushup',rest:90,name:'Push-ups',sets:5,base:10,prog:1,view:'side view',cue:'Hands under the shoulders, body in one straight line. Lower the chest to just above the floor, then push away fully.',note:'Reps were not given, so 10 is a placeholder; change it under Training log.'},
- skull:{id:'skull',rest:90,name:'Inverted skull crushers',sets:5,base:8,prog:1,view:'side view',cue:'Hands on a bar at about hip height, body straight and leaning in. Bend only at the elbows so the head drops under the bar, then press back out with the triceps.',note:'Reps were not given, so 8 is a placeholder; change it under Training log.'}
+ pullup:{id:'pullup',name:'Pull-ups',sets:5,base:5,prog:1,cue:'Overhand grip, a little wider than the shoulders. Pull until the chin clears the bar, then lower under control, stopping just short of a loose hang.',key:'Start in the up position, not a dead drop: hang with the shoulder blades already pulled down and engaged, hold for about a second, then pull. Keep them engaged at the bottom of every rep.',trap:{lv:'Watch',where:'Dropping into a dead hang lets the shoulders ride up to the ears, and the next rep starts with a shrug.',fix:'Keep the shoulder blades set at the bottom of every rep before pulling again.'}},
+ chinup:{id:'chinup',name:'Chin-ups',sets:5,base:5,prog:1,cue:'Underhand grip, palms facing you, about shoulder width. Same setup as pull-ups: shoulder blades down first, chin over the bar, slow lower.',trap:{lv:'Watch',where:'Same as pull-ups: the shrug at the bottom of each rep.',fix:'Set the shoulder blades down before every pull.'}},
+ row:{id:'row',name:'Australian rows',sets:3,base:10,prog:0,view:'side view',cue:'Low bar or rings at about hip height. Body straight from heels to head. Pull the chest to the bar, squeezing the shoulder blades together and down.',key:'Pause for 2 seconds at the top with the blades squeezed back and down. This is the best scapula builder of the main lifts.',trap:{lv:'Watch',where:'Shrugging into the bar at the top of the pull.',fix:'Drive the elbows back and down toward the hips.'}},
+ curl:{id:'curl',name:'Pelican curls or bicep curls',sets:3,base:10,prog:0,cue:'Pelican curls are done on rings: lean forward with the arms straight behind you, then curl yourself up. A regular bicep curl with a band or weights works too.'},
+ dips:{id:'dips',name:'Dips',sets:5,base:5,prog:1,cue:'On parallel bars, start with the arms locked out. Lower until the upper arms are about level with the bars, then press back up. Slight forward lean.',trap:{lv:'Watch',where:'At the bottom, the shoulders sink and rise toward the ears.',fix:'Only go as deep as you can keep the shoulders down; push the bars away at the top.'}},
+ pushup:{id:'pushup',name:'Push-ups (with a "plus")',sets:5,base:10,prog:1,view:'side view',cue:'Hands under the shoulders, body in one straight line. Lower the chest to just above the floor, then push away fully.',key:'At the top of every rep, push the floor away a little more so the shoulder blades spread around the ribs. That extra push works the serratus, the muscle that holds the blade flat to the ribs.'},
+ skull:{id:'skull',name:'Inverted skull crushers',sets:5,base:8,prog:1,view:'side view',cue:'Hands on a bar at about hip height, body straight and leaning in. Bend only at the elbows so the head drops under the bar, then press back out with the triceps.'}
 };
-const SECTIONS=[
- {id:'warm-up',title:'Warm-up',time:'about 8 min',items:[
-  {id:'wrist',name:'Wrist rotations',big:'10 + 10',unit:'in, then out',cue:'Loose fists, forearms in front. Circle from the wrist only, keeping the elbows still.'},
-  {id:'elbow',name:'Elbow rotations',big:'10 + 10',unit:'in, then out',cue:'Upper arms out to the sides at shoulder height. Circle the forearms around the elbow.'},
-  {id:'shoulder',name:'Shoulder circles',big:'10 + 10',unit:'in, then out',cue:'Arms relaxed by your sides. Roll the shoulders up, round and down in big, slow circles.'},
-  {id:'armcircle',name:'Arm circles, backwards',big:'10',unit:'backwards',view:'front view',cue:'Reach both arms straight out to the sides. Draw circles backwards, small at first and growing bigger.',note:'Reps were not given, so 10 is a placeholder.'},
-  {id:'chest',name:'Chest openers',big:'10',unit:'snaps',cue:'Palms facing forward. Hug the arms in, then snap them wide and back to open the chest. Stay tall and keep it brisk.',note:'Dictated as "open your chest, palms forward, snapping". Read as dynamic chest openers (chest snaps). Reps not given, 10 is a placeholder.'},
-  {id:'scap',name:'Scapular rotations',big:'10 + 10',unit:'in, then out',view:'back view',cue:'Arms long and relaxed. Move only the shoulder blades, drawing circles: up, back, down, forward.'},
-  {id:'squat',name:'Squats',big:'10',unit:'reps',view:'side view',cue:'Feet about shoulder width. Sit the hips back and down, chest up, then stand tall.'},
-  {id:'jacks',name:'Jumping jacks',big:'20',unit:'reps',cue:'Jump the feet wide as the arms sweep overhead, then back together. Light on the toes.'},
-  {id:'jumpsq',name:'Jump squats',big:'10',unit:'reps',view:'side view',cue:'Squat down, then drive up into a jump with the arms overhead. Land softly back into the squat.'}
- ]},
- {id:'activation',rest:45,hold:10,title:'Activation',sub:'Scapula and upper back',time:'about 15 min',meta:'6 movements, about 15 min. Sets were only given for the first two, so I suggest 2 of each for the rest. Use light bands throughout.',rule:'Every rep: shoulder blades pulled down. Feel it in the middle back and rotator cuff, never the upper traps or the muscles up the side of the neck (levator scapulae). Yellow rings and boxes mark where the traps tend to sneak in. Rest about 45 seconds between sets.',items:[
-  {id:'door',hold:0,name:'Door frame chest stretch',big:'2 × 20',unit:'reps, then hold',view:'side view',cue:'Forearm on the door frame, elbow about shoulder height. Gently lean through and back 20 times, then stay in the stretch.',alt:'During the hold, slowly turn the head side to side.',note:'Hold time was not given.',trap:{lv:'Watch',where:'As you lean in, the shoulder rides up toward the ear or the elbow creeps above shoulder height.',fix:'Elbow at or just below shoulder height, shoulder blade tucked down and back before you lean.'}},
-  {id:'revfly',name:'Straight-arm band reverse flies',key:'Rotate the palms upward and reach out long through the palms as you pull. That switches on the triceps and rear delts. Keep the traps down the whole time.',big:'10 + 10 s',unit:'hold, 2 to 4 sets',cue:'Very light band (about 5 kg), arms straight in front. Pull the band apart into a T, working triceps and rear delts with the shoulder blades down. Hold the T for 10 seconds.',trap:{lv:'High',where:'The last bit of the pull and the 10 second hold. This is where people finish the move with a shrug.',fix:'Stop the range where the shoulders start to rise, keep the neck long and lead with the backs of the hands.'}},
-  {id:'serratus',name:'Serratus push-ups on elbows',big:'10 + 10 s',unit:'hold',view:'side view',cue:'Forearms on the floor, elbows under the shoulders. Keep the arms still: let the chest sink between the shoulder blades, then push the floor away to round the upper back. Hold at the top.',note:'Dictated as a sphinx position with elbows down. Drawn as a forearm plank. It can also be done from the knees.',trap:{lv:'Watch',where:'Pushing away can turn into hiking the shoulders up to the ears instead of spreading the blades around the ribs.',fix:'Push the floor away and slightly down, keep space between ears and shoulders.'}},
-  {id:'extrot',name:'Band external rotation, palms up',key:'Bring the elbows slightly forward, never back behind the body. That is what connects the movement to the shoulder blade.',big:'10 + 10 s',unit:'hold, both arms',cue:'Elbows tucked to the sides and bent to 90 degrees, palms facing up. Rotate the forearms out against the band, elbows staying glued to your sides. Light band, or a 15 kg band when ready.',alt:'Single arm with a rolled towel under the armpit, using a band or ideally a cable. 10 reps and a 10 second hold each arm.',trap:{lv:'Watch',where:'Chasing range: the shoulder lifts or the elbow peels away from the body.',fix:'Take a smaller range, keep the elbow on the towel and the shoulder blade down and back.'}},
-  {id:'shext',name:'Band shoulder extension',big:'10 + 10 s',unit:'hold',view:'side view',cue:'Band anchored to a pillar in front of you. Arms straight down, fingers reaching for the floor. Sweep the palms back, as far behind the body as you can, then hold.',trap:{lv:'Watch',where:'At the end range, the shoulders roll forward and lift as the hands go behind you.',fix:'Keep reaching long through the fingers, chest proud. Stop where the front of the shoulder starts to tip forward.'}},
-  {id:'cuban',name:'External rotation at shoulder height',key:'Bring the elbows slightly forward, never back behind the body. That is what connects the movement to the shoulder blade.',big:'10 + 10 s',unit:'hold',cue:'Band attached in front at belly-button height or a little higher. Upper arms out level with the shoulders, elbows bent like a Cuban press. Rotate the forearms up and back with the elbows staying level, then hold.',trap:{lv:'High',where:'The riskiest one for traps. Arms at shoulder height make the shoulders want to shrug, most of all as the forearms come up and during the hold.',fix:'Set the shoulder blades down before every rep, use a lighter band, and drop the elbows a touch below shoulder level if you feel the neck working.'}}
- ]},
- {id:'main',title:'Main work',sub:'Calisthenics',time:'3 programs',meta:'Pick today’s program. Always do the warm-up and activation above first.',days:[
-  {id:'pull',label:'Pull day',items:['pullup','chinup','row','curl'],desc:'Four pulling exercises, done in order.'},
-  {id:'push',label:'Push day',items:['dips','pushup','skull'],desc:'Three pushing exercises, done in order.'},
-  {id:'mix',label:'Push + pull',items:['pullup','dips','chinup','pushup','row','skull'],pairs:1,desc:'Alternate one pull and one push: pull-ups then dips, chin-ups then push-ups, rows then inverted skull crushers. Curls were not in this version.'}
- ]},
- {id:'lower-warm',title:'Lower body warm-up',sub:'Lower body day',time:'about 5 min',meta:'Start the lower body day here, then move on to the banded squats.',items:[
-  {id:'bridge',name:'Hip bridges',key:'During the hold at the end, bring the arms back down to the floor.',big:'2 × 10',unit:'then hold 30 s to 1 min',view:'side view',cue:'Lie on your back, knees bent, feet flat. Squeeze the glutes and lift the hips until knees, hips and shoulders line up, then lower. After the 10th rep, hold the top.',note:'Dictated as "heap bridges" with "32 up to 1 minute holds". Read as hip bridges with a 30 second to 1 minute hold.'},
-  {id:'march',name:'Hip marches',big:'2 × 10',unit:'then hold 30 s to 1 min',view:'side view',cue:'From the top of the bridge, lift one knee toward the chest, put it down, then the other, keeping the hips level and high. Finish with the bridge hold.',note:'Read as 10 marches (alternating legs) from a bridge, then the same 30 second to 1 minute hold. Check whether that means 10 per leg.'}
- ]},
- {id:'lower',title:'Lower body',sub:'Lower body day',time:'squats and curls',meta:'After the lower body warm-up.',items:[
-  {id:'spsingle',name:'Banded reverse squat, single leg',key:'Right leg: straighten it fully and point the heel out to the right, so the leg is almost parallel to the floor.',big:'3 × 10 + 10 s',unit:'each leg, then hold',view:'side view',cue:'Band anchored in front of you and looped behind the knees. Stand on one leg and sit the hips back into the band, keeping the shin upright and the chest tall. 10 reps on each leg, then hold the bottom position for 10 seconds.',note:'Dictated as "reverse banded reverse squat". I read it as a band-assisted squat where the band behind the knees lets you sit back, also called a Spanish squat. Check the name with your trainer.'},
-  {id:'spdouble',name:'Banded reverse squat, both legs',key:'Raise the head, eyes forward rather than down, and keep the knees together the whole time. Tilt slightly toward the left so the left side engages.',big:'3 × 10 + 10–15 s',unit:'reps, then hold',view:'side view',cue:'Same band setup on both legs. Sit back into the band with the shins upright, then hold the bottom for 10 to 15 seconds.',note:'Reps were not given, so 10 matches the single-leg version.'},
-  {id:'hamcurl',name:'Ball hamstring curls',key:'Keep the hips up on every rep. It is not working unless you can feel the hamstrings burning.',big:'3 × 10 + 10–30 s',unit:'reps, then hold',view:'side view',cue:'Lie on your back with your heels on the ball and lift the hips. Pull the ball in toward your bottom by bending the knees, then roll it back out. After the 10th rep, hold the curled-in position.',note:'Dictated as "squeeze ball hamstring curls". Read as stability ball hamstring curls.'}
- ]},
- {id:'kb',title:'Kettlebell block',sub:'Lower body day',time:'after the curls',meta:'Kettlebell work to finish the lower body day. 3 to 4 sets, with 10 to 20 reps. Start at the low end of each rep range, and when every set reaches the top, move up to a heavier bell. The sumo squat and swings were not part of today’s session.',items:[
-  {id:'kbsquat',name:'Front rack kettlebell squat',key:'Before you start: toes pointing forward and feet parallel. Use a mirror to keep the ribs stacked over the hips, with no bend in the lower back, especially while you move. You tend to shift right (hips drift, ribs side-bend on the right), most of all with the bell on the right side. To correct it, have a partner push gently against your left side, or attach a band to something on your right and loop it round the hips so you actively push left through the lower back and hip.',big:'3 × 10–12',unit:'sets × reps',view:'side view',cue:'Hold one kettlebell at the chest in the front rack, elbows tucked in. Squat down between the heels with the chest tall, then stand back up.',note:'Dictated as "front rock". Read as front rack.'},
-  {id:'kbrdl',name:'Single-leg abducted RDL with kettlebell',key:'Hold the kettlebell on the same side as the leg that is up on the bench.',big:'3 × 10',unit:'each side',cue:'Bench about 50 to 70 cm high. Stand beside it and rest one leg out to the side on the bench. Hinge at the hips with a flat back, lowering the bell toward the floor, then drive the hips through to stand.',note:'I read "abducted" as the leg resting out to the side on the bench. I assume you work both sides.'},
-  {id:'kbsumo',name:'Kettlebell sumo squat',big:'4 × 10–12',unit:'heavy bell, 20–24 kg',cue:'Wide stance with the toes turned slightly out. Hold one heavy bell with both hands between the legs, then squat straight down with the chest tall and the knees tracking over the toes.',note:'Not done in today’s session.'},
-  {id:'kbswing',name:'Kettlebell swings',big:'4 × 15–20',unit:'bell 18–22 kg',view:'side view',cue:'Hinge at the hips and hike the bell back between the legs, then snap the hips forward to float it to chest height with straight arms. The power comes from the hips, not the arms.',note:'Not done in today’s session.'}
- ]},
- {id:'log',title:'Training log',kind:'log',items:[]}
+const LIB={
+ wrist:{name:'Wrist rotations',cue:'Loose fists, forearms in front. Circle from the wrist only, keeping the elbows still.'},
+ elbow:{name:'Elbow rotations',cue:'Upper arms out to the sides at shoulder height. Circle the forearms around the elbow.'},
+ shoulder:{name:'Shoulder circles',cue:'Arms relaxed by your sides. Roll the shoulders up, round and down in big, slow circles.'},
+ armcircle:{name:'Arm circles, backwards',view:'front view',cue:'Reach both arms straight out to the sides. Draw circles backwards, small at first and growing bigger.'},
+ chest:{name:'Chest openers',cue:'Palms facing forward. Hug the arms in, then snap them wide and back to open the chest. Stay tall and keep it brisk.'},
+ scap:{name:'Scapular rotations',view:'back view',cue:'Arms long and relaxed. Move only the shoulder blades, drawing circles: up, back, down, forward.'},
+ squat:{name:'Squats',view:'side view',cue:'Feet about shoulder width. Sit the hips back and down, chest up, then stand tall.'},
+ jacks:{name:'Jumping jacks',cue:'Jump the feet wide as the arms sweep overhead, then back together. Light on the toes.'},
+ jumpsq:{name:'Jump squats',view:'side view',cue:'Squat down, then drive up into a jump with the arms overhead. Land softly back into the squat.'},
+ door:{name:'Door frame chest stretch',view:'side view',cue:'Forearm on the door frame, elbow about shoulder height. Gently lean through and back 20 times, then stay in the stretch.',alt:'During the hold, slowly turn the head side to side.',trap:{lv:'Watch',where:'As you lean in, the shoulder rides up toward the ear or the elbow creeps above shoulder height.',fix:'Elbow at or just below shoulder height, shoulder blade tucked down and back before you lean.'}},
+ revfly:{name:'Straight-arm band reverse flies',key:'Rotate the palms upward and reach out long through the palms as you pull. That switches on the triceps and rear delts. Keep the traps down the whole time.',cue:'Very light band (about 5 kg), arms straight in front. Pull the band apart into a T with the shoulder blades down, then hold the T.',trap:{lv:'High',where:'The last bit of the pull and the hold. This is where people finish the move with a shrug.',fix:'Stop the range where the shoulders start to rise, keep the neck long and lead with the backs of the hands.'}},
+ serratus:{name:'Serratus push-ups on elbows',view:'side view',cue:'Forearms on the floor, elbows under the shoulders. Keep the arms still: let the chest sink between the shoulder blades, then push the floor away to round the upper back. Hold at the top. Can be done from the knees.',trap:{lv:'Watch',where:'Pushing away can turn into hiking the shoulders up to the ears instead of spreading the blades around the ribs.',fix:'Push the floor away and slightly down, keep space between ears and shoulders.'}},
+ extrot:{name:'Band external rotation, palms up',key:'Bring the elbows slightly forward, never back behind the body. That is what connects the movement to the shoulder blade.',cue:'Elbows tucked to the sides and bent to 90 degrees, palms facing up. Rotate the forearms out against the band, elbows staying glued to your sides.',alt:'Single arm with a rolled towel under the armpit, using a band or ideally a cable.',trap:{lv:'Watch',where:'Chasing range: the shoulder lifts or the elbow peels away from the body.',fix:'Take a smaller range, keep the elbow on the towel and the shoulder blade down and back.'}},
+ shext:{name:'Band shoulder extension',view:'side view',cue:'Band anchored to a pillar in front of you. Arms straight down, fingers reaching for the floor. Sweep the palms back, as far behind the body as you can, then hold.',trap:{lv:'Watch',where:'At the end range, the shoulders roll forward and lift as the hands go behind you.',fix:'Keep reaching long through the fingers, chest proud. Stop where the front of the shoulder starts to tip forward.'}},
+ cuban:{name:'External rotation at shoulder height',key:'Bring the elbows slightly forward, never back behind the body.',cue:'Band attached in front at belly-button height or a little higher. Upper arms out level with the shoulders, elbows bent like a Cuban press. Rotate the forearms up and back with the elbows staying level, then hold.',trap:{lv:'High',where:'The riskiest one for traps. Arms at shoulder height make the shoulders want to shrug.',fix:'Set the shoulder blades down before every rep, use a lighter band, and drop the elbows a touch below shoulder level if you feel the neck working.'}},
+ ytraise:{name:'Prone Y raise',sug:'Added for the lower trapezius, the muscle that pulls the blade down. In EMG studies it is one of the best for working it without the upper traps taking over.',view:'side view',cue:'Lie face down, arms overhead in a Y with thumbs up. Draw the shoulder blades down toward the back pockets, then lift both arms a few centimetres off the floor. Hold 2 seconds, lower slowly. No weight to start.',trap:{lv:'Watch',where:'Lifting too high turns it into a shrug.',fix:'Small lift, shoulders away from the ears, forehead stays down.'}},
+ wallslide:{name:'Wall slides with protraction',sug:'Added for the serratus and lower traps together, the pair that rotates the blade upward as the arm goes overhead.',cue:'Forearms on the wall in a W, elbows at shoulder height. Push the forearms lightly into the wall, then slide them up into a Y while keeping the blades wide. Slide back down slowly.',trap:{lv:'Watch',where:'The shoulders creep up to the ears near the top.',fix:'Stop where the shoulders start to rise; reach up, not shrug up.'}},
+ bridge:{name:'Hip bridges',key:'During the hold at the end, bring the arms back down to the floor.',view:'side view',cue:'Lie on your back, knees bent, feet flat. Squeeze the glutes and lift the hips until knees, hips and shoulders line up, then lower. After the last rep, hold the top.'},
+ march:{name:'Hip marches',view:'side view',cue:'From the top of the bridge, lift one knee toward the chest, put it down, then the other, keeping the hips level and high. Finish with the bridge hold.'},
+ abd:{name:'Side-lying hip abduction, back to a wall',sug:'Added for the glute medius, the side-of-hip muscle that keeps the pelvis level on one leg. Weakness there lets the hips drift sideways.',view:'side view',cue:'Lie on your side with your back and heels against a wall, bottom knee bent. Slide the top heel up the wall, toes pointing slightly down, about 30 to 45 cm. Lower slowly.',note:'Do the left side first. If the left is clearly weaker, add one extra set on the left only.'},
+ bandwalk:{name:'Lateral band walks',sug:'Added for the glute medius under load while standing, which carries over to squats and walking.',cue:'Band around the knees or ankles, half squat, toes forward. Step sideways 10 steps, keeping tension on the band and the hips level, then 10 back.',trap:{lv:'Watch',where:'The hips rock side to side or the trailing foot snaps in.',fix:'Shorter steps, slow and controlled, ribs stacked over hips.'}},
+ slbridge:{name:'Single-leg glute bridge',sug:'Added so each hip has to work on its own, which shows and trains a left-right difference.',view:'side view',cue:'Bridge position, then straighten one leg. Lift the hips on the standing leg, keeping both sides of the pelvis level. Squeeze for 2 seconds at the top.',note:'Left side first. Watch that the hip of the straight leg does not drop.'},
+ sideplank:{name:'Side plank',sug:'Added for the side of the hip and trunk. It trains the muscles that stop you shifting to one side.',view:'side view',cue:'Elbow under the shoulder, legs stacked or knees bent. Lift the hips so the body is one straight line, and hold. Keep the top shoulder blade down.',note:'Do the left side first. If one side is clearly weaker, give it one extra round.'},
+ spsingle:{name:'Banded reverse squat, single leg',key:'Right leg: straighten it fully and point the heel out to the right, so the leg is almost parallel to the floor.',view:'side view',cue:'Band anchored in front of you and looped behind the knees. Stand on one leg and sit the hips back into the band, keeping the shin upright and the chest tall. Then hold the bottom position.',note:'Read as a Spanish squat. Check the name with your trainer.'},
+ spdouble:{name:'Banded reverse squat, both legs',key:'Raise the head, eyes forward rather than down, and keep the knees together the whole time. Tilt slightly toward the left so the left side engages.',view:'side view',cue:'Same band setup on both legs. Sit back into the band with the shins upright, then hold the bottom.'},
+ hamcurl:{name:'Ball hamstring curls',key:'Keep the hips up on every rep. It is not working unless you can feel the hamstrings burning.',view:'side view',cue:'Lie on your back with your heels on the ball and lift the hips. Pull the ball in toward your bottom by bending the knees, then roll it back out. After the last rep, hold the curled-in position.'},
+ kbsquat:{name:'Front rack kettlebell squat',key:'Toes forward, feet parallel. Use a mirror to keep the ribs stacked over the hips. You tend to shift right, most of all with the bell on the right side. To correct it, loop a band round the hips anchored on your right so you actively push left, or have a partner push gently on your left side.',view:'side view',cue:'Hold one kettlebell at the chest in the front rack, elbows tucked in. Squat down between the heels with the chest tall, then stand back up.'},
+ kbrdl:{name:'Single-leg abducted RDL with kettlebell',key:'Hold the kettlebell on the same side as the leg that is up on the bench.',cue:'Bench about 50 to 70 cm high. Stand beside it and rest one leg out to the side on the bench. Hinge at the hips with a flat back, lowering the bell toward the floor, then drive the hips through to stand.'},
+ kbsumo:{name:'Kettlebell sumo squat',cue:'Wide stance with the toes turned slightly out. Hold one heavy bell (20 to 24 kg) with both hands between the legs, then squat straight down with the chest tall and the knees tracking over the toes.'},
+ kbswing:{name:'Kettlebell swings',view:'side view',cue:'Hinge at the hips and hike the bell (18 to 22 kg) back between the legs, then snap the hips forward to float it to chest height with straight arms. The power comes from the hips, not the arms.'}
+};
+const it=(id,big,unit,rest,o)=>Object.assign({id},LIB[id]||EX[id],{big,unit,rest},o||{});
+const mx=(id,rest,o)=>Object.assign({id,ex:1,rest},EX[id],o||{});
+const WARM={id:'warm',title:'Warm-up',time:'about 8 min',meta:'Same every day. Move straight from one to the next, no rests.',items:[
+ it('wrist','10 + 10','in, then out',0),it('elbow','10 + 10','in, then out',0),it('shoulder','10 + 10','in, then out',0),it('armcircle','10','backwards',0),it('chest','10','snaps',0),it('scap','10 + 10','in, then out',0),it('squat','10','reps',0),it('jacks','20','reps',0),it('jumpsq','10','reps',0)]};
+const SCAPRULE='Every rep: shoulder blades pulled down. Feel it in the middle back and rotator cuff, never the upper traps or the side of the neck. Yellow rings mark where the traps tend to sneak in. Light bands only.';
+const HIPRULE='You tend to shift right, so the left side is the one to wake up. Start every one-sided set on the left. If the left is clearly weaker, add one extra set on the left only. Keep ribs stacked over hips and check in a mirror.';
+const DAYS=[
+ {id:'d1',label:'Day 1',title:'Pull + scapula',when:'e.g. Monday',secs:[WARM,
+  {id:'act',title:'Scapula activation',time:'about 12 min',rule:SCAPRULE,items:[
+   it('door','2 × 20','reps, then 20 s hold',30,{hold:20}),
+   it('revfly','3 × 10','+ 10 s hold',45,{hold:10}),
+   it('extrot','3 × 10','+ 10 s hold',45,{hold:10}),
+   it('ytraise','2 × 10','2 s hold at the top',45)]},
+  {id:'main',title:'Main work',time:'about 30 min',main:1,items:[mx('pullup',150),mx('chinup',150),mx('row',90),mx('curl',60)]},
+  {id:'fin',title:'Hip balance finisher',time:'about 4 min',rule:HIPRULE,items:[it('sideplank','2 × 20–30 s','each side, left first',30,{hold:25})]}]},
+ {id:'d2',label:'Day 2',title:'Lower body + hips',when:'e.g. Wednesday',secs:[WARM,
+  {id:'act',title:'Hip activation',time:'about 10 min',rule:HIPRULE,items:[
+   it('bridge','2 × 10','then 30–60 s hold',45,{hold:45}),
+   it('march','2 × 10','alternating, then 30–60 s hold',45,{hold:45}),
+   it('abd','2 × 12','each side, left first',30),
+   it('bandwalk','2 × 10','steps each way',30)]},
+  {id:'main',title:'Main work',time:'about 30 min',items:[
+   it('spsingle','3 × 10','each leg + 10 s hold, left first',90,{hold:10}),
+   it('spdouble','3 × 10','+ 10–15 s hold',90,{hold:15}),
+   it('kbsquat','3 × 10–12','reps',90),
+   it('kbrdl','3 × 10','each side, left first',90),
+   it('hamcurl','3 × 10','+ 10–30 s hold',60,{hold:20})]},
+  {id:'opt',title:'Optional kettlebell finisher',time:'about 8 min',meta:'Only if you still have energy. Not part of the core plan yet.',items:[
+   it('kbswing','4 × 15–20','reps',60),it('kbsumo','3 × 10–12','reps',90)]}]},
+ {id:'d3',label:'Day 3',title:'Push + scapula',when:'e.g. Friday',secs:[WARM,
+  {id:'act',title:'Scapula activation',time:'about 12 min',rule:SCAPRULE,items:[
+   it('serratus','3 × 10','+ 10 s hold',45,{hold:10}),
+   it('wallslide','2 × 10','slow',45),
+   it('shext','2 × 10','+ 10 s hold',45,{hold:10}),
+   it('cuban','2 × 10','+ 10 s hold',45,{hold:10})]},
+  {id:'main',title:'Main work',time:'about 25 min',main:1,items:[mx('dips',150),mx('pushup',90),mx('skull',90)]},
+  {id:'fin',title:'Hip balance finisher',time:'about 6 min',rule:HIPRULE,items:[
+   it('slbridge','2 × 10','each side, left first, 2 s squeeze',45),
+   it('sideplank','2 × 20–30 s','each side, left first',30,{hold:25})]}]}
 ];
-const KEY='ubs-done-v1';
+const KEY='ubs-done-v2';
 let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const route=document.getElementById('route'),main=document.getElementById('main');
-/* Photos are kept on this phone (IndexedDB), since this page has no Claude storage. */
 let photos={},purl={};
 const IDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('cal-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const idb=(mode,fn)=>IDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('p',mode);const st=tx.objectStore('p');const out=fn(st);tx.oncomplete=()=>res(out&&out.result);tx.onerror=()=>rej(tx.error)}));
@@ -279,49 +328,51 @@ const shrink=f=>new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();
 const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const pd=x=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(x||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const fmt=x=>{const d=pd(x);return d?d.toLocaleDateString(undefined,{day:'numeric',month:'short'}):''};
-let settings={start:'',base:{}},logs=[],drafts={},sel={},flash='';
-try{const v=JSON.parse(localStorage.getItem('ubs-sel'));if(v&&typeof v==='object')sel=v}catch(e){}
+let settings={start:'',base:{}},logs=[],drafts={},flash='',day='d1';
+try{const v=localStorage.getItem('ubs-day');if(DAYS.some(d=>d.id===v))day=v}catch(e){}
 const weekNo=()=>{const a=pd(settings.start);if(!a)return 1;const b=pd(td());return Math.max(1,Math.floor((b-a)/864e5/7)+1)};
 const baseOf=id=>{const v=settings.base&&settings.base[id];return Number.isFinite(v)&&v>0?v:EX[id].base};
 const target=(id,w=weekNo())=>baseOf(id)+(EX[id].prog?Math.floor((w-1)/2):0);
 const lastLog=id=>logs.filter(l=>l.ex===id).sort((a,b)=>a.date<b.date?1:-1)[0];
 const mmss=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
-const tmHTML=(i,s)=>{const rest=i.rest||s.rest,hold=i.hold!=null?i.hold:s.hold;if(!rest)return '';return `<div class="tm">${hold?`<button class="tbtn" data-t="${hold}" data-tn="${esc(i.name)}" data-tk="Hold">⏱ Hold ${hold} s</button>`:''}<button class="tbtn" data-t="${rest}" data-tn="${esc(i.name)}" data-tk="Rest">⏱ Rest ${mmss(rest)}</button></div>`};
-const card=(i,label,dk,pk,extra)=>{const d=done[dk];return `<li class="card${d?' done':''}"><div class="art">${D[i.id]?D[i.id]():''}<span class="no">${label}</span>${i.view?`<span class="view">${esc(i.view)}</span>`:''}</div><div class="body"><h3>${esc(i.name)}</h3><div class="reps"><b>${esc(i.big)}</b><span>${esc(i.unit)}</span></div>${extra.top||''}<p class="cue">${esc(i.cue)}</p>${i.key?`<p class="key"><b>Key cue</b>${esc(i.key)}</p>`:''}${i.alt?`<p class="alt"><i>Option:</i> ${esc(i.alt)}</p>`:''}${i.trap?`<p class="trap"><b><span class="lv">${esc(i.trap.lv)} trap risk</span></b>${esc(i.trap.where)} <b>Fix:</b> ${esc(i.trap.fix)}</p>`:''}${i.note?`<p class="note">${esc(i.note)}</p>`:''}${extra.tm||''}${extra.log||''}${phHTML(pk,i.name)}<button class="tick" data-k="${dk}" aria-pressed="${!!d}">${d?'✓ Done':'Mark done'}</button></div></li>`};
+const restTxt=r=>r?(r>=60?mmss(r)+' min':r+' s'):'none';
+const tmHTML=i=>{if(!i.rest&&!i.hold)return '';return `<div class="tm">${i.hold?`<button class="tbtn" data-t="${i.hold}" data-tn="${esc(i.name)}" data-tk="Hold">⏱ Hold ${i.hold} s</button>`:''}${i.rest?`<button class="tbtn" data-t="${i.rest}" data-tn="${esc(i.name)}" data-tk="Rest">⏱ Rest ${mmss(i.rest)}</button>`:''}</div>`};
+const card=(i,label,dk,extra)=>{const d=done[dk];return `<li class="card${d?' done':''}"><div class="art">${D[i.id]?D[i.id]():''}<span class="no">${label}</span>${i.view?`<span class="view">${esc(i.view)}</span>`:''}</div><div class="body">${i.sug?`<p class="sug"><b>Suggested addition</b>${esc(i.sug)}</p>`:''}<h3>${esc(i.name)}</h3><div class="reps"><b>${esc(i.big)}</b><span>${esc(i.unit)}</span></div>${i.rest?`<p class="rest">Rest between sets: <b>${esc(restTxt(i.rest))}</b></p>`:''}${extra.top||''}<p class="cue">${esc(i.cue)}</p>${i.key?`<p class="key"><b>Key cue</b>${esc(i.key)}</p>`:''}${i.alt?`<p class="alt"><i>Option:</i> ${esc(i.alt)}</p>`:''}${i.trap?`<p class="trap"><b><span class="lv">${esc(i.trap.lv)} trap risk</span></b>${esc(i.trap.where)} <b>Fix:</b> ${esc(i.trap.fix)}</p>`:''}${i.note?`<p class="note">${esc(i.note)}</p>`:''}${tmHTML(i)}${extra.log||''}${phHTML(i.id,i.name)}<button class="tick" data-k="${dk}" aria-pressed="${!!d}">${d?'✓ Done':'Mark done'}</button></div></li>`};
 const logHTML=(id,dayId)=>{const e=EX[id],t=target(id),dr=drafts[id]||[],ll=lastLog(id);
  return `<div class="lg"><span>Log today</span><div class="sets">${Array.from({length:e.sets},(_,j)=>`<input type="number" inputmode="numeric" min="0" max="99" id="lg-${dayId}-${id}-${j}" data-d="${id}" data-j="${j}" value="${esc(dr[j]!=null?dr[j]:t)}" aria-label="Set ${j+1} reps">`).join('')}<button class="pbtn" data-log="${id}" data-day="${dayId}">Save</button></div>${ll?`<p class="pnote">Last: ${esc(fmt(ll.date))}, ${esc(ll.reps.join(' · '))} (target ${esc(ll.target)})</p>`:''}</div>`};
 function render(){
- const w=weekNo(),newBlk=settings.start&&w>1&&w%2===1;
- route.innerHTML=SECTIONS.map(s=>{const c=s.days?s.days.length+' programs':s.kind?'week '+w:s.items.length+' moves · '+esc(s.time);return `<li><a href="#${s.id}"><b>${esc(s.title)}</b><span>${c}</span></a></li>`}).join('');
- main.innerHTML=SECTIONS.map(s=>{
-  if(s.kind==='log')return logSection(w);
-  const day=s.days?(s.days.find(d=>d.id===sel[s.id])||s.days[0]):null;
-  const items=day?day.items.map(id=>{const e=EX[id];return Object.assign({},e,{big:e.sets+' × '+target(id,w),unit:'sets × reps'})}):s.items;
-  const kp=day?s.id+'-'+day.id:s.id,t=items.length,n=items.filter(i=>done[kp+'/'+i.id]).length;
-  const head=`<div class="sh"><div><h2>${esc(s.title)}</h2>${s.sub?`<p class="meta" style="font-weight:600;color:var(--ink)">${esc(s.sub)}</p>`:''}<p class="meta">${s.meta?esc(s.meta):t+' movements, '+esc(s.time)+', done in order without long rests'}</p></div><div class="prog"><div class="bar"><i style="width:${t?100*n/t:0}%"></i></div><span>${n} of ${t} done</span><button class="reset" data-reset="${kp}">Reset</button></div></div>`;
-  const tabs=day?`<div class="tabs" role="group" aria-label="Program">${s.days.map(d=>`<button data-day-sel="${d.id}" data-sec="${s.id}" aria-pressed="${d===day}">${esc(d.label)}</button>`).join('')}</div><p class="daydesc">${esc(day.desc)}</p><div class="progn"><b>Week ${w}</b><span>Every 2 weeks, add 1 rep to every set of pull-ups, chin-ups${day.id==='pull'?'':', dips, push-ups and inverted skull crushers'}. ${settings.start?'Counting from '+esc(fmt(settings.start))+'.':'Set your start date under Training log so the weeks count from day one.'}</span></div>${newBlk?`<p class="newblk" style="margin-bottom:18px">New 2-week block: add 1 rep to every set this week.</p>`:''}`:'';
-  const rule=s.rule?`<div class="rule"><b><span class="ring"></span>Trap watch</b><span>${esc(s.rule)}</span></div>`:'';
-  const cards=items.map((i,k)=>{const label=day&&day.pairs?(Math.floor(k/2)+1)+'ab'[k%2]:k+1;
-   const top=day&&i.prog?`<p class="alt"><i>Progression:</i> ${esc(baseOf(i.id))} reps in weeks 1–2, then +1 every 2 weeks.</p>`:'';
-   return card(i,label,kp+'/'+i.id,day?'main/'+i.id:s.id+'/'+i.id,{top,tm:tmHTML(i,s),log:day?logHTML(i.id,day.id):''})}).join('');
-  return `<section class="band" id="${s.id}"><div class="wrap">${head}${tabs}${rule}<ol class="grid">${cards}</ol></div></section>`;
- }).join('');
+ const w=weekNo(),newBlk=settings.start&&w>1&&w%2===1,D0=DAYS.find(d=>d.id===day);
+ route.innerHTML=DAYS.map(d=>`<li><a href="#" data-day="${d.id}" class="${d===D0?'on':''}" aria-pressed="${d===D0}"><b>${esc(d.label)}</b><span>${esc(d.title)}</span></a></li>`).join('')+`<li><a href="#log"><b>Log</b><span>week ${w}</span></a></li>`;
+ const week=`<section class="band wk"><div class="wrap"><div class="plan">${DAYS.map(d=>`<div class="${d===D0?'on':''}"><b>${esc(d.label)}</b><span>${esc(d.title)}</span><small>${esc(d.when)}</small></div>`).join('')}</div><p class="meta">Three days a week with a rest day between each (for example Mon, Wed, Fri). Every day: warm-up, then activation, then main work, then the short finisher. Rest is the time from the end of one set to the start of the next.</p></div></section>`;
+ main.innerHTML=week+D0.secs.map(s=>{
+  const items=s.items.map(i=>i.ex?Object.assign({},i,{big:i.sets+' × '+target(i.id,w),unit:'sets × reps'}):i);
+  const kp=D0.id+'-'+s.id,t=items.length,n=items.filter(i=>done[kp+'/'+i.id]).length;
+  const nsets=items.reduce((a,i)=>a+(parseInt(i.big,10)||0),0);
+  const head=`<div class="sh"><div><p class="kick">${esc(D0.label)} · ${esc(D0.title)}</p><h2>${esc(s.title)}</h2><p class="meta">${s.meta?esc(s.meta)+' ':''}${t} exercises, ${esc(s.time)}.</p></div><div class="prog"><div class="bar"><i style="width:${t?100*n/t:0}%"></i></div><span>${n} of ${t} done</span><button class="reset" data-reset="${kp}">Reset</button></div></div>`;
+  const prog=s.main?`<div class="progn"><b>Week ${w}</b><span>Every 2 weeks, add 1 rep to every set of ${esc(items.filter(i=>EX[i.id]&&EX[i.id].prog).map(i=>EX[i.id].name.replace(/ \(.*/,'').toLowerCase()).join(', '))}. ${settings.start?'Counting from '+esc(fmt(settings.start))+'.':'Set your start date under Training log so the weeks count from day one.'}</span></div>${newBlk?`<p class="newblk" style="margin-bottom:18px">New 2-week block: add 1 rep to every set this week.</p>`:''}`:'';
+  const rule=s.rule?`<div class="rule"><b><span class="ring"></span>${s.rule===HIPRULE?'Hip balance':'Trap watch'}</b><span>${esc(s.rule)}</span></div>`:'';
+  const table=`<table class="sum"><thead><tr><th>Exercise</th><th>Sets × reps</th><th>Rest</th></tr></thead><tbody>${items.map(i=>`<tr><td>${esc(i.name)}</td><td class="n">${esc(i.big)} <span>${esc(i.unit)}</span></td><td class="n">${esc(restTxt(i.rest))}</td></tr>`).join('')}</tbody></table>`;
+  const cards=items.map((i,k)=>{const top=i.ex&&i.prog?`<p class="alt"><i>Progression:</i> ${esc(baseOf(i.id))} reps in weeks 1–2, then +1 every 2 weeks.</p>`:'';
+   return card(i,k+1,kp+'/'+i.id,{top,log:i.ex?logHTML(i.id,D0.id):''})}).join('');
+  return `<section class="band" id="${s.id}"><div class="wrap">${head}${prog}${rule}${table}<ol class="grid">${cards}</ol></div></section>`;
+ }).join('')+logSection(w);
 }
 function logSection(w){
  const ids=Object.keys(EX),pr=ids.filter(id=>EX[id].prog);
  const blk=Math.floor((w-1)/2),first=Math.max(0,blk-1);
  const steps=[0,1,2,3].map(x=>first+x).map(b=>`<div class="${b===blk?'on':''}"><b>${baseOf('pullup')+b}</b><span>weeks ${2*b+1}–${2*b+2}</span></div>`).join('');
  const rows=logs.slice().sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:a.ex<b.ex?-1:1).slice(0,60).map(l=>{const ok=l.reps.every(x=>x>=l.target);return `<tr><td data-l="Date" class="n">${esc(fmt(l.date))}</td><td data-l="Week" class="n">${esc(l.week)}</td><td data-l="Exercise">${esc(EX[l.ex]?EX[l.ex].name:l.ex)}</td><td data-l="Reps">${esc(l.reps.join(' · '))}</td><td data-l="Target" class="n">${esc(l.target)} <span class="${ok?'hit':'miss'}">${ok?'hit':'short'}</span></td></tr>`}).join('');
- return `<section class="band" id="log"><div class="wrap"><div class="sh"><div><h2>Training log</h2><p class="meta">You are in week ${w}. Save each exercise from its card above; it lands here.</p></div></div>
+ return `<section class="band" id="log"><div class="wrap"><div class="sh"><div><h2>Training log</h2><p class="meta">You are in week ${w}. Save each main exercise from its card above; it lands here.</p></div></div>
  <div class="lgcols"><div>
  <h3>Pull-up and chin-up targets</h3><div class="steps">${steps}</div>
  <form id="setf"><div class="setg"><label for="st-start">Program start date<input type="date" id="st-start" value="${esc(settings.start)}"></label>${ids.map(id=>`<label for="st-${id}">${esc(EX[id].name)}: starting reps<input type="number" inputmode="numeric" min="1" max="99" id="st-${id}" value="${esc(baseOf(id))}"></label>`).join('')}</div><button class="pbtn" type="submit">Save settings</button></form>
  <p class="flash" aria-live="polite">${esc(flash)}</p>
- <p class="pnote">Weeks count from the start date. Exercises marked with progression (${esc(pr.map(id=>EX[id].name).join(', '))}) go up by 1 rep per set every 2 weeks. If a set fell short last time, repeat that target before moving on.</p>
+ <p class="pnote">Exercises with progression (${esc(pr.map(id=>EX[id].name).join(', '))}) go up by 1 rep per set every 2 weeks. If a set fell short last time, repeat that target before moving on.</p>
  </div><div>
- <h3>History</h3>${rows?`<div class="scroll"><table class="stack"><thead><tr><th>Date</th><th>Week</th><th>Exercise</th><th>Reps per set</th><th>Target</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<div class="empty">No sessions logged yet. Use "Log today" on any main-work card.</div>`}
+ <h3>History</h3>${rows?`<table class="stack"><thead><tr><th>Date</th><th>Week</th><th>Exercise</th><th>Reps per set</th><th>Target</th></tr></thead><tbody>${rows}</tbody></table>`:`<div class="empty">No sessions logged yet. Use "Log today" on any main-work card.</div>`}
  </div></div></div></section>`;
 }
+route.addEventListener('click',e=>{const a=e.target.closest('a[data-day]');if(!a)return;e.preventDefault();day=a.dataset.day;try{localStorage.setItem('ubs-day',day)}catch(err){}render();window.scrollTo({top:0})});
 const persist=()=>{try{localStorage.setItem('ubs-log',JSON.stringify(logs));localStorage.setItem('ubs-settings',JSON.stringify(settings))}catch(e){}};
 try{const a=JSON.parse(localStorage.getItem('ubs-log'));if(Array.isArray(a))logs=a;const b=JSON.parse(localStorage.getItem('ubs-settings'));if(b&&typeof b==='object')settings=Object.assign(settings,b)}catch(e){}
 main.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.d){(drafts[t.dataset.d]=drafts[t.dataset.d]||[])[+t.dataset.j]=t.value}});
