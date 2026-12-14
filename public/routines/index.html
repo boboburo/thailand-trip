@@ -125,15 +125,9 @@ const dkey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth(
 const FEELS=['😫','😕','😐','🙂','💪'];
 
 let routines=store.get('routines',null);
-if(!routines){routines=[
-  {id:uid(),name:'Upper body',items:[{name:'Tap Routines to add your upper body moves',target:'e.g. Push-ups — 3 × 10'}]},
-  {id:uid(),name:'Lower body',items:[{name:'Tap Routines to add your lower body moves',target:'e.g. Squats — 3 × 12'}]}
-];store.set('routines',routines)}
-/* Swap the placeholder routines for the calisthenics plan (only if still untouched). */
-{const U=[['Warm-up: wrist, elbow, shoulder circles','10 + 10 each way'],['Arm circles backwards, chest openers','10 each'],['Scapular rotations','10 + 10'],['Squats, jumping jacks, jump squats','10 / 20 / 10'],['Door frame chest stretch','2 × 20, then hold'],['Band reverse flies','10 + 10 s hold'],['Serratus push-ups on elbows','10 + 10 s hold'],['Band external rotation, palms up','10 + 10 s hold'],['Band shoulder extension','10 + 10 s hold'],['External rotation at shoulder height','10 + 10 s hold'],['Pull-ups','5 × 5 (+1 every 2 weeks)'],['Chin-ups','5 × 5 (+1 every 2 weeks)'],['Dips','5 × 5 (+1 every 2 weeks)'],['Push-ups','5 × 10'],['Australian rows','3 × 10'],['Inverted skull crushers','5 × 8'],['Pelican or bicep curls','3 × 10']],
- L=[['Hip bridges','2 × 10, hold 30 s–1 min'],['Hip marches','2 × 10, hold 30 s–1 min'],['Banded reverse squat, single leg','3 × 10 each + 10 s hold'],['Banded reverse squat, both legs','3 × 10 + 10–15 s hold'],['Ball hamstring curls','3 × 10 + 10–30 s hold'],['Front rack kettlebell squat','3 × 10–12'],['Single-leg abducted KB RDL','3 × 10 each side'],['Kettlebell sumo squat','4 × 10–12'],['Kettlebell swings','4 × 15–20']];
- const fix=(r,list)=>{if(r&&r.items.length===1&&/^Tap Routines/.test(r.items[0].name)){r.items=list.map(([name,target])=>({name,target}));return 1}};
- const a=fix(routines.find(r=>r.name==='Upper body'),U),b=fix(routines.find(r=>r.name==='Lower body'),L);if(a||b)store.set('routines',routines)}
+if(!routines){routines=[];store.set('routines',routines)}
+/* Only the calisthenics plan is kept: drop the old Upper/Lower body routines once. */
+if(!store.get('cleaned1',false)){routines=routines.filter(r=>r.name!=='Upper body'&&r.name!=='Lower body');store.set('routines',routines);store.set('cleaned1',true)}
 let logs=store.get('logs',[]);
 let ses=store.get('session',null);
 
@@ -158,7 +152,7 @@ function lastDone(rid){const l=logs.filter(x=>x.rid===rid).sort((a,b)=>b.at-a.at
   const days=Math.round((new Date(dkey(Date.now()))-new Date(dkey(l.at)))/864e5);return 'Last done '+(days===0?'today':days===1?'yesterday':days+' days ago')}
 function renderList(){
   $('rlist').innerHTML=routines.length?routines.map(r=>`<div class="card rt"><div class="grow"><h3>${esc(r.name)}</h3><span class="small">${r.items.length} move${r.items.length===1?'':'s'} · ${lastDone(r.id)}</span></div><button class="btn" data-start="${r.id}">Start</button></div>`).join('')
-    :`<div class="card empty"><p>No routines yet.</p><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#setup">Add your routines</a></div>`;
+    :'';
   $('rlist').insertAdjacentHTML('afterbegin',`<a class="card rt" href="/routines/calisthenics/" style="text-decoration:none;color:inherit;border:2px solid var(--acc)"><div class="grow"><h3>💪 Calisthenics training plan</h3><span class="small">Full card: drawings, cues, trap watch, timers, pull / push day log</span></div><span class="btn" style="display:inline-flex;align-items:center">Open</span></a>`);
   if(ses)$('rlist').insertAdjacentHTML('afterbegin',`<div class="card rt" style="border-color:var(--acc)"><div class="grow"><h3>${esc(ses.name)}</h3><span class="small">Session in progress</span></div><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#session">Resume</a></div>`);
 }
