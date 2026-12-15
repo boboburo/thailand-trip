@@ -408,6 +408,28 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 #pick .names button:hover{background:var(--sea);color:#fff}
 @media(max-width:600px){.day{grid-template-columns:64px minmax(0,1fr)}.date b{font-size:26px}dl{grid-template-columns:1fr}.status{width:100%;margin:0}.body{padding:12px 14px}.g2,.g3{grid-template-columns:1fr}.bk-row{grid-template-columns:minmax(0,1fr) auto}.bk-row .bk{grid-column:1/-1;justify-self:start}.task{grid-template-columns:auto minmax(0,1fr)}.task>.x{grid-column:2;justify-self:end}}
 @media(prefers-reduced-motion:no-preference){.day{transition:box-shadow .2s}.day.flash{box-shadow:0 0 0 3px var(--sun)}.meter i{transition:width .5s ease}.task{transition:background .3s,border-color .3s}}
+/* ---- EDC ---- */
+.edc-hero{border-radius:16px;padding:18px 20px;margin:0 0 16px;color:#fff;background:linear-gradient(120deg,#ff2e88,#8b3dff 55%,#2ed3e6)}
+.edc-hero h2{font-size:26px}.edc-hero p{margin:6px 0 0;color:#fff;opacity:.92}
+.edc-days{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.edc-picks{border:2px solid var(--sun);border-radius:14px;background:var(--sunsoft);padding:14px 16px;margin:0 0 18px}
+.edc-picks h3{font-size:18px;margin:0 0 8px}
+.edc-picks ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.edc-picks li{display:grid;gap:2px}
+.edc-picks li b{font:700 17px Sora,sans-serif}
+.edc-picks .t{font-weight:700;color:var(--sun);font-size:14px}
+.edc-picks .why{display:block;font-size:14px;color:var(--mute)}
+.edc-stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.edc-stage{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.edc-stage h3{font-size:16px;padding:10px 14px;color:#1b0b00}
+.edc-stage ul{list-style:none;margin:0;padding:4px 0}
+.edc-stage li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:8px;padding:7px 14px;font-size:15px;border-top:1px solid var(--line)}
+.edc-stage li:first-child{border-top:0}
+.edc-stage li span{color:var(--mute);font-size:13px;white-space:nowrap;padding-top:2px}
+.edc-stage li.rec{background:var(--sunsoft);box-shadow:inset 4px 0 0 var(--sun)}
+.edc-stage li.rec b{color:var(--sun)}
+.edc-stage li.now{outline:2px solid var(--aqua);outline-offset:-2px}
+.edc-stage li.now span::after{content:" · on now";color:var(--aqua);font-weight:700}
 </style>
 </head>
 <body>
@@ -483,6 +505,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <nav class="ribbon" id="ribbon" aria-label="Route"></nav>
     <nav class="tabs" aria-label="Pages">
       <a href="#diary" data-tab="diary">Diary</a>
+      <a href="#edc" data-tab="edc">🎪 EDC</a>
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
@@ -718,6 +741,14 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 <main class="band" id="view-backoffice" hidden><div class="wrap">
   <div class="pintro"><h2>🔒 Backoffice</h2><p>Passports and other private details. Only visible after signing in – nobody with just the app link can see them.</p></div>
   <div id="boBody"></div>
+</div></main>
+
+<main class="band" id="view-edc" hidden><div class="wrap">
+  <div class="edc-hero"><h2>🎪 EDC Thailand</h2><p>Sat 19 &amp; Sun 20 Dec · Rhythm Park, Laguna Phuket · 4pm – 12:30am. ⭐ = recommended.</p></div>
+  <div class="edc-days" id="edcDays"></div>
+  <section class="edc-picks" id="edcPicks"></section>
+  <div class="edc-stages" id="edcStages"></div>
+  <p class="fine">Set times from the Festival Dust schedule. Check the official EDC app on the day in case anything moves.</p>
 </div></main>
 
 <main class="band" id="view-links" hidden><div class="wrap">
@@ -1660,15 +1691,56 @@ $('#psr').addEventListener('click',e=>{const b=e.target.closest('[data-psr]');if
 $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).join('');
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
+// ================= EDC =================
+const EDC_STAGES=[['Kinetic Field','#ffb3d9'],['Circuit Grounds','#9fe3ff'],['Neon Garden','#a6f5a6'],['Stereobloom','#ffc785'],['Bionic Jungle','#ff9c8f'],['Boombox Stage','#ffb3e6']];
+const EDC_DAYS=[
+ {id:'d2',label:'Day 2 · Sat 19 Dec',date:'2026-12-19',stages:[
+  [['Am Not Joy','16:00','17:15'],['Kikie','17:15','18:30'],['Subtronics','18:30','19:30'],['Kaskade','19:35','20:39'],['James Hype','20:39','21:39'],['Mau P','21:44','23:04'],['Martin Garrix','23:10','24:30']],
+  [['Jaidee','16:00','17:00'],['Kaku','17:00','18:15'],['Taiki Nulight','18:15','19:15'],['Space 92 b2b Popof','19:15','20:30'],['Kanine b2b Sota','20:30','21:45'],['Restricted','21:45','23:00'],['I Hate Models','23:00','24:30']],
+  [['Noon','16:00','17:15'],['Nakadia','17:15','18:30'],['Supergloss','18:30','20:00'],['Horsegiirl','20:00','21:30'],['VTSS','21:30','23:00'],['Afem Syko b2b Funk Tribu','23:00','24:30']],
+  [['Thanac','16:00','17:00'],['Daxson','17:00','18:00'],['Alpha 9','18:00','19:00'],['Giuseppe','19:00','20:00'],['Andrew Rayel','20:00','21:00'],['Paul van Dyk','21:00','22:00'],['Hannah Laing','22:00','23:15'],['Marlo','23:15','24:30']],
+  [['Ekanan','16:00','17:15'],['Gudfella','17:15','18:30'],['Omri.','18:30','20:00'],['Alex Wann','20:00','21:30'],['Rafael','21:30','23:00'],['Chasewest','23:00','24:30']],
+  [['Lee:on','16:00','17:10'],['No Sense','17:10','18:05'],['Certified','18:05','19:00'],['Xulalit','19:00','19:55'],['Elsss','19:55','20:50'],['Fazad','20:50','21:45'],['Lisitsyn','21:45','22:40'],['Yann Lawyer','22:40','23:35'],['Sam Linden','23:35','24:30']]]},
+ {id:'d3',label:'Day 3 · Sun 20 Dec',date:'2026-12-20',stages:[
+  [['Bravery','16:00','17:10'],['Juntaro','17:10','18:24'],['Carta','18:24','19:24'],['Miss Monique','19:24','20:24'],['Worship','20:24','21:39'],['Green Velvet b2b Steve','21:39','23:09'],['DJ Snake','23:15','24:30']],
+  [['Sundaysundae','16:00','17:00'],['Osmosis Jones','17:00','18:15'],['Roz','18:15','19:30'],['Hamdi','19:30','20:45'],['Sofi Tukker','20:45','22:00'],['Max Styler','22:00','23:15'],['Tiësto','23:15','24:30']],
+  [['Mr. Sour b2b Sacha Muki','16:00','17:15'],['Fifi','17:15','18:30'],['Dean Turnley','18:30','20:00'],['Omar+','20:00','21:30'],['Loco Dice','21:30','23:00'],['Jamie Jones','23:00','24:30']],
+  [['Sihk','16:00','17:15'],['Anderex','17:15','18:30'],['Coone','18:30','19:30'],['Showtek','19:30','20:30'],['Darren Styles','20:30','21:30'],['Sickmode','21:30','22:30'],['Da Tweekaz','22:30','23:30'],['Lil Texas','23:30','24:30']],
+  [['Oxyboy','16:00','17:15'],['Genji','17:15','18:30'],['Bella Claxton b2b Kyle','18:30','20:00'],['Quest','20:00','21:30'],['Noise Mafia b2b Supergloss','21:30','23:00'],['Clara Cuve','23:00','24:30']],
+  [['Sweetheart','16:00','17:15'],['Nobiblack','17:15','18:30'],['Jojoh','18:30','19:30'],['Karlie','19:30','20:30'],['Yao','20:30','21:30'],['Thanawisut','21:30','22:30'],['Anti Headliner','22:30','23:30'],['Brenda','23:30','24:30']]]}
+];
+const EDC_REC={'Horsegiirl':'Playful hard-groove techno; a fun warm-up before the headliners','Mau P':'Tech-house bangers, straight on Kinetic Field before Garrix','Martin Garrix':'Day 2 closer on the main stage. Stay put after Mau P','Tiësto':'Day 3 closer on Circuit Grounds (DJ Snake is on Kinetic at the same time)'};
+let edcDay=null;
+const edcFmt=t=>{let [h,m]=t.split(':').map(Number);h%=24;const ap=h>=12?'pm':'am';const h12=h%12||12;return m?`${h12}:${String(m).padStart(2,'0')}${ap}`:`${h12}${ap}`};
+const edcMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+function edcNow(){ // minutes since 00:00 of the festival day, Thailand time
+  const bkk=new Date(Date.now()+7*3600e3).toISOString();const d=bkk.slice(0,10),mins=+bkk.slice(11,13)*60+ +bkk.slice(14,16);
+  for(const x of EDC_DAYS){if(d===x.date)return{id:x.id,m:mins};const next=new Date(Date.parse(x.date)+864e5).toISOString().slice(0,10);if(d===next&&mins<60)return{id:x.id,m:mins+1440}}
+  return null}
+function renderEdc(){
+  const now=edcNow();
+  if(!edcDay)edcDay=now?now.id:(new Date(Date.now()+7*3600e3).toISOString().slice(0,10)>='2026-12-20'?'d3':'d2');
+  $('#edcDays').innerHTML=EDC_DAYS.map(x=>`<button class="seg" type="button" data-edc="${x.id}" aria-pressed="${x.id===edcDay}">${esc(x.label)}</button>`).join('');
+  const day=EDC_DAYS.find(x=>x.id===edcDay);
+  const picks=[];day.stages.forEach((sets,i)=>sets.forEach(s=>{if(EDC_REC[s[0]])picks.push([...s,EDC_STAGES[i][0]])}));
+  picks.sort((a,b)=>edcMin(a[1])-edcMin(b[1]));
+  $('#edcPicks').innerHTML=`<h3>⭐ Recommended · ${esc(day.label.split(' · ')[1])}</h3><ol>${picks.map(p=>`<li><span class="t">${edcFmt(p[1])}–${edcFmt(p[2])}</span><span><b>${esc(p[0])}</b> · ${esc(p[3])}<span class="why">${esc(EDC_REC[p[0]])}</span></span></li>`).join('')}</ol>`;
+  $('#edcStages').innerHTML=day.stages.map((sets,i)=>`<section class="edc-stage"><h3 style="background:${EDC_STAGES[i][1]}">${esc(EDC_STAGES[i][0])}</h3><ul>${sets.map(s=>{
+    const rec=!!EDC_REC[s[0]],on=now&&now.id===edcDay&&now.m>=edcMin(s[1])&&now.m<edcMin(s[2]);
+    return `<li class="${rec?'rec':''}${on?' now':''}"><span>${edcFmt(s[1])}–${edcFmt(s[2])}</span><b>${rec?'⭐ ':''}${esc(s[0])}</b></li>`}).join('')}</ul></section>`).join('');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edc]');if(!b)return;edcDay=b.dataset.edc;renderEdc()});
+setInterval(()=>{if(!$('#view-edc').hidden)renderEdc()},60000);
+
 // ================= tabs =================
-const TABS=['diary','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','edc','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='edc')renderEdc();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
