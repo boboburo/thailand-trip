@@ -430,6 +430,31 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .edc-stage li.rec b{color:var(--sun)}
 .edc-stage li.now{outline:2px solid var(--aqua);outline-offset:-2px}
 .edc-stage li.now span::after{content:" · on now";color:var(--aqua);font-weight:700}
+.edc-stage li{grid-template-columns:104px minmax(0,1fr) auto;align-items:center}
+.edc-stage li.voted{background:color-mix(in srgb,#ffd84d 22%,var(--card))}
+.edc-stage li.rec.voted{background:linear-gradient(90deg,var(--sunsoft),color-mix(in srgb,#ffd84d 22%,var(--card)))}
+.edc-stage li.clash{box-shadow:inset -4px 0 0 #e03131}
+.edc-stage li.rec.clash{box-shadow:inset 4px 0 0 var(--sun),inset -4px 0 0 #e03131}
+.edc-vote{display:flex;align-items:center;gap:4px}
+.evbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-width:44px;min-height:36px;padding:2px 10px;font:700 15px Karla,sans-serif;cursor:pointer}
+.evbtn.on{background:#ffd84d;border-color:#e0b400;color:#1b1030}
+.evbtn:disabled{opacity:.55;cursor:default}
+.who3{display:inline-flex}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font:800 12px Karla,sans-serif;color:#fff;border:2px solid var(--card);margin-left:-6px}
+.who3 .av:first-child{margin-left:0}
+.av-Brian{background:#1c7ed6}.av-Eoin{background:#e8590c}.av-Joanna{background:#ae3ec9}
+.cflag{display:block;font-size:12px;font-weight:700;color:#e03131;margin-top:2px}
+.edc-stage li .cflag{white-space:normal;color:#e03131;font-size:12px;padding:0}.edc-stage li .edc-vote span{padding:0;color:#fff;font-size:12px}
+.edc-crew{border:2px solid #e0b400;border-radius:14px;background:color-mix(in srgb,#ffd84d 16%,var(--card));padding:14px 16px;margin:0 0 18px}
+.edc-crew h3{font-size:18px;margin:0 0 4px}.edc-crew>p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.edc-crew ol{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.edc-crew li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line)}
+.edc-crew li.all3{border:2px solid #e0b400}
+.edc-crew li.clash{border-left:5px solid #e03131}
+.edc-crew .t{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.edc-crew b{font:700 16px Sora,sans-serif}.edc-crew small{color:var(--mute)}
+.edc-clashes{border:2px solid #e03131;border-radius:14px;background:color-mix(in srgb,#e03131 10%,var(--card));padding:12px 16px;margin:0 0 18px}
+.edc-clashes h3{font-size:17px;margin:0 0 6px;color:#c92a2a}.edc-clashes ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
 </style>
 </head>
 <body>
@@ -744,8 +769,10 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-edc" hidden><div class="wrap">
-  <div class="edc-hero"><h2>🎪 EDC Thailand</h2><p>Sat 19 &amp; Sun 20 Dec · Rhythm Park, Laguna Phuket · 4pm – 12:30am. ⭐ = recommended.</p></div>
+  <div class="edc-hero"><h2>🎪 EDC Thailand</h2><p>Sat 19 &amp; Sun 20 Dec · Rhythm Park, Laguna Phuket · 4pm – 12:30am. ⭐ = recommended · tap 👍 on any act you want to see.</p></div>
   <div class="edc-days" id="edcDays"></div>
+  <section class="edc-clashes" id="edcClash" hidden></section>
+  <section class="edc-crew" id="edcCrew"></section>
   <section class="edc-picks" id="edcPicks"></section>
   <div class="edc-stages" id="edcStages"></div>
   <p class="fine">Set times from the Festival Dust schedule. Check the official EDC app on the day in case anything moves.</p>
@@ -783,7 +810,7 @@ const store = { get(){ try { return localStorage.getItem('trip-name') } catch(e)
 let me = store.get(); if (!NAMES.includes(me)) me = null;
 let canWrite = false; // true once we're connected and a name is picked
 let connected = false;
-const updateWrite = () => { canWrite = connected && !!me; $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; $('#iform').hidden = !canWrite; };
+const updateWrite = () => { canWrite = connected && !!me; if(typeof renderEdc==='function'&&!$('#view-edc').hidden)setTimeout(renderEdc); $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; $('#iform').hidden = !canWrite; };
 $('#names').innerHTML = NAMES.map(n => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('');
 $('#whoSel').innerHTML = [...NAMES, 'Everyone'].map(n => `<option>${esc(n)}</option>`).join('');
 function showMe() {
@@ -1138,7 +1165,7 @@ function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&
     ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
 function renderIdeas(){
   if($('#view-ideas').hidden)return;
-  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating');
+  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating'&&i.cat!=='EdcVote');
   const used=ICATS.filter(c=>plain.some(i=>i.cat===c));
   $('#ifilters').innerHTML=plain.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
   const ok=u=>/^https:\/\//i.test(String(u||''));
@@ -1279,7 +1306,7 @@ function renderCountdown(){
 function renderBoard(){
   const P={};NAMES.forEach(n=>P[n]={pts:0,c:{idea:0,note:0,book:0,tick:0,vote:0,day:0,link:0,rate:0}});
   const add=(n,k,v)=>{if(P[n]){P[n].pts+=v;P[n].c[k]++}};
-  ideas.forEach(i=>{if(i.cat==='PairRating'){let R={};try{R=JSON.parse(i.note||'{}')}catch(e){}Object.keys(R).forEach(n=>add(n,'rate',2));return}add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
+  ideas.forEach(i=>{if(i.cat==='PairRating'){let R={};try{R=JSON.parse(i.note||'{}')}catch(e){}Object.keys(R).forEach(n=>add(n,'rate',2));return}if(i.cat==='EdcVote'){(i.votes||[]).forEach(v=>add(v,'vote',1));return}add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
   notes.forEach(n=>add(n.by,'note',1));
   bookings.forEach(b=>add(b.by,'book',3));
   links.forEach(l=>add(l.by,'link',2));
@@ -1557,7 +1584,7 @@ function extraPlaces(){
 function allPlaces(withHidden){
   const m=new Map([...seedPlaces,...extraPlaces()].map(p=>[p.id,{...p,votes:p.votes||[]}]));
   for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes??b.votes??[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
-  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating'].includes(i.cat))continue;
+  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating','EdcVote'].includes(i.cat))continue;
     m.set('idea-'+i.id,{id:'idea-'+i.id,name:i.title,cat:ideaCatMap[i.cat]||'Other',area:PAREAS.find(a=>(i.where||'').toLowerCase().includes(a.toLowerCase().split(' ')[0]))||'Thailand',addr:i.where||'',note:i.note||'',src:['Ideas'],ig:/instagram/.test(i.url||'')?i.url:'',maps:/google|goo\.gl/.test(i.url||'')?i.url:'',link:i.url||'',votes:i.votes||[],ideaId:i.id,by:i.by})}
   for(const p of m.values()){const k=CONTACTS[p.id]||(p.cat==='Aesthetics'&&Object.entries(CONTACTS).find(([key])=>key.startsWith('aes:')&&(p.name||'').toLowerCase().includes(key.slice(4)))?.[1]);if(k)for(const f of ['line','wa','tel'])if(!p[f]&&k[f])p[f]=k[f]}
   return [...m.values()].filter(p=>withHidden?p.hidden:!p.hidden);
@@ -1725,10 +1752,33 @@ function renderEdc(){
   const picks=[];day.stages.forEach((sets,i)=>sets.forEach(s=>{if(EDC_REC[s[0]])picks.push([...s,EDC_STAGES[i][0]])}));
   picks.sort((a,b)=>edcMin(a[1])-edcMin(b[1]));
   $('#edcPicks').innerHTML=`<h3>⭐ Recommended · ${esc(day.label.split(' · ')[1])}</h3><ol>${picks.map(p=>`<li><span class="t">${edcFmt(p[1])}–${edcFmt(p[2])}</span><span><b>${esc(p[0])}</b> · ${esc(p[3])}<span class="why">${esc(EDC_REC[p[0]])}</span></span></li>`).join('')}</ol>`;
-  $('#edcStages').innerHTML=day.stages.map((sets,i)=>`<section class="edc-stage"><h3 style="background:${EDC_STAGES[i][1]}">${esc(EDC_STAGES[i][0])}</h3><ul>${sets.map(s=>{
-    const rec=!!EDC_REC[s[0]],on=now&&now.id===edcDay&&now.m>=edcMin(s[1])&&now.m<edcMin(s[2]);
-    return `<li class="${rec?'rec':''}${on?' now':''}"><span>${edcFmt(s[1])}–${edcFmt(s[2])}</span><b>${rec?'⭐ ':''}${esc(s[0])}</b></li>`}).join('')}</ul></section>`).join('');
+  // crew votes (stored in ideas as cat EdcVote, one doc per act)
+  const sets=[];day.stages.forEach((ss,i)=>ss.forEach(x=>sets.push({name:x[0],a:edcMin(x[1]),b:edcMin(x[2]),s:x[1],e:x[2],stage:EDC_STAGES[i][0],si:i,id:edcId(day.id,x[0]),rec:!!EDC_REC[x[0]]})));
+  sets.forEach(x=>{x.votes=edcVotes(x.id)});
+  const wanted=sets.filter(x=>x.votes.length||x.rec);
+  const clashOf=x=>wanted.filter(y=>y!==x&&y.si!==x.si&&y.a<x.b&&x.a<y.b&&(x.votes.length||y.votes.length));
+  sets.forEach(x=>{x.clash=(x.votes.length||x.rec)?clashOf(x):[]});
+  const crew=sets.filter(x=>x.votes.length).sort((a,b)=>a.a-b.a||b.votes.length-a.votes.length);
+  const avs=v=>`<span class="who3">${NAMES.filter(n=>v.includes(n)).map(n=>`<span class="av av-${n}" title="${esc(n)}">${n[0]}</span>`).join('')}</span>`;
+  const vbtn=x=>{const mine=me&&x.votes.includes(me);return `<span class="edc-vote">${avs(x.votes)}<button type="button" class="evbtn${mine?' on':''}" data-evote="${esc(x.id)}" data-ename="${esc(x.name)}" data-estage="${esc(x.stage)}" aria-pressed="${!!mine}" aria-label="${mine?'Remove your vote for':'Vote for'} ${esc(x.name)}"${canWrite?'':' disabled'}>👍${x.votes.length?' '+x.votes.length:''}</button></span>`};
+  const cl=x=>x.clash.length?`<span class="cflag">⚠️ Clashes with ${x.clash.map(y=>esc(y.name)).join(', ')}</span>`:'';
+  $('#edcCrew').innerHTML=`<h3>👍 Crew picks · ${esc(day.label.split(' · ')[1])}</h3><p>${canWrite?'Tap 👍 on any act below. Everyone sees who wants to go.':'Pick your name at the top to vote.'} <span class="who3">${NAMES.map(n=>`<span class="av av-${n}">${n[0]}</span>`).join('')}</span> ${NAMES.join(' · ')}</p>`+
+    (crew.length?`<ol>${crew.map(x=>`<li class="${x.votes.length===NAMES.length?'all3':''}${x.clash.length?' clash':''}"><span><span class="t">${edcFmt(x.s)}–${edcFmt(x.e)} · ${esc(x.stage)}</span><b>${x.votes.length===NAMES.length?'🔥 ':''}${esc(x.name)}</b>${cl(x)}</span>${vbtn(x)}</li>`).join('')}</ol>`:'<p>No votes yet for this day.</p>');
+  const pairs=[];sets.forEach(x=>x.clash.forEach(y=>{if(x.a<y.a||(x.a===y.a&&x.si<y.si))pairs.push([x,y])}));
+  const cb=$('#edcClash');cb.hidden=!pairs.length;
+  cb.innerHTML=pairs.length?`<h3>⚠️ Clashes · ${pairs.length}</h3><ul>${pairs.map(([x,y])=>`<li><b>${esc(x.name)}</b> (${esc(x.stage)}, ${edcFmt(x.s)}–${edcFmt(x.e)}) overlaps <b>${esc(y.name)}</b> (${esc(y.stage)}, ${edcFmt(y.s)}–${edcFmt(y.e)})</li>`).join('')}</ul>`:'';
+  $('#edcStages').innerHTML=day.stages.map((ss,i)=>`<section class="edc-stage"><h3 style="background:${EDC_STAGES[i][1]}">${esc(EDC_STAGES[i][0])}</h3><ul>${ss.map(st=>{
+    const x=sets.find(z=>z.si===i&&z.name===st[0]),rec=x.rec,on=now&&now.id===edcDay&&now.m>=x.a&&now.m<x.b;
+    return `<li class="${rec?'rec':''}${on?' now':''}${x.votes.length?' voted':''}${x.clash.length?' clash':''}"><span>${edcFmt(st[1])}–${edcFmt(st[2])}</span><b>${rec?'⭐ ':''}${esc(st[0])}${cl(x)}</b>${vbtn(x)}</li>`}).join('')}</ul></section>`).join('');
 }
+const edcId=(d,n)=>'edc-'+d+'-'+n.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const edcVotes=id=>{const d=ideas.find(i=>i.id===id&&i.cat==='EdcVote');return (d&&d.votes||[]).filter(n=>NAMES.includes(n))};
+async function edcToggle(b){
+  if(!db||!canWrite||!me)return;const id=b.dataset.evote;const v=new Set(edcVotes(id));v.has(me)?v.delete(me):v.add(me);const votes=NAMES.filter(n=>v.has(n));
+  b.disabled=true;
+  try{if(votes.length)await db.collection('ideas').doc(id).set({title:b.dataset.ename.slice(0,120),cat:'EdcVote',where:b.dataset.estage.slice(0,80),url:'',note:'',votes,by:me,at:new Date().toISOString()});else await db.collection('ideas').doc(id).delete();setStatus(v.has(me)?'Voted 👍':'Vote removed')}catch(err){b.disabled=false;refused(err)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-evote]');if(b&&!b.disabled)edcToggle(b)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edc]');if(!b)return;edcDay=b.dataset.edc;renderEdc()});
 setInterval(()=>{if(!$('#view-edc').hidden)renderEdc()},60000);
 
@@ -1777,7 +1827,7 @@ showMe();route();
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard();if(!$('#view-edc').hidden)renderEdc()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
