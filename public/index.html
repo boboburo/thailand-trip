@@ -487,6 +487,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
+      <a href="#pairs" data-tab="pairs" class="spicy"><span class="fl" aria-hidden="true">🔥</span>Eoin’s Gay Saunas<span class="fl" aria-hidden="true">🌶️</span></a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
@@ -670,6 +671,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <p class="fine">Ranked by review strength and reputation. Ratings are from Google via TatScout, inkppl and Trustindex (Dec 2026). "Reviews &amp; photos" opens Google Maps, where customers post photos of their tattoos.</p>
 </div></main>
 
+<main class="band" id="view-pairs" hidden><div class="wrap">
+  <div class="pintro"><h2>🧖‍♂️ Eoin’s Gay Sauna Recommendations</h2><p>Eoin’s picks, top recommendation first. Each sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
+  <div class="ifilters" id="pfilters"></div>
+  <ul class="pairs" id="pairList"></ul>
+</div></main>
+
 <main class="band" id="view-malls" hidden><div class="wrap">
   <div class="pintro"><h2>🛍️ Bangkok shopping malls</h2><p>A few malls worth a look while we're in Bangkok (30 Dec – 2 Jan, and again before the flight on 14 Jan). Most open 10am–10pm. Ask for the tourist VAT refund form when you pay.</p></div>
   <div class="ifilters" id="mfilters"></div>
@@ -677,7 +684,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-places" hidden><div class="wrap">
-  <div class="pintro"><h2>📍 JoJo’s Places</h2><p>Everything in one list: Brian’s Google Maps saves, Instagram finds, malls, ideas, aesthetics clinics and nail salons. Filter by area or type, tap 📍 Near me on your phone to sort by distance, and 👍 the ones you want to go to.</p></div>
+  <div class="pintro"><h2>📍 JoJo’s Places</h2><p>Everything in one list: Brian’s Google Maps saves, Instagram finds, malls, ideas, aesthetics clinics, saunas and nail salons. Filter by area or type, tap 📍 Near me on your phone to sort by distance, and 👍 the ones you want to go to.</p></div>
   <div class="pboard" id="pboard"></div>
   <div class="pfbar" id="pfbar"></div>
   <form class="iform" id="paddForm" hidden>
@@ -1288,6 +1295,25 @@ function starRow(pid,side,r){const rater=RATERS[side],mine=me===rater&&canWrite,
   return `<div class="stars" role="group" aria-label="${rater}'s rating">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=val?'on':''}" data-rate="${pid}" data-side="${side}" data-n="${n}" aria-label="${n} star${n>1?'s':''}"${mine?'':' disabled'}>★</button>`).join('')}<span class="who">${val?`${esc(rater===me?'You':rater)}: ${val}/5`:mine?'Tap to rate':`Waiting for ${rater}'s rating`}</span></div>
   ${r&&r.c?`<p class="rnote">“${esc(r.c)}” – ${esc(rater===me?'you':rater)}</p>`:''}
   ${mine?`<form class="rcomment" data-pid="${pid}" data-side="${side}"><input name="c" maxlength="140" placeholder="Add a comment (optional)" value="" aria-label="Comment"><button class="btn" type="submit">Save</button></form>`:''}`}
+function renderPairs(){
+  if($('#view-pairs').hidden)return;
+  $('#pfilters').innerHTML=['All','Bangkok','Phuket'].map(c=>`<button class="seg" data-pf="${c}" aria-pressed="${c===pfilter}">${c}</button>`).join('');
+  $('#pairList').innerHTML=PAIRS.filter(p=>pfilter==='All'||p.city===pfilter).map(p=>{const R=pairRatings(p.id);
+   const half=(side,v,emoji,kind)=>`<div class="half"><span class="kind">${emoji} ${kind}</span><h4>${esc(v.name)}</h4><small>${esc(v.addr)}</small><p>${esc(v.info)}</p><a href="${GM(v.q)}" target="_blank" rel="noopener">Open in Maps ↗</a>${starRow(p.id,side,R[RATERS[side]])}</div>`;
+   return `<li class="pair${p.top?' toppick':''}"><header><h3>${p.top?'<span class="topbadge">⭐ Eoin’s top pick</span> ':''}${esc(p.area)}, ${esc(p.city)}</h3><span>🚶 ${esc(p.walk)}</span></header><div class="halves">${half('s',p.s,'🧖‍♂️','Sauna')}<div class="pjoin" aria-hidden="true"><span>↔</span></div>${half('n',p.n,'💅','Mani-pedi')}</div></li>`}).join('');
+}
+async function saveRating(pid,side,patch){
+  const rater=RATERS[side];if(me!==rater||!db||!canWrite)return;
+  const R=pairRatings(pid);R[rater]={...(R[rater]||{}),...patch};
+  const p=PAIRS.find(x=>x.id===pid);
+  try{await db.collection('ideas').doc('pair-'+pid).set({title:`Ratings: ${p.area}`,cat:'PairRating',where:p.city,url:'',note:JSON.stringify(R).slice(0,500),votes:[],by:rater,at:new Date().toISOString()});setStatus('Rating saved')}catch(err){refused(err)}
+}
+$('#view-pairs').addEventListener('click',e=>{
+  const f=e.target.closest('[data-pf]');if(f){pfilter=f.dataset.pf;renderPairs();return}
+  const b=e.target.closest('[data-rate]');if(b&&!b.disabled)saveRating(b.dataset.rate,b.dataset.side,{r:Number(b.dataset.n)});
+});
+$('#view-pairs').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=f.elements.c.value.trim();if(!c)return;saveRating(f.dataset.pid,f.dataset.side,{c:c.slice(0,140)});f.reset()});
+
 // ================= BANGKOK MALLS =================
 const MALLS=[
  {name:'Siam Paragon',type:'Luxury',area:'Siam',transit:'BTS Siam (direct link)',hours:'10am–10pm',info:'Big-name luxury brands, the Gourmet Eats food hall and SEA Life aquarium underneath.',tip:'Paragon Hall is one of the White Party venues, so easy to combine.',q:'Siam Paragon, 991 Rama I Rd, Bangkok'},
@@ -1491,8 +1517,8 @@ const waUrl=v=>{const d=String(v||'').replace(/[^\d]/g,'');return d?'https://wa.
 const telUrl=v=>{const d=String(v||'').replace(/[^\d+]/g,'');return d?'tel:'+d:''};
 function extraPlaces(){
   const out=[];
-  const seenN=new Set();for(const pr of PAIRS)for(const side of ['n']){const v=pr[side];if(seenN.has(v.name))continue;seenN.add(v.name);const o=pr[side==='s'?'n':'s'],id=`pair-${pr.id}-${side}`,ll=PAIR_LL[`${pr.id}-${side}`];
-    out.push({id,name:v.name,cat:'Spa & wellness',area:pr.city,addr:v.addr,note:`💅 Mani-pedi – ${v.info}`,src:['Mani-pedi'],maps:GM(v.q),...(ll?{lat:ll[0],lng:ll[1]}:{})})}
+  for(const pr of PAIRS)for(const side of ['s','n']){const v=pr[side],o=pr[side==='s'?'n':'s'],id=`pair-${pr.id}-${side}`,ll=PAIR_LL[`${pr.id}-${side}`];
+    out.push({id,name:v.name,cat:'Spa & wellness',area:pr.city,addr:v.addr,note:`${side==='s'?'🧖 Sauna':'💅 Mani-pedi'} – ${v.info} Paired with ${o.name} (${pr.walk.toLowerCase()}).`,src:['Eoin’s Gay Saunas'],maps:GM(v.q),...(ll?{lat:ll[0],lng:ll[1]}:{})})}
   for(const i of ideas){if(i.cat!=='Aesthetics')continue;const ll=AES_LL.find(([r])=>r.test(i.title||''));
     out.push({id:'aes-'+i.id,name:i.title,cat:'Aesthetics',area:i.where==='Other'?'Thailand':(i.where||'Thailand'),addr:'',note:i.note||'',src:['Aesthetics'],link:i.url||'',ideaId:i.id,votes:i.votes||[],...(ll?{lat:ll[1],lng:ll[2]}:{})})}
   return out;
@@ -1635,17 +1661,17 @@ $('#paddForm [name=cat]').innerHTML=PCATS.map(c=>`<option>${esc(c)}</option>`).j
 $('#paddForm [name=area]').innerHTML=PAREAS.map(c=>`<option>${esc(c)}</option>`).join('');
 
 // ================= tabs =================
-const TABS=['diary','bookings','todos','places','aesthetics','tattoo','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
-function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderLinks();renderCrew()}
+function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
 
 // ================= start up =================
 async function seedOnce(fs, fdb){
@@ -1679,7 +1705,7 @@ showMe();route();
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderBoard()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
