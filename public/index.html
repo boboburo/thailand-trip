@@ -408,6 +408,37 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 #pick .names button:hover{background:var(--sea);color:#fff}
 @media(max-width:600px){.day{grid-template-columns:64px minmax(0,1fr)}.date b{font-size:26px}dl{grid-template-columns:1fr}.status{width:100%;margin:0}.body{padding:12px 14px}.g2,.g3{grid-template-columns:1fr}.bk-row{grid-template-columns:minmax(0,1fr) auto}.bk-row .bk{grid-column:1/-1;justify-self:start}.task{grid-template-columns:auto minmax(0,1fr)}.task>.x{grid-column:2;justify-self:end}}
 @media(prefers-reduced-motion:no-preference){.day{transition:box-shadow .2s}.day.flash{box-shadow:0 0 0 3px var(--sun)}.meter i{transition:width .5s ease}.task{transition:background .3s,border-color .3s}}
+/* ---- Fish ---- */
+.fish-hero{border-radius:16px;padding:18px 20px;margin:0 0 16px;color:#fff;background:linear-gradient(120deg,#0b5d73,#1098ad 50%,#3bc9db)}
+.fish-hero h2{font-size:22px}.fish-hero p{margin:6px 0 0;color:#fff;opacity:.94}
+.fish-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.fish-board>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
+.fish-board b{display:block;font:700 22px Sora,sans-serif}.fish-board small{color:var(--mute);font-size:13px}
+.fish-board .bar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.fish-board .bar i{display:block;height:100%;background:#1098ad}
+.fish-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.fish-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.fcard{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.fcard.seen{border:2px solid #1098ad}
+.fflip{appearance:none;border:0;padding:0;margin:0;background:none;color:inherit;text-align:left;cursor:pointer;font:inherit;display:block;width:100%;perspective:1200px}
+.finner{display:grid;transition:transform .5s;transform-style:preserve-3d}
+.fcard.flipped .finner{transform:rotateY(180deg)}
+.fface{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column}
+.fback{transform:rotateY(180deg);padding:16px 18px;background:linear-gradient(160deg,color-mix(in srgb,#1098ad 14%,var(--card)),var(--card));gap:8px}
+.fpic{flex:1;min-height:200px;background:color-mix(in srgb,#1098ad 18%,var(--card));display:grid;place-items:center;font-size:64px;overflow:hidden}
+.fpic img{width:100%;height:100%;object-fit:cover;display:block}
+.fmeta{padding:12px 16px;display:grid;gap:3px}
+.fmeta h3{font:700 16px/1.25 Sora,sans-serif;margin:0}.fmeta i{color:var(--mute);font-size:13px}
+.fwhere{font-size:13px;font-weight:700;color:#0b7285}
+.fhint{font-size:12px;color:var(--mute);margin-top:2px}
+.fback h3{font:700 15px/1.25 Sora,sans-serif;margin:0}.fback ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;line-height:1.4}
+.fback .look{font-size:14px;background:var(--card);border:1px dashed #1098ad;border-radius:10px;padding:8px 10px}
+.fcredit{font-size:11px;color:var(--mute);padding:0 16px 6px}.fcredit a{color:var(--mute)}
+.fspot{border-top:1px solid var(--line);padding:10px 14px;display:grid;gap:6px;margin-top:auto}
+.fspot .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fsbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;min-height:40px;padding:4px 14px;font:700 15px Karla,sans-serif;cursor:pointer}
+.fsbtn.on{background:#1098ad;border-color:#0b7285;color:#fff}.fsbtn:disabled{opacity:.55;cursor:default}
+.fspot ul{list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute);display:grid;gap:2px}
+.fwform{display:flex;gap:6px}.fwform input{min-height:36px;padding:4px 10px;font-size:14px;flex:1;min-width:0}.fwform .btn{min-height:36px}
 /* ---- EDC ---- */
 .edc-hero{border-radius:16px;padding:18px 20px;margin:0 0 16px;color:#fff;background:linear-gradient(120deg,#ff2e88,#8b3dff 55%,#2ed3e6)}
 .edc-hero h2{font-size:26px}.edc-hero p{margin:6px 0 0;color:#fff;opacity:.92}
@@ -531,6 +562,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <nav class="tabs" aria-label="Pages">
       <a href="#diary" data-tab="diary">Diary</a>
       <a href="#edc" data-tab="edc">🎪 EDC</a>
+      <a href="#fish" data-tab="fish">🐠 Fish</a>
       <a href="#todos" data-tab="todos">To-dos <span class="n" id="todoN" hidden></span></a>
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
@@ -778,6 +810,14 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <p class="fine">Set times from the Festival Dust schedule. Check the official EDC app on the day in case anything moves.</p>
 </div></main>
 
+<main class="band" id="view-fish" hidden><div class="wrap">
+  <div class="fish-hero"><h2>🐠 Fish spotted</h2><p>10 fish you're likely to see around Phi Phi and the Similans. Tap a card to flip it for facts, then tap 👀 when you spot one on a dive.</p></div>
+  <div class="fish-board" id="fishBoard"></div>
+  <div class="fish-filters" id="fishFilters"></div>
+  <ul class="fish-grid" id="fishGrid"></ul>
+  <p class="fine">Photos load from Wikipedia / Wikimedia Commons (free licences; tap the credit for the photographer and licence). They need signal; the facts and your ticks work either way.</p>
+</div></main>
+
 <main class="band" id="view-links" hidden><div class="wrap">
   <form class="lform" id="lform">
     <h2>Add a link</h2>
@@ -810,7 +850,7 @@ const store = { get(){ try { return localStorage.getItem('trip-name') } catch(e)
 let me = store.get(); if (!NAMES.includes(me)) me = null;
 let canWrite = false; // true once we're connected and a name is picked
 let connected = false;
-const updateWrite = () => { canWrite = connected && !!me; if(typeof renderEdc==='function'&&!$('#view-edc').hidden)setTimeout(renderEdc); $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; $('#iform').hidden = !canWrite; };
+const updateWrite = () => { canWrite = connected && !!me; if(typeof renderEdc==='function')setTimeout(()=>{if(!$('#view-edc').hidden)renderEdc();renderFish()}); $('#lform').hidden = !canWrite; $('#tform').hidden = !canWrite; $('#iform').hidden = !canWrite; };
 $('#names').innerHTML = NAMES.map(n => `<button type="button" data-name="${esc(n)}">${esc(n)}</button>`).join('');
 $('#whoSel').innerHTML = [...NAMES, 'Everyone'].map(n => `<option>${esc(n)}</option>`).join('');
 function showMe() {
@@ -1165,7 +1205,7 @@ function ideaCard(i){const v=Array.isArray(i.votes)?i.votes:[];const mine=!!me&&
     ${canWrite?`<button class="x" data-idel="${esc(i.id)}" aria-label="Delete">×</button>`:''}</li>`}
 function renderIdeas(){
   if($('#view-ideas').hidden)return;
-  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating'&&i.cat!=='EdcVote');
+  const plain=ideas.filter(i=>i.cat!=='Aesthetics'&&i.cat!=='PairRating'&&i.cat!=='EdcVote'&&i.cat!=='FishSpot');
   const used=ICATS.filter(c=>plain.some(i=>i.cat===c));
   $('#ifilters').innerHTML=plain.length?['All',...used].map(c=>`<button class="seg" data-if="${esc(c)}" aria-pressed="${c===ifilter}">${esc(c)}</button>`).join(''):'';
   const ok=u=>/^https:\/\//i.test(String(u||''));
@@ -1306,7 +1346,7 @@ function renderCountdown(){
 function renderBoard(){
   const P={};NAMES.forEach(n=>P[n]={pts:0,c:{idea:0,note:0,book:0,tick:0,vote:0,day:0,link:0,rate:0}});
   const add=(n,k,v)=>{if(P[n]){P[n].pts+=v;P[n].c[k]++}};
-  ideas.forEach(i=>{if(i.cat==='PairRating'){let R={};try{R=JSON.parse(i.note||'{}')}catch(e){}Object.keys(R).forEach(n=>add(n,'rate',2));return}if(i.cat==='EdcVote'){(i.votes||[]).forEach(v=>add(v,'vote',1));return}add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
+  ideas.forEach(i=>{if(i.cat==='PairRating'){let R={};try{R=JSON.parse(i.note||'{}')}catch(e){}Object.keys(R).forEach(n=>add(n,'rate',2));return}if(i.cat==='EdcVote'||i.cat==='FishSpot'){(i.votes||[]).forEach(v=>add(v,'vote',1));return}add(/^(From Jo|Jo:)/.test(i.note||'')&&i.by==='Brian'?'Joanna':i.by,'idea',3);(i.votes||[]).forEach(v=>add(v,'vote',1))});
   notes.forEach(n=>add(n.by,'note',1));
   bookings.forEach(b=>add(b.by,'book',3));
   links.forEach(l=>add(l.by,'link',2));
@@ -1584,7 +1624,7 @@ function extraPlaces(){
 function allPlaces(withHidden){
   const m=new Map([...seedPlaces,...extraPlaces()].map(p=>[p.id,{...p,votes:p.votes||[]}]));
   for(const [id,d] of Object.entries(placeDocs)){const b=m.get(id);m.set(id,b?{...b,...d,votes:d.votes??b.votes??[]}:{id,...d,votes:d.votes||[],src:d.src||['Added']})}
-  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating','EdcVote'].includes(i.cat))continue;
+  for(const i of ideas){if(MIGRATED_IDEAS.has(i.id)||['Aesthetics','PairRating','EdcVote','FishSpot'].includes(i.cat))continue;
     m.set('idea-'+i.id,{id:'idea-'+i.id,name:i.title,cat:ideaCatMap[i.cat]||'Other',area:PAREAS.find(a=>(i.where||'').toLowerCase().includes(a.toLowerCase().split(' ')[0]))||'Thailand',addr:i.where||'',note:i.note||'',src:['Ideas'],ig:/instagram/.test(i.url||'')?i.url:'',maps:/google|goo\.gl/.test(i.url||'')?i.url:'',link:i.url||'',votes:i.votes||[],ideaId:i.id,by:i.by})}
   for(const p of m.values()){const k=CONTACTS[p.id]||(p.cat==='Aesthetics'&&Object.entries(CONTACTS).find(([key])=>key.startsWith('aes:')&&(p.name||'').toLowerCase().includes(key.slice(4)))?.[1]);if(k)for(const f of ['line','wa','tel'])if(!p[f]&&k[f])p[f]=k[f]}
   return [...m.values()].filter(p=>withHidden?p.hidden:!p.hidden);
@@ -1782,15 +1822,103 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-evote]');i
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edc]');if(!b)return;edcDay=b.dataset.edc;renderEdc()});
 setInterval(()=>{if(!$('#view-edc').hidden)renderEdc()},60000);
 
+// ================= FISH =================
+const FISH=[
+ {id:'clark',name:"Clark's anemonefish",sci:'Amphiprion clarkii',wiki:'Amphiprion_clarkii',e:'🐠',where:'Phi Phi + Similans',
+  facts:['All are born male. When the female of the group dies, the biggest male turns into a female.','A slimy mucus coat stops its anemone from stinging it.','The most widespread anemonefish, at home in about 10 different anemone species.','Makes popping and clicking sounds to warn off rivals.','Lays its eggs on bare rock right beside the anemone, and the male guards and fans them.','Rarely strays more than a metre or two from its anemone for its whole life.'],
+  look:'Black-brown body with two or three white bands and a yellow tail, darting in and out of an anemone.'},
+ {id:'idol',name:'Moorish idol',sci:'Zanclus cornutus',wiki:'Zanclus_cornutus',e:'🐟',where:'Phi Phi + Similans',
+  facts:['The only species in its whole family, Zanclidae.','The long white streamer is the top fin, stretched into a whip.','Often mixed up with bannerfish, but idols have a snouty orange-and-white face.','Its long snout is made for picking sponges out of cracks, its main food.','Young idols have a sharp spine at each corner of the mouth that drops off as they grow.','Famously hard to keep in aquariums, so most you see are wild.'],
+  look:'Bold black, white and yellow bands with a trailing white streamer, often in pairs.'},
+ {id:'sergeant',name:'Indo-Pacific sergeant',sci:'Abudefduf vaigiensis',wiki:'Abudefduf_vaigiensis',e:'🐟',where:'Phi Phi (everywhere)',
+  facts:['Named for its five black bars, like a sergeant’s stripes.','Males guard purple egg patches on rocks and turn bluer while nesting.','Bold and nosy: the fish that swarms you as soon as you get in.','Eats plankton, algae and tiny animals from open water above the reef.','One of the most common fish on shallow reefs, often the first under the boat.','Looks almost identical to the Atlantic sergeant major, its close cousin.'],
+  look:'Small yellow-topped, silver fish with five black vertical bars, in big loose groups.'},
+ {id:'titan',name:'Titan triggerfish',sci:'Balistoides viridescens',wiki:'Balistoides_viridescens',e:'🐡',where:'Phi Phi + Similans',
+  facts:['The biggest triggerfish, up to about 75 cm.','Its nest territory is cone-shaped and widens upwards, so swim away sideways, never up.','A locking “trigger” spine on its back wedges it into cracks at night.','Blows jets of water at the sand to uncover crabs and worms.','Flips sea urchins over to bite into the soft underside.','During nesting it is the reef fish divers worry about most, as it bites fins and heads.'],
+  look:'Chunky moss-green and yellow fish with a dark “moustache”, crunching coral on the bottom.'},
+ {id:'blacktip',name:'Blacktip reef shark',sci:'Carcharhinus melanopterus',wiki:'Carcharhinus_melanopterus',e:'🦈',where:'Phi Phi (Shark Point, shallows)',
+  facts:['Every fin tip is dipped in black, with a white flash below on the dorsal fin.','Shy around divers and harmless if left alone.','Pups grow up in very shallow water, sometimes knee-deep near the beach.','One of the most common sharks on Indo-Pacific reefs.','Often swims with its fin sticking out of the water in the shallows.','Females have a few pups at a time after a pregnancy of around a year.','Tends to stay in the same small patch of reef for years.'],
+  look:'Slim grey shark under about 1.6 m, black-tipped fins, cruising over sand or reef edges.'},
+ {id:'sweetlips',name:'Oriental sweetlips',sci:'Plectorhinchus vittatus',wiki:'Plectorhinchus_vittatus',e:'🐟',where:'Similans + Phi Phi',
+  facts:['Babies look nothing like adults: brown with white blobs, wriggling to copy toxic flatworms.','Adults hang still in groups under ledges by day and feed at night.','Named for their thick, yellow, rubbery lips.','Part of the grunt family: they make grunting sounds by grinding their teeth.','Cleaner wrasse swim right into their open mouths to pick off parasites.','Often seen in a neat row, all facing the same way into the current.'],
+  look:'White with black stripes along the body, yellow fins and lips, hovering under overhangs.'},
+ {id:'snapper',name:'Bluestripe snapper',sci:'Lutjanus kasmira',wiki:'Lutjanus_kasmira',e:'🐟',where:'Similans + Phi Phi',
+  facts:['Forms dense schools of hundreds that hang near rocks by day.','Four bright blue stripes run nose to tail on a yellow body.','People released it into Hawaii in the 1950s, where it is now everywhere.','Mostly hunts at night for crabs, shrimp and small fish.','Often schools alongside other snappers and goatfish.','A school can wheel and turn as one, which confuses predators.'],
+  look:'A wall of yellow fish with blue pinstripes, swirling around a pinnacle.'},
+ {id:'powder',name:'Powder blue tang',sci:'Acanthurus leucosternon',wiki:'Acanthurus_leucosternon',e:'🐟',where:'Similans (a local star)',
+  facts:['An Indian Ocean fish, so the Andaman Sea is home turf.','A scalpel-sharp spine by its tail is why tangs are called surgeonfish.','Grazes algae in roving groups, keeping the reef clean.','The tail spine sits in a groove and flicks out like a pocketknife when it lashes its tail.','Chases off other tangs that try to eat “its” algae.','Babies drift in the open ocean for weeks before settling on a reef.'],
+  look:'Powder-blue oval body, black face, white chin and a yellow back fin.'},
+ {id:'lion',name:'Devil firefish (lionfish)',sci:'Pterois miles',wiki:'Pterois_miles',e:'🦁',where:'Phi Phi + Similans',
+  facts:['Its spines are venomous. A sting is very painful but rarely dangerous: hot water helps.','Hunts by fanning out its big side fins to herd small fish into a corner.','Spread into the Mediterranean through the Suez Canal, where it is now invasive.','Often hovers upside down under ledges and overhangs.','Does most of its hunting at dusk and at night.','Few predators bother it, though big groupers and morays sometimes do.'],
+  look:'Red-brown stripes with feathery fins, hovering still near rocks. Look, don’t touch.'},
+ {id:'moray',name:'Giant moray',sci:'Gymnothorax javanicus',wiki:'Gymnothorax_javanicus',e:'🐍',where:'Phi Phi + Similans',
+  facts:['The heaviest moray, up to about 3 m long.','Opening and shutting its mouth is breathing, not a threat.','Has a second set of jaws in its throat that shoot forward to drag prey in.','Has poor eyesight and hunts mainly by smell.','No scales: a thick layer of mucus protects its skin.','Big ones can carry ciguatera toxin, so they are not eaten.'],
+  look:'Huge brown head with leopard spots, poking out of a hole, often with a cleaner shrimp on it.'}
+];
+let fishFilter='all';const fishOpen=new Set();let fishWhere=null;
+const fishImg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('fishImg')||'{}')}catch(e){}return c})();
+const fishDoc=id=>ideas.find(i=>i.id==='fish-'+id&&i.cat==='FishSpot');
+const fishSeen=id=>(fishDoc(id)?.votes||[]).filter(n=>NAMES.includes(n));
+const fishNotes=id=>{try{return JSON.parse(fishDoc(id)?.note||'{}')}catch(e){return {}}};
+function fishLoadImgs(){
+  for(const f of FISH){if(fishImg[f.id])continue;fishImg[f.id]={pending:1};
+    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(f.wiki)).then(r=>r.ok?r.json():null).then(d=>{
+      const src=d&&(d.thumbnail&&d.thumbnail.source||d.originalimage&&d.originalimage.source);
+      if(!src){delete fishImg[f.id];return}
+      fishImg[f.id]={src:src.replace(/\/(\d+)px-/,(m,w)=>+w<640?'/640px-':m),page:d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page||''};
+      try{localStorage.setItem('fishImg',JSON.stringify(Object.fromEntries(Object.entries(fishImg).filter(([k,v])=>v.src))))}catch(e){}
+      if(!$('#view-fish').hidden)renderFish()}).catch(()=>{delete fishImg[f.id]})}
+}
+function renderFish(){
+  if($('#view-fish').hidden)return;fishLoadImgs();
+  $('#fishBoard').innerHTML=NAMES.map(n=>{const c=FISH.filter(f=>fishSeen(f.id).includes(n)).length;return `<div><small>${esc(n)}${n===me?' (you)':''}</small><b>${c}/${FISH.length}</b><div class="bar"><i style="width:${c/FISH.length*100}%"></i></div></div>`}).join('');
+  const F=[['all','All 10'],['todo','Not seen by me'],['seen','Seen by me'],['similans','Similans'],['phiphi','Phi Phi']];
+  $('#fishFilters').innerHTML=F.map(([k,l])=>`<button class="seg" type="button" data-ff="${k}" aria-pressed="${k===fishFilter}">${l}</button>`).join('')+`<button class="seg" type="button" data-fflipall>🔄 Flip all</button>`;
+  const list=FISH.filter(f=>{const mine=me&&fishSeen(f.id).includes(me);return fishFilter==='all'||(fishFilter==='todo'&&!mine)||(fishFilter==='seen'&&mine)||(fishFilter==='similans'&&/Similan/.test(f.where))||(fishFilter==='phiphi'&&/Phi Phi/.test(f.where))});
+  $('#fishGrid').innerHTML=list.length?list.map(f=>{
+    const seen=fishSeen(f.id),mine=me&&seen.includes(me),N=fishNotes(f.id),im=fishImg[f.id];
+    return `<li class="fcard${fishOpen.has(f.id)?' flipped':''}${mine?' seen':''}">
+    <button type="button" class="fflip" data-fflip="${f.id}" aria-label="Flip the ${esc(f.name)} card"><div class="finner">
+      <div class="fface"><div class="fpic">${im&&im.src?`<img src="${esc(im.src)}" alt="${esc(f.name)}" loading="lazy" referrerpolicy="no-referrer">`:f.e}</div>
+        <div class="fmeta"><h3>${esc(f.name)}</h3><i>${esc(f.sci)}</i><span class="fwhere">📍 ${esc(f.where)}</span><span class="fhint">Tap for facts ↻</span></div></div>
+      <div class="fface fback"><h3>${f.e} ${esc(f.name)}</h3><ul>${f.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="look">👀 <b>How to spot it:</b> ${esc(f.look)}</p><span class="fhint">Tap to flip back ↻</span></div>
+    </div></button>
+    ${im&&im.src?`<div class="fcredit">Photo: <a href="${esc(im.page||'https://commons.wikimedia.org')}" target="_blank" rel="noopener">Wikipedia / Wikimedia Commons</a></div>`:''}
+    <div class="fspot"><div class="row"><span class="who3">${NAMES.filter(n=>seen.includes(n)).map(n=>`<span class="av av-${n}" title="${esc(n)}">${n[0]}</span>`).join('')||'<small>Nobody yet</small>'}</span>
+      <button type="button" class="fsbtn${mine?' on':''}" data-fspot="${f.id}" aria-pressed="${!!mine}"${canWrite?'':' disabled'}>${mine?'✓ Spotted':'👀 I spotted it'}</button></div>
+      ${fishWhere===f.id&&mine?`<form class="fwform" data-fwhere="${f.id}"><input name="w" maxlength="60" placeholder="Where? e.g. Shark Point, 17 Dec" value="${esc(N[me]||'')}" aria-label="Where you saw it"><button class="btn" type="submit">Save</button></form>`:''}
+      ${seen.length?`<ul>${seen.map(n=>`<li>${esc(n===me?'You':n)}${N[n]?`: ${esc(N[n])}`:''}${n===me&&fishWhere!==f.id?` · <a href="#fish" data-fwedit="${f.id}">${N[n]?'edit':'add where'}</a>`:''}</li>`).join('')}</ul>`:''}
+      ${canWrite?'':'<small>Pick your name at the top to tick fish off.</small>'}
+    </div></li>`}).join(''):'<li><p>Nothing here yet.</p></li>';
+}
+async function fishSave(id,votes,notes){
+  const d='fish-'+id,f=FISH.find(x=>x.id===id);
+  if(!votes.length)return db.collection('ideas').doc(d).delete();
+  return db.collection('ideas').doc(d).set({title:f.name,cat:'FishSpot',where:f.where.slice(0,80),url:'',note:JSON.stringify(notes).slice(0,500),votes,by:me,at:new Date().toISOString()});
+}
+$('#view-fish').addEventListener('click',async e=>{
+  const ff=e.target.closest('[data-ff]');if(ff){fishFilter=ff.dataset.ff;renderFish();return}
+  if(e.target.closest('[data-fflipall]')){const all=FISH.every(f=>fishOpen.has(f.id));FISH.forEach(f=>all?fishOpen.delete(f.id):fishOpen.add(f.id));renderFish();return}
+  const fl=e.target.closest('[data-fflip]');if(fl){const id=fl.dataset.fflip;fishOpen.has(id)?fishOpen.delete(id):fishOpen.add(id);fl.closest('.fcard').classList.toggle('flipped');return}
+  const we=e.target.closest('[data-fwedit]');if(we){e.preventDefault();fishWhere=we.dataset.fwedit;renderFish();$('#view-fish [data-fwhere] input')?.focus();return}
+  const b=e.target.closest('[data-fspot]');if(!b||b.disabled||!db||!canWrite||!me)return;
+  const id=b.dataset.fspot,v=new Set(fishSeen(id)),N=fishNotes(id);
+  if(v.has(me)){v.delete(me);delete N[me];fishWhere=null}else{v.add(me);fishWhere=id}
+  b.disabled=true;try{await fishSave(id,NAMES.filter(n=>v.has(n)),N);setStatus(v.has(me)?'Spotted! 🐠 +1':'Removed')}catch(err){b.disabled=false;refused(err)}
+});
+$('#view-fish').addEventListener('submit',async e=>{const f=e.target.closest('[data-fwhere]');if(!f)return;e.preventDefault();if(!db||!canWrite)return;
+  const id=f.dataset.fwhere,N=fishNotes(id),w=f.elements.w.value.trim();if(w)N[me]=w.slice(0,60);else delete N[me];fishWhere=null;
+  try{await fishSave(id,fishSeen(id),N);setStatus('Saved')}catch(err){refused(err)}});
+
 // ================= tabs =================
-const TABS=['diary','edc','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='edc')renderEdc();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
@@ -1827,7 +1955,7 @@ showMe();route();
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
-    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard();if(!$('#view-edc').hidden)renderEdc()},fail);
+    db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard();if(!$('#view-edc').hidden)renderEdc();renderFish()},fail);
     db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
