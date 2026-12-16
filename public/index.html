@@ -411,10 +411,19 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 /* ---- Fish ---- */
 .fish-hero{border-radius:16px;padding:18px 20px;margin:0 0 16px;color:#fff;background:linear-gradient(120deg,#0b5d73,#1098ad 50%,#3bc9db)}
 .fish-hero h2{font-size:22px}.fish-hero p{margin:6px 0 0;color:#fff;opacity:.94}
-.fish-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
-.fish-board>div{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px}
-.fish-board b{display:block;font:700 22px Sora,sans-serif}.fish-board small{color:var(--mute);font-size:13px}
-.fish-board .bar{height:6px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.fish-board .bar i{display:block;height:100%;background:#1098ad}
+.fish-board{border:2px solid #f08c00;border-radius:16px;background:color-mix(in srgb,#f08c00 8%,var(--card));padding:14px 16px;margin:0 0 14px}
+.fish-board h3{font:700 17px Sora,sans-serif;margin:0 0 8px}
+.fish-board ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.fish-board li{display:grid;grid-template-columns:26px 28px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.fish-board li.isme{border-color:#1098ad;box-shadow:0 0 0 1px #1098ad}
+.fish-board .md{font-size:20px;text-align:center}.fish-board .av{margin:0;width:28px;height:28px;font-size:13px}
+.fish-board .nm b{display:block;font-size:15px}.fish-board .nm small{color:var(--mute);font-size:12px}
+.fish-board .pt{font:800 22px Sora,sans-serif;color:#d9480f}.fish-board .pt small{font-size:12px;font-weight:700;color:var(--mute)}
+.fish-board .rules{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.rpill{display:inline-block;justify-self:start;font:800 11px Karla,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:999px;color:var(--rc);background:color-mix(in srgb,var(--rc) 14%,var(--card));border:1px solid color-mix(in srgb,var(--rc) 45%,transparent)}
+.fcard{border-top:4px solid var(--rc)}
+.fcard.r-legendary{border:2px solid #f08c00;box-shadow:0 0 0 3px color-mix(in srgb,#f08c00 25%,transparent),0 6px 24px color-mix(in srgb,#f08c00 30%,transparent)}
+.fcard.r-legendary .fpic{background:linear-gradient(135deg,#0b5d73,#1098ad 60%,#ffd43b)}
 .fish-filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
 .fish-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
 .fcard{border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
@@ -811,7 +820,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-fish" hidden><div class="wrap">
-  <div class="fish-hero"><h2>🐠 Fish spotted</h2><p>10 fish you're likely to see around Phi Phi and the Similans. Tap a card to flip it for facts, then tap 👀 when you spot one on a dive.</p></div>
+  <div class="fish-hero"><h2>🐠 Fish spotted</h2><p>Fish to look for around Phi Phi and the Similans. Tap a card for facts, tap 👀 when you spot one. Rarer fish score more points, and the first to spot each one gets a bonus.</p></div>
   <div class="fish-board" id="fishBoard"></div>
   <div class="fish-filters" id="fishFilters"></div>
   <ul class="fish-grid" id="fishGrid"></ul>
@@ -1824,42 +1833,55 @@ setInterval(()=>{if(!$('#view-edc').hidden)renderEdc()},60000);
 
 // ================= FISH =================
 const FISH=[
- {id:'clark',name:"Clark's anemonefish",sci:'Amphiprion clarkii',wiki:'Amphiprion_clarkii',e:'🐠',where:'Phi Phi + Similans',
+ {id:'clark',r:'common',name:"Clark's anemonefish",sci:'Amphiprion clarkii',wiki:'Amphiprion_clarkii',e:'🐠',where:'Phi Phi + Similans',
   facts:['All are born male. When the female of the group dies, the biggest male turns into a female.','A slimy mucus coat stops its anemone from stinging it.','The most widespread anemonefish, at home in about 10 different anemone species.','Makes popping and clicking sounds to warn off rivals.','Lays its eggs on bare rock right beside the anemone, and the male guards and fans them.','Rarely strays more than a metre or two from its anemone for its whole life.'],
   look:'Black-brown body with two or three white bands and a yellow tail, darting in and out of an anemone.'},
- {id:'idol',name:'Moorish idol',sci:'Zanclus cornutus',wiki:'Zanclus_cornutus',e:'🐟',where:'Phi Phi + Similans',
+ {id:'idol',r:'common',name:'Moorish idol',sci:'Zanclus cornutus',wiki:'Zanclus_cornutus',e:'🐟',where:'Phi Phi + Similans',
   facts:['The only species in its whole family, Zanclidae.','The long white streamer is the top fin, stretched into a whip.','Often mixed up with bannerfish, but idols have a snouty orange-and-white face.','Its long snout is made for picking sponges out of cracks, its main food.','Young idols have a sharp spine at each corner of the mouth that drops off as they grow.','Famously hard to keep in aquariums, so most you see are wild.'],
   look:'Bold black, white and yellow bands with a trailing white streamer, often in pairs.'},
- {id:'sergeant',name:'Indo-Pacific sergeant',sci:'Abudefduf vaigiensis',wiki:'Abudefduf_vaigiensis',e:'🐟',where:'Phi Phi (everywhere)',
+ {id:'sergeant',r:'common',name:'Indo-Pacific sergeant',sci:'Abudefduf vaigiensis',wiki:'Abudefduf_vaigiensis',e:'🐟',where:'Phi Phi (everywhere)',
   facts:['Named for its five black bars, like a sergeant’s stripes.','Males guard purple egg patches on rocks and turn bluer while nesting.','Bold and nosy: the fish that swarms you as soon as you get in.','Eats plankton, algae and tiny animals from open water above the reef.','One of the most common fish on shallow reefs, often the first under the boat.','Looks almost identical to the Atlantic sergeant major, its close cousin.'],
   look:'Small yellow-topped, silver fish with five black vertical bars, in big loose groups.'},
- {id:'titan',name:'Titan triggerfish',sci:'Balistoides viridescens',wiki:'Balistoides_viridescens',e:'🐡',where:'Phi Phi + Similans',
+ {id:'titan',r:'uncommon',name:'Titan triggerfish',sci:'Balistoides viridescens',wiki:'Balistoides_viridescens',e:'🐡',where:'Phi Phi + Similans',
   facts:['The biggest triggerfish, up to about 75 cm.','Its nest territory is cone-shaped and widens upwards, so swim away sideways, never up.','A locking “trigger” spine on its back wedges it into cracks at night.','Blows jets of water at the sand to uncover crabs and worms.','Flips sea urchins over to bite into the soft underside.','During nesting it is the reef fish divers worry about most, as it bites fins and heads.'],
   look:'Chunky moss-green and yellow fish with a dark “moustache”, crunching coral on the bottom.'},
- {id:'blacktip',name:'Blacktip reef shark',sci:'Carcharhinus melanopterus',wiki:'Carcharhinus_melanopterus',e:'🦈',where:'Phi Phi (Shark Point, shallows)',
+ {id:'blacktip',r:'rare',name:'Blacktip reef shark',sci:'Carcharhinus melanopterus',wiki:'Carcharhinus_melanopterus',e:'🦈',where:'Phi Phi (Shark Point, shallows)',
   facts:['Every fin tip is dipped in black, with a white flash below on the dorsal fin.','Shy around divers and harmless if left alone.','Pups grow up in very shallow water, sometimes knee-deep near the beach.','One of the most common sharks on Indo-Pacific reefs.','Often swims with its fin sticking out of the water in the shallows.','Females have a few pups at a time after a pregnancy of around a year.','Tends to stay in the same small patch of reef for years.'],
   look:'Slim grey shark under about 1.6 m, black-tipped fins, cruising over sand or reef edges.'},
- {id:'sweetlips',name:'Oriental sweetlips',sci:'Plectorhinchus vittatus',wiki:'Plectorhinchus_vittatus',e:'🐟',where:'Similans + Phi Phi',
+ {id:'sweetlips',r:'uncommon',name:'Oriental sweetlips',sci:'Plectorhinchus vittatus',wiki:'Plectorhinchus_vittatus',e:'🐟',where:'Similans + Phi Phi',
   facts:['Babies look nothing like adults: brown with white blobs, wriggling to copy toxic flatworms.','Adults hang still in groups under ledges by day and feed at night.','Named for their thick, yellow, rubbery lips.','Part of the grunt family: they make grunting sounds by grinding their teeth.','Cleaner wrasse swim right into their open mouths to pick off parasites.','Often seen in a neat row, all facing the same way into the current.'],
   look:'White with black stripes along the body, yellow fins and lips, hovering under overhangs.'},
- {id:'snapper',name:'Bluestripe snapper',sci:'Lutjanus kasmira',wiki:'Lutjanus_kasmira',e:'🐟',where:'Similans + Phi Phi',
+ {id:'snapper',r:'common',name:'Bluestripe snapper',sci:'Lutjanus kasmira',wiki:'Lutjanus_kasmira',e:'🐟',where:'Similans + Phi Phi',
   facts:['Forms dense schools of hundreds that hang near rocks by day.','Four bright blue stripes run nose to tail on a yellow body.','People released it into Hawaii in the 1950s, where it is now everywhere.','Mostly hunts at night for crabs, shrimp and small fish.','Often schools alongside other snappers and goatfish.','A school can wheel and turn as one, which confuses predators.'],
   look:'A wall of yellow fish with blue pinstripes, swirling around a pinnacle.'},
- {id:'powder',name:'Powder blue tang',sci:'Acanthurus leucosternon',wiki:'Acanthurus_leucosternon',e:'🐟',where:'Similans (a local star)',
+ {id:'powder',r:'uncommon',name:'Powder blue tang',sci:'Acanthurus leucosternon',wiki:'Acanthurus_leucosternon',e:'🐟',where:'Similans (a local star)',
   facts:['An Indian Ocean fish, so the Andaman Sea is home turf.','A scalpel-sharp spine by its tail is why tangs are called surgeonfish.','Grazes algae in roving groups, keeping the reef clean.','The tail spine sits in a groove and flicks out like a pocketknife when it lashes its tail.','Chases off other tangs that try to eat “its” algae.','Babies drift in the open ocean for weeks before settling on a reef.'],
   look:'Powder-blue oval body, black face, white chin and a yellow back fin.'},
- {id:'lion',name:'Devil firefish (lionfish)',sci:'Pterois miles',wiki:'Pterois_miles',e:'🦁',where:'Phi Phi + Similans',
+ {id:'lion',r:'uncommon',name:'Devil firefish (lionfish)',sci:'Pterois miles',wiki:'Pterois_miles',e:'🦁',where:'Phi Phi + Similans',
   facts:['Its spines are venomous. A sting is very painful but rarely dangerous: hot water helps.','Hunts by fanning out its big side fins to herd small fish into a corner.','Spread into the Mediterranean through the Suez Canal, where it is now invasive.','Often hovers upside down under ledges and overhangs.','Does most of its hunting at dusk and at night.','Few predators bother it, though big groupers and morays sometimes do.'],
   look:'Red-brown stripes with feathery fins, hovering still near rocks. Look, don’t touch.'},
- {id:'moray',name:'Giant moray',sci:'Gymnothorax javanicus',wiki:'Gymnothorax_javanicus',e:'🐍',where:'Phi Phi + Similans',
+ {id:'moray',r:'uncommon',name:'Giant moray',sci:'Gymnothorax javanicus',wiki:'Gymnothorax_javanicus',e:'🐍',where:'Phi Phi + Similans',
   facts:['The heaviest moray, up to about 3 m long.','Opening and shutting its mouth is breathing, not a threat.','Has a second set of jaws in its throat that shoot forward to drag prey in.','Has poor eyesight and hunts mainly by smell.','No scales: a thick layer of mucus protects its skin.','Big ones can carry ciguatera toxin, so they are not eaten.'],
   look:'Huge brown head with leopard spots, poking out of a hole, often with a cleaner shrimp on it.'}
+,
+ {id:'whale',r:'legendary',name:'Whale shark',sci:'Rhincodon typus',wiki:'Rhincodon_typus',e:'🐋',where:'Similans (rare, Richelieu Rock)',
+  facts:['The biggest fish in the world, often 10 m or more long.','A gentle filter feeder that sieves plankton and tiny fish. Totally harmless to divers.','Its mouth can be over a metre wide, but its throat is only about the size of a coin.','Every whale shark has its own pattern of white spots, like a fingerprint, so scientists can recognise individuals from photos.','Can dive to well over 1,000 m deep.','Richelieu Rock, north of the Similans, is Thailand\'s best-known spot. They turn up most from about February to April, so December is a real long shot.'],
+  look:'A huge, slow grey-blue shape with white spots and stripes and a wide flat head. Keep 3 m away and don\'t touch.'}
 ];
 let fishFilter='all';const fishOpen=new Set();let fishWhere=null;
 const fishImg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('fishImg2')||'{}')}catch(e){}return c})();
 const fishDoc=id=>ideas.find(i=>i.id==='fish-'+id&&i.cat==='FishSpot');
 const fishSeen=id=>(fishDoc(id)?.votes||[]).filter(n=>NAMES.includes(n));
-const fishNotes=id=>{try{return JSON.parse(fishDoc(id)?.note||'{}')}catch(e){return {}}};
+const fishNotes=id=>{let o={};try{o=JSON.parse(fishDoc(id)?.note||'{}')}catch(e){}for(const k in o)if(typeof o[k]==='string')o[k]={w:o[k]};return o};
+const RARITY={common:{l:'Common',pts:1,c:'#2f9e44'},uncommon:{l:'Uncommon',pts:3,c:'#1c7ed6'},rare:{l:'Rare',pts:5,c:'#ae3ec9'},legendary:{l:'Legendary',pts:25,c:'#f08c00'}};
+const FIRST_BONUS=2;
+function fishScores(){
+  const S={};NAMES.forEach(n=>S[n]={pts:0,seen:0,firsts:0,best:null});
+  for(const f of FISH){const seen=fishSeen(f.id),N=fishNotes(f.id),rp=RARITY[f.r].pts;
+    const timed=seen.filter(n=>N[n]&&N[n].t).sort((a,b)=>N[a].t.localeCompare(N[b].t));const first=timed[0];
+    for(const n of seen){const x=S[n];x.pts+=rp;x.seen++;if(n===first){x.pts+=FIRST_BONUS;x.firsts++}if(!x.best||rp>RARITY[x.best.r].pts)x.best=f}
+    f._first=first||null}
+  return S}
 let fishImgTried=false;
 function fishLoadImgs(){
   if(fishImgTried||FISH.every(f=>fishImg[f.id]&&fishImg[f.id].src))return;fishImgTried=true;
@@ -1877,30 +1899,32 @@ function fishLoadImgs(){
 }
 function renderFish(){
   if($('#view-fish').hidden)return;fishLoadImgs();
-  $('#fishBoard').innerHTML=NAMES.map(n=>{const c=FISH.filter(f=>fishSeen(f.id).includes(n)).length;return `<div><small>${esc(n)}${n===me?' (you)':''}</small><b>${c}/${FISH.length}</b><div class="bar"><i style="width:${c/FISH.length*100}%"></i></div></div>`}).join('');
-  const F=[['all','All 10'],['todo','Not seen by me'],['seen','Seen by me'],['similans','Similans'],['phiphi','Phi Phi']];
+  const SC=fishScores(),rank=[...NAMES].sort((a,b)=>SC[b].pts-SC[a].pts||SC[b].seen-SC[a].seen),medal=['🥇','🥈','🥉'];
+  $('#fishBoard').innerHTML=`<h3>🏆 Leaderboard</h3><ol>${rank.map((n,k)=>{const x=SC[n];return `<li class="${n===me?'isme':''}"><span class="md">${x.pts?medal[k]:'·'}</span><span class="av av-${n}">${n[0]}</span><span class="nm"><b>${esc(n)}${n===me?' (you)':''}</b><small>${x.seen}/${FISH.length} spotted${x.firsts?` · ${x.firsts} first spot${x.firsts>1?'s':''}`:''}${x.best?` · best: ${esc(x.best.name)}`:''}</small></span><span class="pt">${x.pts}<small> pts</small></span></li>`}).join('')}</ol><p class="rules">${Object.values(RARITY).map(r=>`<span class="rpill" style="--rc:${r.c}">${r.l} ${r.pts} pt${r.pts>1?'s':''}</span>`).join(' ')} <span class="rpill" style="--rc:#868e96">First to spot +${FIRST_BONUS}</span></p>`;
+  const F=[['all','All '+FISH.length],['todo','Not seen by me'],['seen','Seen by me'],['similans','Similans'],['phiphi','Phi Phi']];
   $('#fishFilters').innerHTML=F.map(([k,l])=>`<button class="seg" type="button" data-ff="${k}" aria-pressed="${k===fishFilter}">${l}</button>`).join('')+`<button class="seg" type="button" data-fflipall>🔄 Flip all</button>`;
   const list=FISH.filter(f=>{const mine=me&&fishSeen(f.id).includes(me);return fishFilter==='all'||(fishFilter==='todo'&&!mine)||(fishFilter==='seen'&&mine)||(fishFilter==='similans'&&/Similan/.test(f.where))||(fishFilter==='phiphi'&&/Phi Phi/.test(f.where))});
   $('#fishGrid').innerHTML=list.length?list.map(f=>{
     const seen=fishSeen(f.id),mine=me&&seen.includes(me),N=fishNotes(f.id),im=fishImg[f.id];
-    return `<li class="fcard${fishOpen.has(f.id)?' flipped':''}${mine?' seen':''}">
+    const RR=RARITY[f.r];
+    return `<li class="fcard r-${f.r}${fishOpen.has(f.id)?' flipped':''}${mine?' seen':''}" style="--rc:${RR.c}">
     <button type="button" class="fflip" data-fflip="${f.id}" aria-label="Flip the ${esc(f.name)} card"><div class="finner">
       <div class="fface"><div class="fpic">${im&&im.src?`<img src="${esc(im.src)}" alt="${esc(f.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${f.e}'))">`:f.e}</div>
-        <div class="fmeta"><h3>${esc(f.name)}</h3><i>${esc(f.sci)}</i><span class="fwhere">📍 ${esc(f.where)}</span><span class="fhint">Tap for facts ↻</span></div></div>
+        <div class="fmeta"><span class="rpill" style="--rc:${RR.c}">${f.r==='legendary'?'✨ ':''}${RR.l} · ${RR.pts} pt${RR.pts>1?'s':''}</span><h3>${esc(f.name)}</h3><i>${esc(f.sci)}</i><span class="fwhere">📍 ${esc(f.where)}</span><span class="fhint">Tap for facts ↻</span></div></div>
       <div class="fface fback"><h3>${f.e} ${esc(f.name)}</h3><ul>${f.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="look">👀 <b>How to spot it:</b> ${esc(f.look)}</p><span class="fhint">Tap to flip back ↻</span></div>
     </div></button>
     ${im&&im.src?`<div class="fcredit">Photo: <a href="${esc(im.page||'https://commons.wikimedia.org')}" target="_blank" rel="noopener">Wikipedia / Wikimedia Commons</a></div>`:''}
     <div class="fspot"><div class="row"><span class="who3">${NAMES.filter(n=>seen.includes(n)).map(n=>`<span class="av av-${n}" title="${esc(n)}">${n[0]}</span>`).join('')||'<small>Nobody yet</small>'}</span>
       <button type="button" class="fsbtn${mine?' on':''}" data-fspot="${f.id}" aria-pressed="${!!mine}"${canWrite?'':' disabled'}>${mine?'✓ Spotted':'👀 I spotted it'}</button></div>
-      ${fishWhere===f.id&&mine?`<form class="fwform" data-fwhere="${f.id}"><input name="w" maxlength="60" placeholder="Where? e.g. Shark Point, 17 Dec" value="${esc(N[me]||'')}" aria-label="Where you saw it"><button class="btn" type="submit">Save</button></form>`:''}
-      ${seen.length?`<ul>${seen.map(n=>`<li>${esc(n===me?'You':n)}${N[n]?`: ${esc(N[n])}`:''}${n===me&&fishWhere!==f.id?` · <a href="#fish" data-fwedit="${f.id}">${N[n]?'edit':'add where'}</a>`:''}</li>`).join('')}</ul>`:''}
+      ${fishWhere===f.id&&mine?`<form class="fwform" data-fwhere="${f.id}"><input name="w" maxlength="60" placeholder="Where? e.g. Shark Point, 17 Dec" value="${esc(N[me]&&N[me].w||'')}" aria-label="Where you saw it"><button class="btn" type="submit">Save</button></form>`:''}
+      ${seen.length?`<ul>${seen.map(n=>`<li>${n===f._first?'🥇 ':''}${esc(n===me?'You':n)}${N[n]&&N[n].w?`: ${esc(N[n].w)}`:''}${n===f._first?' <b>(first!)</b>':''}${n===me&&fishWhere!==f.id?` · <a href="#fish" data-fwedit="${f.id}">${N[n]&&N[n].w?'edit':'add where'}</a>`:''}</li>`).join('')}</ul>`:''}
       ${canWrite?'':'<small>Pick your name at the top to tick fish off.</small>'}
     </div></li>`}).join(''):'<li><p>Nothing here yet.</p></li>';
 }
 async function fishSave(id,votes,notes){
   const d='fish-'+id,f=FISH.find(x=>x.id===id);
   if(!votes.length)return db.collection('ideas').doc(d).delete();
-  return db.collection('ideas').doc(d).set({title:f.name,cat:'FishSpot',where:f.where.slice(0,80),url:'',note:JSON.stringify(notes).slice(0,500),votes,by:me,at:new Date().toISOString()});
+  return db.collection('ideas').doc(d).set({title:f.name,cat:'FishSpot',where:f.where.slice(0,80),url:'',note:JSON.stringify(Object.fromEntries(Object.entries(notes).map(([k,v])=>[k,{w:(v.w||'').slice(0,60),t:(v.t||'').slice(0,16)}]))).slice(0,500),votes,by:me,at:new Date().toISOString()});
 }
 $('#view-fish').addEventListener('click',async e=>{
   const ff=e.target.closest('[data-ff]');if(ff){fishFilter=ff.dataset.ff;renderFish();return}
@@ -1909,11 +1933,11 @@ $('#view-fish').addEventListener('click',async e=>{
   const we=e.target.closest('[data-fwedit]');if(we){e.preventDefault();fishWhere=we.dataset.fwedit;renderFish();$('#view-fish [data-fwhere] input')?.focus();return}
   const b=e.target.closest('[data-fspot]');if(!b||b.disabled||!db||!canWrite||!me)return;
   const id=b.dataset.fspot,v=new Set(fishSeen(id)),N=fishNotes(id);
-  if(v.has(me)){v.delete(me);delete N[me];fishWhere=null}else{v.add(me);fishWhere=id}
-  b.disabled=true;try{await fishSave(id,NAMES.filter(n=>v.has(n)),N);setStatus(v.has(me)?'Spotted! 🐠 +1':'Removed')}catch(err){b.disabled=false;refused(err)}
+  if(v.has(me)){v.delete(me);delete N[me];fishWhere=null}else{v.add(me);N[me]={w:'',t:new Date().toISOString()};fishWhere=id}
+  b.disabled=true;try{await fishSave(id,NAMES.filter(n=>v.has(n)),N);{const f=FISH.find(x=>x.id===id);setStatus(v.has(me)?`Spotted! +${RARITY[f.r].pts} pts${f.r==='legendary'?' ✨🐋':''}`:'Removed')}}catch(err){b.disabled=false;refused(err)}
 });
 $('#view-fish').addEventListener('submit',async e=>{const f=e.target.closest('[data-fwhere]');if(!f)return;e.preventDefault();if(!db||!canWrite)return;
-  const id=f.dataset.fwhere,N=fishNotes(id),w=f.elements.w.value.trim();if(w)N[me]=w.slice(0,60);else delete N[me];fishWhere=null;
+  const id=f.dataset.fwhere,N=fishNotes(id),w=f.elements.w.value.trim();N[me]={...(N[me]||{t:new Date().toISOString()}),w:w.slice(0,60)};fishWhere=null;
   try{await fishSave(id,fishSeen(id),N);setStatus('Saved')}catch(err){refused(err)}});
 
 // ================= tabs =================
