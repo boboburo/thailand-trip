@@ -1856,18 +1856,24 @@ const FISH=[
   look:'Huge brown head with leopard spots, poking out of a hole, often with a cleaner shrimp on it.'}
 ];
 let fishFilter='all';const fishOpen=new Set();let fishWhere=null;
-const fishImg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('fishImg')||'{}')}catch(e){}return c})();
+const fishImg=(()=>{let c={};try{c=JSON.parse(localStorage.getItem('fishImg2')||'{}')}catch(e){}return c})();
 const fishDoc=id=>ideas.find(i=>i.id==='fish-'+id&&i.cat==='FishSpot');
 const fishSeen=id=>(fishDoc(id)?.votes||[]).filter(n=>NAMES.includes(n));
 const fishNotes=id=>{try{return JSON.parse(fishDoc(id)?.note||'{}')}catch(e){return {}}};
+let fishImgTried=false;
 function fishLoadImgs(){
-  for(const f of FISH){if(fishImg[f.id])continue;fishImg[f.id]={pending:1};
-    fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(f.wiki)).then(r=>r.ok?r.json():null).then(d=>{
-      const src=d&&(d.thumbnail&&d.thumbnail.source||d.originalimage&&d.originalimage.source);
-      if(!src){delete fishImg[f.id];return}
-      fishImg[f.id]={src:src.replace(/\/(\d+)px-/,(m,w)=>+w<640?'/640px-':m),page:d.content_urls&&d.content_urls.desktop&&d.content_urls.desktop.page||''};
-      try{localStorage.setItem('fishImg',JSON.stringify(Object.fromEntries(Object.entries(fishImg).filter(([k,v])=>v.src))))}catch(e){}
-      if(!$('#view-fish').hidden)renderFish()}).catch(()=>{delete fishImg[f.id]})}
+  if(fishImgTried||FISH.every(f=>fishImg[f.id]&&fishImg[f.id].src))return;fishImgTried=true;
+  const titles=FISH.map(f=>f.wiki).join('|');
+  fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&titles='+encodeURIComponent(titles))
+   .then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.query)return;
+    const map={};const fwd=t=>t.replace(/_/g,' ');
+    for(const n of d.query.normalized||[])map[n.from]=n.to;
+    for(const r of d.query.redirects||[])map[r.from]=r.to;
+    const res=t=>{let x=fwd(t);for(let k=0;k<4&&map[x];k++)x=map[x];return x};
+    for(const f of FISH){const pg=(d.query.pages||[]).find(p=>p.title===res(f.wiki));
+      if(pg&&pg.thumbnail&&pg.thumbnail.source)fishImg[f.id]={src:pg.thumbnail.source,page:pg.fullurl||''}}
+    try{localStorage.setItem('fishImg2',JSON.stringify(fishImg))}catch(e){}
+    if(!$('#view-fish').hidden)renderFish()}).catch(()=>{fishImgTried=false});
 }
 function renderFish(){
   if($('#view-fish').hidden)return;fishLoadImgs();
@@ -1879,7 +1885,7 @@ function renderFish(){
     const seen=fishSeen(f.id),mine=me&&seen.includes(me),N=fishNotes(f.id),im=fishImg[f.id];
     return `<li class="fcard${fishOpen.has(f.id)?' flipped':''}${mine?' seen':''}">
     <button type="button" class="fflip" data-fflip="${f.id}" aria-label="Flip the ${esc(f.name)} card"><div class="finner">
-      <div class="fface"><div class="fpic">${im&&im.src?`<img src="${esc(im.src)}" alt="${esc(f.name)}" loading="lazy" referrerpolicy="no-referrer">`:f.e}</div>
+      <div class="fface"><div class="fpic">${im&&im.src?`<img src="${esc(im.src)}" alt="${esc(f.name)}" loading="lazy" onerror="this.replaceWith(document.createTextNode('${f.e}'))">`:f.e}</div>
         <div class="fmeta"><h3>${esc(f.name)}</h3><i>${esc(f.sci)}</i><span class="fwhere">📍 ${esc(f.where)}</span><span class="fhint">Tap for facts ↻</span></div></div>
       <div class="fface fback"><h3>${f.e} ${esc(f.name)}</h3><ul>${f.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="look">👀 <b>How to spot it:</b> ${esc(f.look)}</p><span class="fhint">Tap to flip back ↻</span></div>
     </div></button>
