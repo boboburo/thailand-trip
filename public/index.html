@@ -581,6 +581,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
       <a href="#pairs" data-tab="pairs" class="spicy"><span class="fl" aria-hidden="true">🔥</span>Eoin’s Gay Saunas<span class="fl" aria-hidden="true">🌶️</span></a>
+      <a href="#hair" data-tab="hair">💇‍♂️ Eoin’s Hairdressers</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
       <a href="#backoffice" data-tab="backoffice">🔒 Backoffice</a>
@@ -770,6 +771,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   <ul class="pairs" id="pairList"></ul>
 </div></main>
 
+<main class="band" id="view-hair" hidden><div class="wrap">
+  <div class="pintro"><h2>💇‍♂️ Eoin’s Hairdressers</h2><p>Where to get highlights. <b>Phi Phi itself only has a couple of small local salons and barbers in Tonsai Village</b> (e.g. Tonsai Beauty Salon &amp; Barber), with almost no reviews of colour work, so it's a gamble for highlights. The three best-reviewed colour salons are back on Phuket, which fits nicely around EDC (19–20 Dec). As a price guide, Phuket salons charge roughly 2,500–3,500 THB for highlights with a cut. Always confirm the price before they start.</p></div>
+  <ul class="pairs" id="hairList"></ul>
+  <p class="fine">Ratings from Google via Phuket Insider (Dec 2026). Message ahead on WhatsApp or Instagram to book, and bring a photo of the look you want.</p>
+</div></main>
+
 <main class="band" id="view-malls" hidden><div class="wrap">
   <div class="pintro"><h2>🛍️ Bangkok shopping malls</h2><p>A few malls worth a look while we're in Bangkok (30 Dec – 2 Jan, and again before the flight on 14 Jan). Most open 10am–10pm. Ask for the tourist VAT refund form when you pay.</p></div>
   <div class="ifilters" id="mfilters"></div>
@@ -816,6 +823,12 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 <main class="band" id="view-edc" hidden><div class="wrap">
   <div class="edc-hero"><h2>🎪 EDC Thailand</h2><p>Sat 19 &amp; Sun 20 Dec · Rhythm Park, Laguna Phuket · 4pm – 12:30am. ⭐ = recommended · tap 👍 on any act you want to see.</p></div>
   <div class="edc-days" id="edcDays"></div>
+  <section class="edc-picks"><h3>🎟️ Wristbands: collect at the gate on Sat 19 Dec</h3>
+    <p><b>Where:</b> the box office at Rhythm Park, Bandon–Cherngtalay Rd, Bang Tao (beside Laguna). It opens at 3pm on 18–20 Dec. The town pick-up points (Porto de Phuket, Robinson Thalang, Illuzion) only run until 17 Dec, while we're still on Phi Phi, so the box office is our only option.</p>
+    <p><b>Bring:</b> your wristband pre-registration QR code, the e-ticket and your <b>original passport</b> (no photocopies or phone photos; names must match). You must be 20+.</p>
+    <p><b>Plan for the 19th:</b> ferry from Phi Phi to Rassada pier (about 2 hrs) → shopping at Central Phuket (about 15 min from the pier) → taxi to Laguna and check in (about 40 min) → get ready and head over for 3pm (about 5–15 min from Laguna) to beat the queue before the 4pm gates. <i>Recommendation:</i> check in first, then collect. The box office isn't open before 3pm, so going straight there with bags just means waiting around.</p>
+    <p class="fine">Check the official EDC Thailand app or Instagram on the day for any last-minute changes to times.</p>
+  </section>
   <section class="edc-clashes" id="edcClash" hidden></section>
   <section class="edc-crew" id="edcCrew"></section>
   <section class="edc-picks" id="edcPicks"></section>
@@ -1380,6 +1393,17 @@ $('#qForm').addEventListener('submit',async e=>{
 });
 function renderCrew(){renderCountdown();renderBoard();renderQ()}
 
+// ================= EOIN'S HAIRDRESSERS =================
+const HAIR=[
+ {id:'m2',top:true,name:'M2 Beauty Studio',area:'Patong, Phuket',rating:'4.8 from about 800 Google reviews',hours:'Open late: about 10am–11:30pm daily',info:'The most-reviewed salon in Patong. Does colour, balayage (hand-painted highlights), toning and protein treatments, plus nails. Late hours make it easy to fit in around nights out. Confirm the price before they start.',q:'M2 Beauty Studio Patong Phuket'},
+ {id:'hairart',name:'Hair Art Unisex Salon 2',area:'Patong, Phuket',rating:'4.8 from about 100 Google reviews',hours:'10am–10pm daily',info:'Unisex salon where colouring and balayage are the main strength, and they do beard trims too. A bit pricier than the Patong average (a cut is about 800 THB).',q:'Hair Art Unisex Salon 2 Patong Phuket',maps:'https://maps.app.goo.gl/ZyjrLS85yPMX9y8u9'},
+ {id:'luxx',name:'Luxx Salon Phuket',area:'Bang Tao, Phuket',rating:'4.8 from about 175 Google reviews',hours:'Mon–Sat 9:30am–6pm (closed Sunday)',info:'Colour specialist known for blonde work: half or full highlights, balayage and lowlights with a soft blend into natural roots. Bang Tao is right beside Laguna, where EDC is, so it is the handiest one for festival weekend.',q:'Luxx Salon Phuket Bang Tao'}
+];
+function renderHair(){
+  if($('#view-hair').hidden)return;
+  $('#hairList').innerHTML=HAIR.map((h,i)=>`<li class="pair${h.top?' toppick':''}"><header><h3>${h.top?'<span class="topbadge">⭐ Top pick</span> ':''}${i+1}. ${esc(h.name)}</h3><span>📍 ${esc(h.area)}</span></header><div class="half"><span class="kind">⭐ ${esc(h.rating)}</span><small>🕒 ${esc(h.hours)}</small><p>${esc(h.info)}</p><a href="${h.maps||GM(h.q)}" target="_blank" rel="noopener">Open in Maps ↗</a></div></li>`).join('');
+}
+
 // ================= SAUNAS & NAILS =================
 const GM=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 const PAIRS=[
@@ -1943,14 +1967,14 @@ $('#view-fish').addEventListener('submit',async e=>{const f=e.target.closest('[d
   try{await fishSave(id,fishSeen(id),N);setStatus('Saved')}catch(err){refused(err)}});
 
 // ================= tabs =================
-const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','hair','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='hair')renderHair();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
