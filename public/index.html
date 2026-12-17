@@ -443,8 +443,8 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .fmeta h3{font:700 16px/1.25 Sora,sans-serif;margin:0}.fmeta i{color:var(--mute);font-size:13px}
 .fwhere{font-size:13px;font-weight:700;color:#0b7285}
 .fhint{font-size:12px;color:var(--mute);margin-top:2px}
-.fback h3{font:700 15px/1.25 Sora,sans-serif;margin:0}.fback ul{margin:0;padding-left:18px;display:grid;gap:5px;font-size:14px;line-height:1.4}
-.fback .look{font-size:14px;background:var(--card);border:1px dashed #1098ad;border-radius:10px;padding:8px 10px}
+.fback h3{font:700 20px/1.25 Sora,sans-serif;margin:0}.fback ul{margin:0;padding-left:18px;display:grid;gap:10px;font-size:18px;line-height:1.4}
+.fback .look{font-size:16px;background:var(--card);border:1px dashed #1098ad;border-radius:10px;padding:8px 10px}
 .fcredit{font-size:11px;color:var(--mute);padding:0 16px 6px}.fcredit a{color:var(--mute)}
 .fspot{border-top:1px solid var(--line);padding:10px 14px;display:grid;gap:6px;margin-top:auto}
 .fspot .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -1838,40 +1838,40 @@ setInterval(()=>{if(!$('#view-edc').hidden)renderEdc()},60000);
 // ================= FISH =================
 const FISH=[
  {id:'clark',r:'c',name:"Clark's anemonefish",sci:'Amphiprion clarkii',wiki:'Amphiprion_clarkii',e:'🐠',where:'Phi Phi + Similans',
-  facts:['All are born male. When the female of the group dies, the biggest male turns into a female.','A slimy mucus coat stops its anemone from stinging it.','The most widespread anemonefish, at home in about 10 different anemone species.','Makes popping and clicking sounds to warn off rivals.','Lays its eggs on bare rock right beside the anemone, and the male guards and fans them.','Rarely strays more than a metre or two from its anemone for its whole life.'],
+  facts:["All are born male. If the female dies, the biggest male turns into a female.","A slimy mucus coat stops its anemone from stinging it.","Makes popping and clicking sounds to warn off rivals."],
   look:'Black-brown body with two or three white bands and a yellow tail, darting in and out of an anemone.'},
  {id:'idol',r:'c',name:'Moorish idol',sci:'Zanclus cornutus',wiki:'Zanclus_cornutus',e:'🐟',where:'Phi Phi + Similans',
-  facts:['The only species in its whole family, Zanclidae.','The long white streamer is the top fin, stretched into a whip.','Often mixed up with bannerfish, but idols have a snouty orange-and-white face.','Its long snout is made for picking sponges out of cracks, its main food.','Young idols have a sharp spine at each corner of the mouth that drops off as they grow.','Famously hard to keep in aquariums, so most you see are wild.'],
+  facts:["The only species in its whole family: no close relatives at all.","That long white streamer is its top fin, stretched into a whip."],
   look:'Bold black, white and yellow bands with a trailing white streamer, often in pairs.'},
  {id:'sergeant',r:'c',name:'Indo-Pacific sergeant',sci:'Abudefduf vaigiensis',wiki:'Abudefduf_vaigiensis',e:'🐟',where:'Phi Phi (everywhere)',
-  facts:['Named for its five black bars, like a sergeant’s stripes.','Males guard purple egg patches on rocks and turn bluer while nesting.','Bold and nosy: the fish that swarms you as soon as you get in.','Eats plankton, algae and tiny animals from open water above the reef.','One of the most common fish on shallow reefs, often the first under the boat.','Looks almost identical to the Atlantic sergeant major, its close cousin.'],
+  facts:["Named for its five black bars, like a sergeant\u2019s stripes.","The nosy one: it swarms you the moment you get in.","Males guard purple egg patches and turn bluer while nesting."],
   look:'Small yellow-topped, silver fish with five black vertical bars, in big loose groups.'},
  {id:'titan',r:'u',name:'Titan triggerfish',sci:'Balistoides viridescens',wiki:'Balistoides_viridescens',e:'🐡',where:'Phi Phi + Similans',
-  facts:['The biggest triggerfish, up to about 75 cm.','Its nest territory is cone-shaped and widens upwards, so swim away sideways, never up.','A locking “trigger” spine on its back wedges it into cracks at night.','Blows jets of water at the sand to uncover crabs and worms.','Flips sea urchins over to bite into the soft underside.','During nesting it is the reef fish divers worry about most, as it bites fins and heads.'],
+  facts:["Its nest zone is cone-shaped and widens upwards, so swim away sideways, never up.","Flips sea urchins over to bite the soft underside.","Blows jets of water at the sand to uncover crabs."],
   look:'Chunky moss-green and yellow fish with a dark “moustache”, crunching coral on the bottom.'},
  {id:'blacktip',r:'r',name:'Blacktip reef shark',sci:'Carcharhinus melanopterus',wiki:'Carcharhinus_melanopterus',e:'🦈',where:'Phi Phi (Shark Point, shallows)',
-  facts:['Every fin tip is dipped in black, with a white flash below on the dorsal fin.','Shy around divers and harmless if left alone.','Pups grow up in very shallow water, sometimes knee-deep near the beach.','One of the most common sharks on Indo-Pacific reefs.','Often swims with its fin sticking out of the water in the shallows.','Females have a few pups at a time after a pregnancy of around a year.','Tends to stay in the same small patch of reef for years.'],
+  facts:["Every fin looks dipped in black ink.","Pups grow up in water so shallow it can be knee-deep at the beach.","Shy and harmless if you leave it alone."],
   look:'Slim grey shark under about 1.6 m, black-tipped fins, cruising over sand or reef edges.'},
  {id:'sweetlips',r:'u',name:'Oriental sweetlips',sci:'Plectorhinchus vittatus',wiki:'Plectorhinchus_vittatus',e:'🐟',where:'Similans + Phi Phi',
-  facts:['Babies look nothing like adults: brown with white blobs, wriggling to copy toxic flatworms.','Adults hang still in groups under ledges by day and feed at night.','Named for their thick, yellow, rubbery lips.','Part of the grunt family: they make grunting sounds by grinding their teeth.','Cleaner wrasse swim right into their open mouths to pick off parasites.','Often seen in a neat row, all facing the same way into the current.'],
+  facts:["Babies wriggle like toxic flatworms so nothing eats them.","Lets cleaner fish swim right into its open mouth.","Grunts by grinding its teeth."],
   look:'White with black stripes along the body, yellow fins and lips, hovering under overhangs.'},
  {id:'snapper',r:'c',name:'Bluestripe snapper',sci:'Lutjanus kasmira',wiki:'Lutjanus_kasmira',e:'🐟',where:'Similans + Phi Phi',
-  facts:['Forms dense schools of hundreds that hang near rocks by day.','Four bright blue stripes run nose to tail on a yellow body.','People released it into Hawaii in the 1950s, where it is now everywhere.','Mostly hunts at night for crabs, shrimp and small fish.','Often schools alongside other snappers and goatfish.','A school can wheel and turn as one, which confuses predators.'],
+  facts:["Hundreds school together, wheeling and turning as one.","Four electric-blue stripes on a yellow body.","Released into Hawaii in the 1950s, and now it\u2019s everywhere there."],
   look:'A wall of yellow fish with blue pinstripes, swirling around a pinnacle.'},
  {id:'powder',r:'u',name:'Powder blue tang',sci:'Acanthurus leucosternon',wiki:'Acanthurus_leucosternon',e:'🐟',where:'Similans (a local star)',
-  facts:['An Indian Ocean fish, so the Andaman Sea is home turf.','A scalpel-sharp spine by its tail is why tangs are called surgeonfish.','Grazes algae in roving groups, keeping the reef clean.','The tail spine sits in a groove and flicks out like a pocketknife when it lashes its tail.','Chases off other tangs that try to eat “its” algae.','Babies drift in the open ocean for weeks before settling on a reef.'],
+  facts:["A scalpel-sharp spine by its tail is why tangs are called surgeonfish.","The spine flicks out like a pocketknife when it lashes its tail."],
   look:'Powder-blue oval body, black face, white chin and a yellow back fin.'},
  {id:'lion',r:'u',name:'Devil firefish (lionfish)',sci:'Pterois miles',wiki:'Pterois_miles',e:'🦁',where:'Phi Phi + Similans',
-  facts:['Its spines are venomous. A sting is very painful but rarely dangerous: hot water helps.','Hunts by fanning out its big side fins to herd small fish into a corner.','Spread into the Mediterranean through the Suez Canal, where it is now invasive.','Often hovers upside down under ledges and overhangs.','Does most of its hunting at dusk and at night.','Few predators bother it, though big groupers and morays sometimes do.'],
+  facts:["Venomous spines: very painful, rarely dangerous. Hot water helps.","Fans out its big side fins to herd small fish into a corner.","Often hovers upside down under ledges."],
   look:'Red-brown stripes with feathery fins, hovering still near rocks. Look, don’t touch.'},
  {id:'moray',r:'u',name:'Giant moray',sci:'Gymnothorax javanicus',wiki:'Gymnothorax_javanicus',e:'🐍',where:'Phi Phi + Similans',
-  facts:['The heaviest moray, up to about 3 m long.','Opening and shutting its mouth is breathing, not a threat.','Has a second set of jaws in its throat that shoot forward to drag prey in.','Has poor eyesight and hunts mainly by smell.','No scales: a thick layer of mucus protects its skin.','Big ones can carry ciguatera toxin, so they are not eaten.'],
+  facts:["Gaping its mouth is just breathing, not a threat.","Has a second set of jaws in its throat that shoot forward, like the Alien film.","Up to about 3 m long, the heaviest moray there is."],
   look:'Huge brown head with leopard spots, poking out of a hole, often with a cleaner shrimp on it.'},
  {id:'parrot',r:'c',name:'Parrotfish',sci:'Family Scaridae (about 100 species)',wiki:'Parrotfish',e:'🦜',where:'Phi Phi + Similans',
-  facts:['Its \u201cbeak\u201d is really teeth fused together, strong enough to scrape and bite chunks off rock and coral.','It is after the algae, not the rock. A second set of jaws in its throat grinds the hard bits down to fine sand.','Whatever it can\u2019t digest comes out the other end as white sand. You will often see a little sand cloud drift out behind one.','How much sand depends on the fish: from under 3 kg a year for small ones to over 5 tonnes for the giant bumphead parrotfish.','In a study in the Maldives, parrotfish made more than 85% of the new sand on the reefs around the islands.','Researchers in Hawaii estimate that up to 70% of the white sand on some beaches has been through a parrotfish.','At night many wrap themselves in a see-through mucus \u201csleeping bag\u201d that hides their smell from hunters like morays.','Most start life as females and can turn into brightly coloured males later, so the same species can look completely different.','Underwater you can often hear them crunching on the reef before you see them.'],
+  facts:["Eats rock and poops sand: a big one can make tonnes of sand a year.","Up to 70% of the white sand on some Hawaiian beaches has been through a parrotfish.","Sleeps in a see-through mucus \u201csleeping bag\u201d."],
   look:'A chunky blue-green or pink fish with a parrot-like beak, rowing along with its side fins and pecking at the rock.'},
  {id:'whale',r:'l',name:'Whale shark',sci:'Rhincodon typus',wiki:'Rhincodon_typus',e:'🐋',where:'Similans (Richelieu Rock, if lucky)',
-  facts:['The biggest fish alive, often 10–12 m long.','A gentle filter feeder that sieves plankton and small fish. Totally harmless.','Every whale shark has its own spot pattern, like a fingerprint, so scientists can ID them from photos.','Richelieu Rock is Thailand\u2019s most famous place to see one, with most sightings around February to April.','Thought to live for 80 years or more.','Keep at least 3 m away, don\u2019t touch it and don\u2019t chase it.'],
+  facts:["The biggest fish alive, often 10\u201312 m long, and totally harmless.","Every one has its own spot pattern, like a fingerprint.","Richelieu Rock is Thailand\u2019s best bet, mostly February to April."],
   look:'An enormous, slow shape with a wide flat head and white spots and stripes on a dark grey back, often near the surface.'}
 ];
 const FR={c:['Common',5],u:['Uncommon',10],r:['Rare',25],l:['Legendary',100]};const FIRST=5;
