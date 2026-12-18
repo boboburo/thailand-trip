@@ -395,6 +395,13 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 .stars .who{font-size:13px;color:var(--mute);margin-left:6px}
 .rcomment{display:flex;gap:6px}.rcomment input{min-height:38px;padding:6px 10px;font-size:15px}.rcomment .btn{min-height:38px}
 .rnote{font-style:italic}
+.santa{max-width:520px;margin:0 auto;text-align:center}
+.santa .gift{margin:18px 0;padding:28px 20px;border-radius:22px;background:linear-gradient(160deg,#c8102e,#8a0b20);color:#fff;box-shadow:0 8px 26px rgba(138,11,32,.35)}
+.santa .gift .big{font-size:64px;line-height:1}
+.santa .gift h3{font:700 22px Sora,sans-serif;margin:10px 0 4px;color:#fff}
+.santa .gift b{display:block;font:800 clamp(36px,9vw,52px)/1.1 Sora,sans-serif;margin:8px 0;color:#ffe9a8}
+.santa .gift p{margin:6px 0 0;color:#ffd9de}
+.santa button.reveal{min-height:52px;padding:0 26px;border-radius:999px;border:0;background:#ffe9a8;color:#5a0614;font:700 17px Sora,sans-serif;cursor:pointer;margin-top:14px}
 .pintro{margin:0 0 16px;padding:18px 20px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--aqua) 14%,var(--card)),color-mix(in srgb,var(--party) 14%,var(--card)));border:1px solid var(--line)}
 .pintro h2{font-size:22px;margin:0 0 6px}.pintro p{margin:0;color:var(--mute)}
 @media(max-width:640px){.pair .halves{grid-template-columns:1fr}.pair .pjoin{padding:0;line-height:1;border-top:1px dashed var(--line);margin:0 18px}.pair .pjoin::before{content:'↕';display:block;margin-top:-12px;background:var(--card);padding:0 8px}.pair .pjoin span{display:none}}
@@ -580,7 +587,8 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
       <a href="#places" data-tab="places">📍 JoJo’s Places</a>
       <a href="#aesthetics" data-tab="aesthetics">Aesthetics</a>
       <a href="#tattoo" data-tab="tattoo">🖋️ Tattoos</a>
-      <a href="#pairs" data-tab="pairs" class="spicy"><span class="fl" aria-hidden="true">🔥</span>Eoin’s Gay Saunas<span class="fl" aria-hidden="true">🌶️</span></a>
+      <a href="#pairs" data-tab="pairs">🧖‍♂️ Rest and relaxation</a>
+      <a href="#santa" data-tab="santa">🎅 Secret Santa</a>
       <a href="#hair" data-tab="hair">💇‍♂️ Eoin’s Hairdressers</a>
       <a href="#links" data-tab="links">Handy links</a>
       <a href="#bookings" data-tab="bookings">Bookings</a>
@@ -767,9 +775,14 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
 </div></main>
 
 <main class="band" id="view-pairs" hidden><div class="wrap">
-  <div class="pintro"><h2>🧖‍♂️ Eoin’s Gay Sauna Recommendations</h2><p>Eoin’s picks, top recommendation first. Each sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
+  <div class="pintro"><h2>🧖‍♂️ Rest and relaxation</h2><p>Eoin’s picks, top recommendation first. Each sauna is paired with a nail salon a short walk away. Eoin rates the saunas, Joanna rates the mani-pedis.</p></div>
   <div class="ifilters" id="pfilters"></div>
   <ul class="pairs" id="pairList"></ul>
+</div></main>
+
+<main class="band" id="view-santa" hidden><div class="wrap">
+  <div class="pintro"><h2>🎅 Secret Santa</h2><p>Names were drawn at random. This page only shows who <b>you</b> are buying for, on your own phone. Keep it to yourself!</p></div>
+  <div class="santa" id="santaBox"></div>
 </div></main>
 
 <main class="band" id="view-hair" hidden><div class="wrap">
@@ -884,7 +897,7 @@ function showMe() {
   $('#me').hidden = !me;
   $('#me').innerHTML = me ? `You're ${esc(me)}<u>change</u>` : '';
   if (me) $('#whoSel').value = me;
-  updateWrite(); renderAll();
+  updateWrite(); renderAll(); ssShown=false; if(typeof renderSanta==='function')renderSanta();
 }
 $('#names').addEventListener('click', e => { const b = e.target.closest('[data-name]'); if (!b) return; me = b.dataset.name; store.set(me); $('#pick').hidden = true; showMe(); });
 $('#me').addEventListener('click', () => { $('#pick').hidden = false; });
@@ -1967,15 +1980,50 @@ $('#view-fish').addEventListener('submit',async e=>{const f=e.target.closest('[d
   const id=f.dataset.fwhere,N=fishNotes(id),w=f.elements.w.value.trim();if(w)N[me]=w.slice(0,60);else delete N[me];fishWhere=null;
   try{await fishSave(id,fishSeen(id),N);setStatus('Saved')}catch(err){refused(err)}});
 
+
+// ================= SECRET SANTA =================
+// The draw is made once, by whichever phone opens this page first, and saved in meta/secret-santa.
+// The database only allows that document to be created, never changed, so the draw can't be redone by accident.
+// Each phone only ever shows the giftee for the name picked on that phone.
+let ssFs=null,ssDb=null,ssPairs=null,ssShown=false,ssErr='';
+function ssDraw(){let p;do{p=[...NAMES].sort(()=>Math.random()-.5)}while(p.some((x,i)=>x===NAMES[i]));const m={};NAMES.forEach((n,i)=>m[n]=p[i]);return m}
+const ssEnc=m=>btoa(unescape(encodeURIComponent(JSON.stringify(m))));
+const ssDec=v=>JSON.parse(decodeURIComponent(escape(atob(v))));
+async function ssLoad(){
+  if(!ssFs||ssPairs)return;
+  const ref=ssFs.doc(ssDb,'meta','secret-santa');
+  try{
+    let snap=await ssFs.getDoc(ref);
+    if(!snap.exists()){try{await ssFs.setDoc(ref,{p:ssEnc(ssDraw()),at:new Date().toISOString()})}catch(e){console.warn('santa draw already made',e)}snap=await ssFs.getDoc(ref)}
+    ssPairs=ssDec(snap.data().p);ssErr='';
+  }catch(e){console.error(e);ssErr='Couldn\'t load the draw. Check your signal and try again.'}
+  renderSanta();
+}
+function renderSanta(){
+  const el=$('#santaBox');if(!el)return;
+  if(!me){el.innerHTML='<div class="gift"><div class="big">🎅</div><h3>Who are you?</h3><p>Pick your name first, so we show the right person.</p><button class="reveal" type="button" id="ssPick">Pick my name</button></div>';return}
+  if(ssErr){el.innerHTML=`<p class="meta">${esc(ssErr)}</p>`;return}
+  if(!ssPairs){el.innerHTML='<p class="meta">Shaking the Santa hat…</p>';ssLoad();return}
+  const g=ssPairs[me];
+  el.innerHTML=ssShown&&g
+    ?`<div class="gift"><div class="big">🎁</div><h3>${esc(me)}, you're buying for</h3><b>${esc(g)}</b><p>Shh, it's a secret. 🤫</p><button class="reveal" type="button" id="ssHide">Hide it again</button></div>`
+    :`<div class="gift"><div class="big">🎅</div><h3>Ho ho ho, ${esc(me)}!</h3><p>Make sure nobody's looking over your shoulder.</p><button class="reveal" type="button" id="ssShow">Reveal who I'm buying for</button></div>`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#ssShow')){ssShown=true;renderSanta()}
+  else if(e.target.closest('#ssHide')){ssShown=false;renderSanta()}
+  else if(e.target.closest('#ssPick')){$('#pick').hidden=false}
+});
+
 // ================= tabs =================
-const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','hair','links','backoffice','ideas','malls','insta'];
+const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','santa','hair','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
   const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-  if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='hair')renderHair();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();
+  if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='hair')renderHair();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();if(t==='santa')renderSanta();
 }
 window.addEventListener('hashchange',route);
 function renderAll(){renderPlaces();render();renderBookings();renderTodos();renderIdeas();renderAes();renderPairs();renderLinks();renderCrew()}
@@ -2003,7 +2051,7 @@ showMe();route();
     const fbApp=initializeApp(cfg);const fdb=fs.getFirestore(fbApp);
     import(`${SDK}/firebase-auth.js`).then(api=>startBackoffice(fbApp,fs,fdb,api)).catch(err=>{console.error(err);auth=null});
     await seedOnce(fs,fdb);
-    db=wrapDb(fs,fdb);connected=true;updateWrite();renderAll();
+    db=wrapDb(fs,fdb);ssFs=fs;ssDb=fdb;connected=true;updateWrite();renderAll();if(!$('#view-santa').hidden)renderSanta();
     const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);
     const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t&&got.i){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
     const fail=err=>{console.error(err);clearTimeout(timer);setStatus('Trip data unavailable right now')};
