@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dive Prep 2">
+<title>Dive Prep 2 – Advanced Open Water</title>
+<link rel="manifest" href="/dive2/manifest.json">
+<link rel="apple-touch-icon" href="/dive2/icons/apple-touch-icon.png">
+<link rel="icon" href="/dive2/icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Same system as Dive Prep 1: ocean #0b3a5b, sand white, SMB orange #ff6a1a; Barlow Condensed + Barlow.
+   PICTURE for this one: a live compass — heading, reciprocal and square pattern. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#071a28);--card:light-dark(#fff,#0d2a3f);--ink:light-dark(#0b2233,#e8f1f6);--mute:light-dark(#4d6473,#9db6c5);--sea:#0b3a5b;--sea2:#14628f;--acc:#ff6a1a;--ok:#1f9d6b;--bad:#d64045;--line:light-dark(#dcd6ca,#1c4058)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:30px}h3{font-size:21px}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 14px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--acc);color:#1b0b00;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header.top{background:var(--sea);color:#e8f1f6;padding:calc(18px + env(safe-area-inset-top)) 0 0}
+.navrow{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.home{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:15px}
+.home:hover,.home:focus-visible{background:rgba(255,255,255,.24)}
+header.top h1{font-size:clamp(32px,7vw,46px);margin:0}
+header.top p{margin:.2em 0 0;color:#a9cbe0}
+.gauge{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;padding:18px 0 22px;align-items:stretch}
+.fig{position:relative;min-height:300px;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 45%,#14628f,#0b3a5b 60%,#041723)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.r{background:#082b44;border:1px solid #1d5578;border-radius:12px;padding:10px 12px}
+.r b{display:block;font:700 clamp(24px,5vw,34px)/1 "Barlow Condensed",sans-serif;color:#fff;white-space:nowrap}
+.r span{font-size:13px;color:#9cc3da}
+.r.big{grid-column:1/-1}.r.big b{color:var(--acc);font-size:clamp(44px,10vw,64px)}
+.r.wide{grid-column:1/-1}.r.wide b{font-size:clamp(20px,4.4vw,26px)}
+.slide{grid-column:1/-1}
+.slide input{width:100%;accent-color:var(--acc);height:44px}
+.note{grid-column:1/-1;font-size:14px;color:#cfe3ef;margin:0}
+@media(max-width:600px){.gauge{grid-template-columns:1fr}.fig{min-height:260px}}
+
+.view{display:none;padding-top:20px}.view.on{display:block}
+.topics{display:grid;gap:10px}
+details.card{padding:0}
+details.card summary{list-style:none;padding:16px 18px;display:flex;gap:12px;align-items:center;min-height:56px;cursor:pointer}
+details.card summary::-webkit-details-marker{display:none}
+summary .tag{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#fff;font:700 16px "Barlow Condensed"}
+summary .tag.req{background:var(--acc);color:#1b0b00}
+summary h3{margin:0;flex:1}
+summary .done{flex:none;font-size:13px;color:var(--ok);font-weight:600}
+.body{padding:0 18px 18px}
+.body ul,.body ol{padding-left:1.1em;margin:.4em 0}.body li{margin:.3em 0}
+.key{border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fff4ec,#2a2018);border-radius:0 8px 8px 0;margin:10px 0}
+.why-inline{font-size:15px;color:var(--mute);border-top:1px dashed var(--line);padding-top:8px;margin-top:10px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.n,th.n{text-align:right;white-space:nowrap}
+
+.fc{perspective:1000px;height:300px;margin-bottom:14px}
+.fc-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+.fc.flip .fc-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:24px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.front{background:var(--sea);color:#fff;font:600 24px/1.25 "Barlow Condensed",sans-serif}
+.back{background:var(--card);border:2px solid var(--acc);transform:rotateY(180deg);font-size:17px}
+.face small{position:absolute;top:12px;left:0;right:0;font:500 13px Barlow;opacity:.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1}
+.why-btn{width:100%;min-height:48px;margin:0 0 12px;border-radius:10px;border:1px dashed var(--acc);background:transparent;color:var(--ink);font-weight:600}
+.why-btn[aria-expanded=true]{border-style:solid}
+.why-box{background:light-dark(#fff4ec,#2a2018);border-left:4px solid var(--acc);border-radius:0 10px 10px 0;padding:12px 14px;margin:-4px 0 14px;font-size:16px}
+.why-box b{font-family:"Barlow Condensed";font-size:18px;display:block;margin-bottom:2px}
+
+.opt{display:block;width:100%;text-align:left;min-height:48px;padding:10px 14px;margin:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f6ef,#0e3326)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fbe9ea,#3a1517)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:8px 0 16px}.bar i{display:block;height:100%;background:var(--acc)}
+.why{margin-top:10px;font-size:15px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.chip.on{background:var(--sea);color:#fff;border-color:var(--sea)}
+
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ck input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin-top:2px}
+.ck b{font-family:"Barlow Condensed";font-size:19px;color:var(--acc);margin-right:4px}
+
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.calc label{font-size:14px;color:var(--mute);display:block}
+.calc select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 10px}
+.calc .out{grid-column:1/-1;background:var(--sea);color:#fff;border-radius:12px;padding:12px 14px}
+.calc .out b{font:700 34px/1 "Barlow Condensed";color:var(--acc)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--sea);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5;box-shadow:0 -4px 16px #0003}
+nav.tabs a{color:#a9cbe0;text-decoration:none;text-align:center;font:600 13px Barlow;padding:10px 2px 8px;min-height:60px;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs a.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
+nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div class="navrow"><a class="home" href="/">← Thailand trip</a><a class="home" href="/dive/">🤿 Dive prep 1</a></div>
+  <h1>Dive prep 2: Advanced</h1>
+  <p>Study notes, drills and quizzes for the PADI Advanced Open Water course.</p>
+  <div class="gauge">
+    <div class="fig"><svg id="rose" aria-label="Compass showing heading, reciprocal and square pattern"></svg></div>
+    <div class="read">
+      <div class="r big"><b id="cH">045°</b><span>Heading: drag the slider</span></div>
+      <div class="r"><b id="cR">225°</b><span>Reciprocal (way back)</span></div>
+      <div class="r"><b id="cC">NE</b><span>Rough direction</span></div>
+      <div class="r wide"><b id="cS">045 → 135 → 225 → 315</b><span>Square, turning right 90° each leg</span></div>
+      <div class="r wide"><b id="cT">045 → 165 → 285</b><span>Triangle, turning right 120° each leg</span></div>
+      <div class="slide"><input type="range" id="hdg" min="0" max="355" step="5" value="45" aria-label="Compass heading in degrees"></div>
+      <p class="note">Orange = out, white dashed = back. The faint path is the square you'd swim, ending where you started.</p>
+    </div>
+  </div>
+</div></header>
+
+<main class="wrap">
+<section class="view on" id="v-learn">
+  <h2>Study notes</h2>
+  <p class="small">Tap a topic to open it. Mark it studied when you're done. Your progress is saved on this phone.</p>
+  <div class="legend"><span><i style="background:var(--acc)"></i>Required dive</span><span><i style="background:var(--sea)"></i>Elective (pick 3 with your dive shop)</span></div>
+  <div class="topics" id="topics"></div>
+</section>
+
+<section class="view" id="v-cards">
+  <h2>Flashcards</h2>
+  <div class="row" style="margin-bottom:12px"><span class="small" id="fcCount"></span></div>
+  <div class="fc" id="fc"><div class="fc-in"><div class="face front"><small>Tap to flip</small><span id="fcQ"></span></div><div class="face back"><small>Answer</small><span id="fcA"></span></div></div></div>
+  <button class="why-btn" id="fcWhyBtn" aria-expanded="false" hidden>Why? Show the reasoning</button>
+  <div class="why-box" id="fcWhy" hidden></div>
+  <div class="row">
+    <button class="btn ghost" id="fcPrev">Previous</button>
+    <button class="btn ghost" id="fcAgain">Review again</button>
+    <button class="btn" id="fcGot">Got it</button>
+  </div>
+  <p class="small" id="fcStat"></p>
+  <button class="btn ghost" id="fcShuffle">Shuffle and restart</button>
+</section>
+
+<section class="view" id="v-quiz">
+  <h2>Quiz</h2>
+  <div class="filters" id="qf"></div>
+  <div id="quiz"></div>
+</section>
+
+<section class="view" id="v-drills">
+  <h2>Drills</h2>
+  <h3>Deep dive briefing check</h3>
+  <p class="small">Go through this with your buddy before the deep dive.</p>
+  <div class="card" id="checks"></div>
+  <button class="btn ghost" id="ckReset">Reset for next dive</button>
+
+  <h3 style="margin-top:24px">Nitrox: maximum depth</h3>
+  <div class="card calc">
+    <div><label for="mix">Oxygen in the tank</label><select id="mix"></select></div>
+    <div><label for="ppo">Oxygen limit (PPO₂)</label><select id="ppo"><option value="1.4" selected>1.4 bar (normal)</option><option value="1.6">1.6 bar (contingency only)</option></select></div>
+    <div class="out"><b id="mod">33 m</b><br><span id="modNote" style="font-size:14px"></span></div>
+  </div>
+
+  <h3>Compass drill on land</h3>
+  <div class="card"><ol style="margin:0;padding-left:1.2em" id="landDrill"></ol></div>
+
+  <h3>Sending up an SMB</h3>
+  <div class="card"><ol style="margin:0;padding-left:1.2em" id="smb"></ol></div>
+
+  <h3>Night signals</h3>
+  <div class="card"><table><thead><tr><th>Signal</th><th>Meaning</th></tr></thead><tbody id="sig"></tbody></table></div>
+</section>
+
+<section class="view" id="v-plan">
+  <h2>Three-day plan</h2>
+  <p class="small">About 30–45 minutes a day. If you have the PADI eLearning, do the matching chapter alongside each day.</p>
+  <div id="plan"></div>
+  <div class="card"><h3>Before the course</h3><ul id="tips" style="padding-left:1.1em;margin:0"></ul></div>
+  <p class="small">This is a revision aid I wrote myself. It isn't official PADI material. Your instructor, dive computer and dive centre always come first. Thai liveaboards and shops set their own rules on depth and on which dives they offer.</p>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <a href="#learn" data-v="learn"><svg viewBox="0 0 24 24"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Learn</a>
+  <a href="#cards" data-v="cards"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>Cards</a>
+  <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5V14M12 17.5v.5"/></svg>Quiz</a>
+  <a href="#drills" data-v="drills"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Drills</a>
+  <a href="#plan" data-v="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan</a>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('dive2.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('dive2.'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- TOPICS ---------- */
+const T=[
+{id:'course',req:true,t:'How the Advanced course works',h:`<ul><li>The course is <b>five Adventure Dives</b>: two required (<b>Deep</b> and <b>Underwater Navigation</b>) and three you pick.</li><li>Each dive has a short theory section (PADI eLearning or a classroom chat) and a knowledge review your instructor goes through with you. There's no final exam.</li><li>You come out qualified to dive to <b>30 m</b>. Open Water stopped at 18 m.</li><li>Every Adventure Dive also counts as the first dive of the matching PADI Specialty course (Deep, Nitrox and so on) if you want to go further later.</li><li>It usually takes 2–3 days, and you can spread the dives out, for example across a liveaboard.</li></ul>
+<div class="key">The course is about getting experience with an instructor watching. It's less about passing tests. Ask for whatever you want more practice on. After a 10-year break, buoyancy is a good one.</div>
+<p class="why-inline"><b>Why two are required:</b> going deeper and finding your own way back are the two things that move you from following a guide to being a diver who can plan and run a dive.</p>`},
+{id:'deep',req:true,t:'Deep diving (18–30 m)',h:`<p>The physics from Dive Prep 1 still apply, they just get stronger with depth. At 30 m you're under 4 bar.</p>
+<table><thead><tr><th>At 30 m compared with the surface</th><th class="n">Effect</th></tr></thead><tbody>
+<tr><td>Air used per breath</td><td class="n">×4</td></tr><tr><td>No-stop time on air</td><td class="n">~20 min</td></tr><tr><td>Narcosis</td><td class="n">Often noticeable</td></tr><tr><td>Colour</td><td class="n">Mostly blue-green</td></tr></tbody></table>
+<ul><li><b>Plan more carefully</b>: set a max depth, a max time and a turn pressure before you get in. Keep an eye on your no-stop time on the computer, since it drops fast.</li><li><b>Narcosis</b>: thinking gets slower, you can feel overconfident or anxious, and you may stare at the gauge without taking it in. A rough rule some people use is that each 10–15 m past 20 m feels like a drink. The fix is to <b>go up a few metres</b>. It clears almost straight away.</li><li><b>Watch your gauge more often</b>, about twice as often as in the shallows.</li><li><b>Make deep dives the first dive of the day</b> and stay well inside no-stop limits.</li><li><b>Ascend slowly</b> (9–18 m/min), always do a 3-minute safety stop at 5 m, and use a line or the reef as a reference if you can.</li><li><b>If you go over your no-stop limit</b>: follow the computer. It will show a stop depth and time. Stay below that depth and above 3 m until it clears, then do your safety stop. The old RDP-table rule was 8 minutes at 5 m if you overshot by 5 minutes or less, and 15 minutes at 5 m if you overshot by more (air permitting), then no more diving for at least 6 hours.</li><li>On the dive you'll probably compare a colour slate and a simple task (counting, puzzles) at depth and in the shallows to see narcosis for yourself.</li></ul>
+<div class="key">Being cold, tired, dehydrated, hungover or anxious all make narcosis and DCS more likely. Sleep well and drink water before deep days.</div>`},
+{id:'nav',req:true,t:'Underwater navigation',h:`<p><b>The compass</b></p><ul><li><b>Lubber line</b>: the fixed line pointing straight ahead. Line it up with the middle of your body.</li><li><b>North needle</b>: always points to magnetic north.</li><li><b>Bezel</b>: the ring you turn. Its <b>index marks</b> are where you "park" the needle to hold a heading.</li><li><b>How to hold it</b>: level, in front of you, arm straight or the other hand gripping that elbow so it stays lined up with your body. If the compass is tilted, the needle sticks.</li></ul>
+<p><b>Patterns</b> (play with the compass at the top)</p><ul><li><b>Out and back</b>: swim a heading, turn around and swim the <b>reciprocal</b>, which is your heading ±180°. Add 180 if your heading is under 180, subtract 180 if it's over.</li><li><b>Square</b>: four legs of equal length, turning 90° the same way each time. You end up where you started.</li><li><b>Triangle</b>: three legs, turning 120° each time.</li></ul>
+<p><b>Measuring distance</b></p><ul><li><b>Kick cycles</b>: count each time the same leg kicks down. Measure how many it takes you to cover 30 m in training.</li><li>Time at a steady pace, or how much air you used. Both are less exact.</li></ul>
+<p><b>Natural navigation</b></p><ul><li>Sand ripples usually run parallel to the shore.</li><li>Depth: the bottom normally gets deeper as you move away from shore.</li><li>Light and sun: brighter towards the surface and the sun.</li><li>Landmarks: distinctive rocks, coral heads, the anchor line. Look back now and then so you'll recognise them on the way home.</li><li>Current direction, if it's steady.</li></ul>
+<div class="key">The best divers use both together: a compass for the heading, natural features to confirm it.</div>`},
+{id:'ppb',t:'Peak Performance Buoyancy',h:`<ul><li><b>Weight check</b> at the end of a dive with ~50 bar: at your safety stop with an empty BCD and a normal breath, you should just be able to hover. Too heavy means you're carrying lead you don't need.</li><li><b>Why the end of the dive?</b> A full 12 L tank holds about 3 kg of air. As you breathe it, the tank gets lighter. If your weighting is right with a near-empty tank, it's right for the whole dive.</li><li><b>Trim</b>: lie flat and horizontal, knees bent, fins up. Move weights around (trim pockets, the tank band) to stay level without effort.</li><li><b>Breathing to fine-tune</b>: a deep breath lifts you a little, a long exhale drops you. Use your lungs for small changes and the BCD for big ones.</li><li><b>Add air in small puffs</b> and wait a few seconds for it to work before adding more. Most yo-yoing comes from over-correcting.</li><li><b>Streamline</b>: clip hoses, the octopus and gauges in close so you move through the water more easily and don't drag on the reef.</li><li>Skills you'll practise: hovering, fin pivots, swimming through hoops or past markers, and holding still in a vertical or horizontal position.</li></ul>
+<div class="key">Good buoyancy means using less air, less effort, less damage to the reef and longer dives. For many divers it's the most useful elective.</div>`},
+{id:'drift',t:'Drift diving',h:`<p>Common in the Similans and at Richelieu Rock, where the current carries you along the reef and the boat follows your bubbles or SMB.</p><ul><li><b>Negative entry</b> (if your guide asks for one): BCD empty, go straight down to meet the group, so the current doesn't spread everyone apart at the surface.</li><li><b>Stay close</b> to your buddy and the group. In a current you can't easily swim back to someone.</li><li>Relax and <b>let the current do the work</b>. Swim across it to change position, not against it.</li><li>Stay low near the reef, where the current is weaker, but don't grab the coral. Some guides use a <b>reef hook</b> on a bare rock to hold position.</li><li>Carry an <b>SMB</b> (surface marker buoy). It's how the boat finds you if you surface away from the group.</li><li>At the end, go up together, do your safety stop as a group, and wait for the boat on the surface with your SMB up and BCD inflated.</li></ul>
+<div class="key">If you lose the group in a current, don't search for long. Ascend, send up your SMB at the safety stop, and the boat will come to you.</div>`},
+{id:'boat',t:'Boat diving',h:`<ul><li><b>Boat words</b>: bow = front, stern = back, port = left, starboard = right (facing forward). On a liveaboard the dive deck is usually at the stern.</li><li><b>Entries</b>: giant stride (step out, one hand on mask and reg, the other on your weights or BCD) from a high deck, or back roll from a small boat. Check below is clear first.</li><li>Listen to the <b>briefing</b>: entry and exit point, current, max depth and time, what to do if you're separated.</li><li>Keep your gear together in your spot on deck, and secure tanks so they can't fall over in a swell.</li><li><b>Roll call</b>: crew count everyone in and out. Tell them every time.</li><li><b>Exit</b>: hold the ladder or trail line, take your fins off as instructed, keep your mask and reg on until you're on the ladder in case a wave hits you.</li><li><b>Seasickness</b>: take tablets before boarding, look at the horizon, stay in the fresh air, go easy on breakfast. Getting in the water usually helps.</li></ul>`},
+{id:'night',t:'Night diving',h:`<ul><li>Bring <b>two torches</b>: a main torch and a backup. Turn them on to check them before you get in.</li><li>Dive the site in daylight first if you can, so you know the layout.</li><li>Signal by moving your torch: <b>circle = OK</b>, <b>fast side to side = attention or problem</b>. Shine your torch on your hand to make normal hand signals.</li><li>Never shine your torch in someone's eyes. Point it at the reef.</li><li>A small light on your tank or a glow stick helps your buddy see you.</li><li>Lots of animals come out at night: shrimp, crabs, octopus, hunting lionfish and moray eels. Many corals open up.</li><li>Turn torches off (or cover them) for a minute to see <b>bioluminescence</b>, plankton that sparkles when you wave your hand.</li><li>The boat will usually have lights on so you can find it.</li></ul>
+<div class="key">If you lose your buddy at night: cover your torch and look for their light. It's often easier to see it with yours off.</div>`},
+{id:'nitrox',t:'Enriched air (Nitrox)',h:`<ul><li>Normal air is 21% oxygen. Nitrox (enriched air, EANx) has more: <b>EAN32</b> (32%) and <b>EAN36</b> (36%) are the usual ones.</li><li><b>The point</b>: less nitrogen means longer no-stop times and less nitrogen loading over many dives, which is useful on a liveaboard with four dives a day.</li><li><b>The limit</b>: oxygen becomes toxic under high pressure and can cause a seizure underwater. Recreational divers keep the oxygen partial pressure (PPO₂) at or below <b>1.4 bar</b>. 1.6 bar is only a contingency.</li><li>So every mix has a <b>maximum operating depth (MOD)</b>. EAN32 is about 33 m, EAN36 about 28 m. Try it on the Drills tab.</li><li><b>Before every dive</b>: analyse the tank yourself with an oxygen analyser, write the mix and MOD on the tank label and in the fill log, and set your computer to that mix.</li><li>Nitrox doesn't make you go deeper or reduce narcosis noticeably. It's for longer time at moderate depths.</li></ul>
+<div class="key">Using Nitrox on its own needs the Enriched Air specialty (often just eLearning plus a practical session). The Adventure Dive gets you started.</div>`},
+{id:'fish',t:'Fish ID and naturalist',h:`<ul><li>Learn fish by <b>family shape</b> first: butterflyfish (flat, round, often in pairs), angelfish (with a spine at the gill cover), parrotfish (beak-like teeth, crunching coral), groupers (big mouth, heavy body), triggerfish, wrasse, moray eels, rays.</li><li>Notice colour pattern, how it swims and where it lives (near the reef, in sand, open water).</li><li>Common in the Andaman Sea: <b>manta rays</b> and <b>whale sharks</b> (Koh Bon, Koh Tachai, Richelieu Rock, if you're lucky), leopard sharks, turtles, harlequin and ghost pipefish, frogfish and seahorses at Richelieu Rock.</li><li>Watch from a respectful distance and don't chase. Animals stay longer when you're calm and still.</li><li>Many dive boats have a fish ID book. Look up what you saw after each dive, which is the best way to remember it.</li></ul>`},
+{id:'wreck',t:'Wreck diving (intro)',h:`<ul><li>On the Adventure Dive you stay <b>outside</b> the wreck. Going inside (penetration) needs the full Wreck specialty and special gear.</li><li>Hazards: sharp metal, fishing line and nets, loose parts, silt that kills visibility if you fin near the bottom.</li><li>Plan the route around the wreck, and agree on a turn point.</li><li>Many wrecks are protected or war graves, so look but don't take anything.</li><li>Near Khao Lak, the Boonsung wreck (an old tin dredger, about 18 m) is a popular shallow wreck dive full of fish.</li></ul>`},
+{id:'choose',t:'Choosing your three electives',h:`<p>Ask your dive shop what they offer. Some ideas for your trip:</p>
+<table><thead><tr><th>Elective</th><th>Why it fits</th></tr></thead><tbody>
+<tr><td><b>Peak Performance Buoyancy</b></td><td>The best skill to rebuild after a long break. It helps every dive after it.</td></tr>
+<tr><td><b>Drift</b></td><td>The Similans and Richelieu Rock often have current.</td></tr>
+<tr><td><b>Nitrox</b></td><td>Longer dives and less nitrogen on a four-dive-a-day liveaboard.</td></tr>
+<tr><td><b>Night</b></td><td>Most liveaboards offer a night dive anyway.</td></tr>
+<tr><td><b>Boat</b></td><td>Easy to add, since you're diving from a boat.</td></tr>
+<tr><td><b>Fish ID</b></td><td>The Andaman Sea is great for marine life.</td></tr></tbody></table>
+<div class="key">A good combination for the Similans: Buoyancy, Drift and Nitrox (or Night).</div>`}];
+
+const done=store.get('done',{});
+const renderTopics=()=>{$('topics').innerHTML=T.map((x,i)=>`<details class="card" id="t-${x.id}"><summary><span class="tag ${x.req?'req':''}">${i+1}</span><h3>${x.t}</h3><span class="done">${done[x.id]?'Studied ✓':''}</span></summary><div class="body">${x.h}<button class="btn ${done[x.id]?'ghost':''}" data-done="${x.id}" style="margin-top:10px">${done[x.id]?'Mark as not studied':'Mark as studied'}</button></div></details>`).join('')};
+renderTopics();
+$('topics').addEventListener('click',e=>{const b=e.target.closest('[data-done]');if(!b)return;const k=b.dataset.done;done[k]=!done[k];store.set('done',done);renderTopics();$('t-'+k).open=true;renderPlan()});
+
+/* ---------- COMPASS ---------- */
+const svg=$('rose');let h=45;
+const n3=v=>String(((v%360)+360)%360).padStart(3,'0');
+const card=['N','NE','E','SE','S','SW','W','NW'];
+const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2-18;
+const pt=(deg,r)=>{const a=deg*Math.PI/180;return [cx+Math.sin(a)*r,cy-Math.cos(a)*r]};
+let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#0000002a" stroke="#ffffff66" stroke-width="2"/>`;
+for(let d=0;d<360;d+=10){const [x1,y1]=pt(d,R),[x2,y2]=pt(d,R-(d%30?6:12));s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffffff${d%30?'55':'aa'}" stroke-width="${d%90?1.5:2.5}"/>`}
+[['N',0],['E',90],['S',180],['W',270]].forEach(([l,d])=>{const [x,y]=pt(d,R-26);s+=`<text x="${x}" y="${y+6}" text-anchor="middle" fill="${l==='N'?'#ff6a1a':'#d8ecf7'}" font-size="17" font-weight="700" font-family="Barlow Condensed">${l}</text>`});
+const L=R*0.42;let px=cx,py=cy,path=`M${px} ${py}`;
+for(let i=0;i<4;i++){const a=(h+90*i)*Math.PI/180;px+=Math.sin(a)*L;py-=Math.cos(a)*L;path+=` L${px} ${py}`}
+s+=`<path d="${path}" fill="none" stroke="#ffffff40" stroke-width="2" stroke-dasharray="2 5"/>`;
+const [rx,ry]=pt(h+180,R-36);s+=`<line x1="${cx}" y1="${cy}" x2="${rx}" y2="${ry}" stroke="#fff" stroke-width="3" stroke-dasharray="7 6"/>`;
+const [hx,hy]=pt(h,R-36),[l1x,l1y]=pt(h-8,R-54),[l2x,l2y]=pt(h+8,R-54);
+s+=`<line x1="${cx}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#ff6a1a" stroke-width="5" stroke-linecap="round"/><path d="M${hx} ${hy} L${l1x} ${l1y} L${l2x} ${l2y}Z" fill="#ff6a1a"/><circle cx="${cx}" cy="${cy}" r="6" fill="#fff"/>`;
+svg.innerHTML=s};
+new ResizeObserver(draw).observe(svg);
+const upd=()=>{h=+$('hdg').value;$('cH').textContent=n3(h)+'°';$('cR').textContent=n3(h+180)+'°';$('cC').textContent=card[Math.round(h/45)%8];$('cS').textContent=[0,90,180,270].map(a=>n3(h+a)).join(' → ');$('cT').textContent=[0,120,240].map(a=>n3(h+a)).join(' → ');draw()};
+$('hdg').addEventListener('input',upd);upd();
+
+/* ---------- FLASHCARDS ---------- */
+const FC=[
+[`What are the two required Adventure Dives?`,`Deep and Underwater Navigation.`,`They're the two skills that make you more independent: going beyond 18 m safely and finding your own way back to the boat or shore. The other three dives are chosen to suit where you're diving.`],
+[`Max depth after the Advanced course?`,`30 m (100 ft).`,`Past 30 m on air, narcosis gets stronger, no-stop times get very short and you use air very fast. Going beyond needs Deep specialty training (up to 40 m).`],
+[`How much faster do you use air at 30 m than at the surface?`,`About 4 times.`,`At 30 m you're under 4 bar, so each breath holds four times as many air molecules, all from your tank. A tank that lasts an hour in the shallows lasts about 15 minutes at 30 m.`],
+[`You feel slow, giddy or anxious at 28 m. What do you do?`,`Signal your buddy and ascend a few metres.`,`Narcosis depends on the pressure right now, not on what's built up in your body. Going up a few metres lowers the pressure and it fades within moments, with no lasting effect.`],
+[`Why do the deepest dive first in the day?`,`So shallower dives later can off-gas nitrogen instead of adding to a heavy load.`,`Deep dives load nitrogen fastest. If you did them last, you'd be starting deep with nitrogen already in you from earlier dives, which cuts your no-stop time and raises DCS risk.`],
+[`What do you do if you go over your no-stop limit?`,`Follow your computer's stop: stay below the shown depth until it clears, then do a safety stop. Don't dive for a while.`,`Your body has more nitrogen than it can safely release on a normal ascent. The stop gives it time to come out gradually under some pressure, rather than forming bubbles. The no-diving period lets the rest clear before you add more.`],
+[`What's the lubber line?`,`The fixed line on the compass that shows the direction you're travelling.`,`The needle always points north, but you need something that shows where you are pointing. That's the lubber line, so it only works if it's lined up with the centre of your body.`],
+[`Why must you hold a compass level?`,`So the needle can swing freely.`,`If it's tilted, the needle touches the casing and sticks, giving you a wrong reading without any warning.`],
+[`How do you find the reciprocal of 060°?`,`Add 180: 240°.`,`The reciprocal is the exact opposite direction, half a circle away. Under 180 you add 180, over 180 you subtract 180, so the answer always stays between 0 and 360.`],
+[`Reciprocal of 300°?`,`120° (300 − 180).`,`Adding 180 would give 480, which is more than a full circle, so you subtract instead.`],
+[`How do you swim a square?`,`Four equal legs, turning 90° the same way each time.`,`Four 90° turns add up to 360°, a full circle, so you face the original direction at the end. With equal legs you also arrive back at the start.`],
+[`What's a kick cycle?`,`Counting each time the same leg kicks down.`,`It's a steady, repeatable way to estimate distance. Measure how many cycles you need for a known distance (say 30 m) so you can turn kicks into metres.`],
+[`Which way do sand ripples usually run?`,`Parallel to the shore.`,`Waves roll in towards the beach and push the sand into ridges at right angles to their direction, so the ridges line up along the shore. Swim across them and you're heading towards or away from land.`],
+[`When should you do a weight check?`,`At the end of the dive, with about 50 bar left.`,`Air has weight, about 3 kg in a full 12 L tank. As you use it, you get lighter. If you can hover at the safety stop with a near-empty tank, you're correctly weighted for the whole dive.`],
+[`Big change vs small change in buoyancy: what do you use?`,`BCD for big changes, breathing for small ones.`,`Your lungs change your volume by a few litres in seconds, perfect for fine-tuning. The BCD moves more volume but reacts slowly and keeps changing with depth, so small adjustments with it lead to yo-yoing.`],
+[`What's a negative entry?`,`Going straight down after entering with an empty BCD.`,`On a drift dive the current spreads people apart quickly at the surface. Going down at once means the group meets at the reef together.`],
+[`On a drift you lose the group. What now?`,`Look for a short time, then ascend slowly and send up your SMB at the safety stop.`,`In a current you can't swim back to find people. The boat is following everyone's bubbles and SMBs, so a visible SMB is the fastest way to be picked up.`],
+[`Port and starboard?`,`Port = left, starboard = right, facing the front (bow).`,`Left and right change depending on which way you're facing. Port and starboard are fixed to the boat, so a briefing means the same thing to everyone.`],
+[`Night signal: torch moved in a circle?`,`OK / Are you OK?`,`You can't see hand signals in the dark, so the light itself becomes the signal. A smooth circle is calm; a fast side-to-side wave means attention or a problem.`],
+[`Why carry two torches at night?`,`A backup in case the main one fails.`,`Without light at night you can't see your gauge, your buddy or the way up. A small spare means a failure is a nuisance, not an emergency.`],
+[`What's the normal PPO₂ limit for Nitrox?`,`1.4 bar.`,`Oxygen becomes toxic to the nervous system at high pressure and can cause a seizure underwater, which is usually fatal because you lose your regulator. 1.4 bar keeps a safety margin; 1.6 is the absolute contingency limit.`],
+[`MOD of EAN32 at 1.4 bar?`,`About 33 m.`,`1.4 ÷ 0.32 = 4.4 bar absolute. Subtract the 1 bar of atmosphere and you get 3.4 bar of water, which is about 34 m; tables round down to 33 m for safety.`],
+[`Why analyse your own Nitrox tank?`,`To know the real oxygen mix, so you can set your computer and MOD correctly.`,`A tank labelled 32% could be filled wrong. If it's really 40%, its safe depth drops to about 25 m. You're the one breathing it, so you check it.`],
+[`Does Nitrox let you dive deeper?`,`No. It's for longer at moderate depths.`,`More oxygen actually makes the maximum depth shallower. The benefit is less nitrogen, so longer no-stop times between about 18 and 30 m.`],
+[`Can you go inside a wreck on the Adventure Dive?`,`No, you stay outside.`,`Inside there's no direct way up, silt can wipe out visibility in seconds and it's easy to get tangled or lost. Penetration needs the Wreck specialty, lines and extra training.`],
+[`Why is buoyancy a good elective after a long break?`,`It improves every dive after it.`,`Good buoyancy means less air use, less tiredness, more relaxed dives and no accidental damage to coral. It's the skill that fades most with time out of the water.`]];
+let deck=store.get('deck',null),fi=store.get('fi',0),known=store.get('known',[]);
+if(!deck||deck.length!==FC.length)deck=FC.map((_,i)=>i);
+const hideWhy=()=>{$('fcWhy').hidden=true;$('fcWhyBtn').hidden=true;$('fcWhyBtn').setAttribute('aria-expanded','false');$('fcWhyBtn').textContent='Why? Show the reasoning'};
+const showFc=()=>{if(fi>=deck.length)fi=0;const c=FC[deck[fi]];$('fc').classList.remove('flip');hideWhy();$('fcQ').textContent=c[0];setTimeout(()=>{$('fcA').textContent=c[1]},150);$('fcCount').textContent=`Card ${fi+1} of ${deck.length}`;$('fcStat').textContent=`${known.length} of ${FC.length} marked as known`;store.set('fi',fi);store.set('deck',deck);store.set('known',known)};
+$('fc').addEventListener('click',()=>{const f=$('fc').classList.toggle('flip');if(f){$('fcWhyBtn').hidden=false}else{hideWhy()}});
+$('fcWhyBtn').onclick=()=>{const open=$('fcWhy').hidden;$('fcWhy').innerHTML='<b>The reasoning</b>';$('fcWhy').append(document.createTextNode(FC[deck[fi]][2]));$('fcWhy').hidden=!open;$('fcWhyBtn').setAttribute('aria-expanded',open);$('fcWhyBtn').textContent=open?'Hide the reasoning':'Why? Show the reasoning'};
+$('fcGot').onclick=()=>{const k=deck[fi];if(!known.includes(k))known.push(k);fi=(fi+1)%deck.length;showFc()};
+$('fcAgain').onclick=()=>{const k=deck[fi];known=known.filter(x=>x!==k);fi=(fi+1)%deck.length;showFc()};
+$('fcPrev').onclick=()=>{fi=(fi-1+deck.length)%deck.length;showFc()};
+$('fcShuffle').onclick=()=>{const unk=FC.map((_,i)=>i).filter(i=>!known.includes(i)),rest=FC.map((_,i)=>i).filter(i=>known.includes(i));const sh=a=>a.sort(()=>Math.random()-.5);deck=[...sh(unk),...sh(rest)];fi=0;showFc()};
+showFc();
+
+/* ---------- QUIZ ---------- */
+const Q=[
+['course',`How many Adventure Dives are in the Advanced Open Water course?`,[`3`,`4`,`5`,`8`],2,`Five: Deep, Navigation and three electives. (Three dives on their own earn the Adventure Diver certification.)`],
+['course',`Which two dives are required?`,[`Night and Wreck`,`Deep and Underwater Navigation`,`Buoyancy and Drift`,`Deep and Night`],1,`Depth and navigation are the core skills for diving more independently.`],
+['course',`After the course, your depth limit is:`,[`18 m`,`25 m`,`30 m`,`40 m`],2,`30 m. 40 m needs the Deep specialty.`],
+['deep',`At 30 m, roughly how fast do you use air compared with the surface?`,[`Same`,`2×`,`3×`,`4×`],3,`4 bar absolute means each breath takes four times the air.`],
+['deep',`The quickest fix for narcosis is to:`,[`Breathe faster`,`Ascend a few metres`,`Hold your breath`,`End the dive at once with a fast ascent`],1,`Less pressure means less narcosis, almost immediately.`],
+['deep',`Which makes narcosis more likely?`,[`Being rested and warm`,`Cold, tiredness, alcohol and anxiety`,`A slow descent`,`Using a dive computer`],1,`These all make your head less clear to start with.`],
+['deep',`On a deep dive you should check your gauge:`,[`Only at the end`,`More often than in the shallows`,`Once at the bottom`,`Never; the computer does it`],1,`Air goes much faster at depth, so the margin disappears quickly.`],
+['deep',`You accidentally go over your no-stop limit. You:`,[`Go straight up fast`,`Follow your computer's stop, then do a safety stop and stop diving for a while`,`Ignore it`,`Go deeper to reset the computer`],1,`The stop lets extra nitrogen come out gradually under pressure.`],
+['nav',`The lubber line on a compass shows:`,[`North`,`The direction you're travelling`,`The reciprocal`,`Depth`],1,`Line it up with the centre of your body.`],
+['nav',`The reciprocal of 070° is:`,[`110°`,`250°`,`290°`,`340°`],1,`70 + 180 = 250.`],
+['nav',`The reciprocal of 210° is:`,[`030°`,`120°`,`300°`,`390°`],0,`210 − 180 = 30.`],
+['nav',`Swimming a square, each turn is:`,[`45°`,`90°`,`120°`,`180°`],1,`Four 90° turns make 360°.`],
+['nav',`Swimming a triangle, each turn is:`,[`60°`,`90°`,`120°`,`150°`],2,`Three 120° turns make 360°.`],
+['nav',`Sand ripples usually run:`,[`Towards the shore`,`Parallel to the shore`,`In random directions`,`Always north–south`],1,`Waves push the sand into ridges along the shore.`],
+['nav',`Why hold the compass level?`,[`It looks better`,`So the needle can swing freely`,`To see the depth`,`It's waterproof only when level`],1,`A tilted needle can stick and give a wrong reading.`],
+['ppb',`The best time to check your weighting is:`,[`At the start with a full tank`,`At the end with about 50 bar`,`At the deepest point`,`On the boat`],1,`The tank is lightest then, so it's the hardest test.`],
+['ppb',`For a small buoyancy change, use:`,[`The BCD`,`Your breathing`,`Dropping a weight`,`Finning harder`],1,`Lungs for fine-tuning, BCD for big changes.`],
+['ppb',`Most "yo-yo" buoyancy comes from:`,[`Too little lead`,`Adding too much air at once and not waiting`,`Warm water`,`Using a long hose`],1,`Small puffs, then wait a few seconds.`],
+['drift',`A negative entry is used to:`,[`Save air`,`Get down quickly so the group stays together`,`Warm up`,`Test the BCD`],1,`The current spreads people apart at the surface.`],
+['drift',`On a drift dive, the boat finds you by:`,[`Radio`,`Following bubbles and your SMB`,`Sonar`,`Waiting at the anchor`],1,`That's why everyone should carry an SMB.`],
+['boat',`Starboard is the:`,[`Left side`,`Right side`,`Front`,`Back`],1,`Facing the bow (front).`],
+['boat',`Before a giant stride you should:`,[`Hold your fins`,`Check the water below is clear and hold mask and reg`,`Inflate nothing`,`Jump head first`],1,`Protect your mask and reg and make sure no one is under you.`],
+['night',`At night, a torch moved quickly side to side means:`,[`OK`,`Attention / problem`,`Go up`,`Look at that fish`],1,`A circle means OK.`],
+['night',`You lose your buddy at night. A good first step:`,[`Swim fast in circles`,`Cover your torch and look for their light`,`Turn your torch to full and shine it everywhere`,`Surface immediately`],1,`Their light stands out much more when yours is off.`],
+['nitrox',`The normal oxygen limit (PPO₂) for Nitrox is:`,[`1.0 bar`,`1.4 bar`,`2.0 bar`,`There isn't one`],1,`1.6 is a contingency only.`],
+['nitrox',`The main benefit of Nitrox is:`,[`Deeper dives`,`Longer no-stop times`,`No narcosis`,`Less air use`],1,`Less nitrogen means longer dives at moderate depths.`],
+['nitrox',`Before diving a Nitrox tank you must:`,[`Smell it`,`Analyse it yourself, log it and set your computer`,`Trust the label`,`Use it shallower than 10 m`],1,`The real mix decides your MOD.`],
+['nitrox',`EAN36 at 1.4 bar has a maximum depth of about:`,[`18 m`,`28 m`,`33 m`,`40 m`],1,`1.4 ÷ 0.36 = 3.9 bar → about 28 m.`],
+['wreck',`On the Wreck Adventure Dive you:`,[`Swim through the inside`,`Stay outside the wreck`,`Take a souvenir`,`Dive alone`],1,`Penetration needs specialty training.`],
+['fish',`A flat, round fish often seen in pairs is probably a:`,[`Grouper`,`Butterflyfish`,`Moray eel`,`Barracuda`],1,`Butterflyfish often mate for life and swim in pairs.`]];
+const cats={all:'All',course:'Course',deep:'Deep',nav:'Navigation',ppb:'Buoyancy',drift:'Drift',boat:'Boat',night:'Night',nitrox:'Nitrox',wreck:'Wreck',fish:'Fish ID'};
+let qc='all',qs=[],qi=0,sc=0,ans=false;const best=store.get('best',{});
+$('qf').innerHTML=Object.entries(cats).map(([k,v])=>`<button class="chip ${k==='all'?'on':''}" data-c="${k}">${v}</button>`).join('');
+$('qf').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;qc=b.dataset.c;[...$('qf').children].forEach(c=>c.classList.toggle('on',c===b));startQ()};
+const startQ=()=>{qs=Q.filter(q=>qc==='all'||q[0]===qc).sort(()=>Math.random()-.5);if(qc==='all')qs=qs.slice(0,15);qi=0;sc=0;showQ()};
+const showQ=()=>{const box=$('quiz');ans=false;
+if(qi>=qs.length){const pct=Math.round(sc/qs.length*100);if(!(best[qc]>=pct))best[qc]=pct;store.set('best',best);box.innerHTML=`<div class="card"><h3>${sc} / ${qs.length} correct</h3><p>${pct>=80?'Solid. You know this topic.':'Worth another pass. Reread the notes and try again.'}</p><p class="small">Best on ${cats[qc]}: ${best[qc]}%</p><button class="btn" id="qAgain">Try again</button></div>`;$('qAgain').onclick=startQ;return}
+const q=qs[qi];box.innerHTML=`<div class="bar"><i style="width:${qi/qs.length*100}%"></i></div><p class="small">Question ${qi+1} of ${qs.length} · ${cats[q[0]]}</p><div class="card"><h3>${q[1]}</h3>${q[2].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}<div id="why"></div></div>`;
+box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const i=+b.dataset.i,ok=i===q[3];if(ok)sc++;b.classList.add(ok?'right':'wrong');box.querySelector(`[data-i="${q[3]}"]`).classList.add('right');$('why').innerHTML=`<p class="why"><b>${ok?'Correct.':'Not quite.'}</b> ${q[4]}</p><button class="btn" id="qNext">${qi+1<qs.length?'Next':'See score'}</button>`;$('qNext').onclick=()=>{qi++;showQ()}})};
+startQ();
+
+/* ---------- DRILLS ---------- */
+const CK=[['1','Max depth agreed, and no deeper than 30 m (or the limit of whoever has less training)'],['2','Max bottom time agreed, and well inside the no-stop limit on your computer'],['3','Turn pressure and ascent pressure agreed (reach the surface with 50 bar)'],['4','Narcosis signal agreed (e.g. point to your head, then thumb up = go up a few metres)'],['5','Ascent plan: rate, safety stop at 5 m for 3 minutes, line or reef to follow'],['6','SMB, computer set to the right gas, BWRAF pre-dive check done'],['7','Feeling OK: slept, hydrated, no hangover. If not, skip the deep dive.']];
+let ck=store.get('ck',[]);
+const rCk=()=>{$('checks').innerHTML=CK.map((c,i)=>`<label class="ck"><input type="checkbox" data-k="${i}" ${ck.includes(i)?'checked':''}><span><b>${c[0]}</b>${c[1]}</span></label>`).join('')+`<p class="small" style="margin:10px 0 0">${ck.length===CK.length?'All set. Enjoy the deep dive!':`${ck.length} of ${CK.length} done`}</p>`};
+$('checks').onchange=e=>{const k=+e.target.dataset.k;ck=e.target.checked?[...ck,k]:ck.filter(x=>x!==k);store.set('ck',ck);rCk()};
+$('ckReset').onclick=()=>{ck=[];store.set('ck',ck);rCk()};rCk();
+
+$('mix').innerHTML=[21,28,30,32,34,36,40].map(p=>`<option value="${p}" ${p===32?'selected':''}>${p===21?'21% (air)':'EAN'+p}</option>`).join('');
+const modUpd=()=>{const f=+$('mix').value/100,p=+$('ppo').value,m=Math.floor((p/f-1)*10);$('mod').textContent=m+' m';$('modNote').textContent=`${p} ÷ ${f.toFixed(2)} = ${(p/f).toFixed(2)} bar absolute. Take away 1 bar for the air above the water, then ×10 for metres. Rounded down for safety.`+(f===0.21?' On air, narcosis and the 30 m limit stop you well before oxygen does.':'')};
+$('mix').onchange=modUpd;$('ppo').onchange=modUpd;modUpd();
+
+$('landDrill').innerHTML=['Pick a heading. Hold the compass level, lubber line pointing straight ahead.','Turn the bezel so the index marks sit either side of the north needle.','Walk 20 steps, keeping the needle between the marks.','Turn around, set the reciprocal (heading ±180) and walk back 20 steps. You should arrive where you started.','Now try a square: 20 steps, turn 90° right, repeat four times.','Do it with your eyes on the compass only (a friend keeps you safe). This is how it feels underwater with poor visibility.'].map(t=>`<li style="margin:.4em 0">${t}</li>`).join('');
+$('smb').innerHTML=['At the safety stop (or deeper if your instructor says), signal your buddy and get stable.','Unroll the SMB, clip the reel or spool to it, check the line is free and not wrapped around you or your gear.','Hold the reel away from your body and check above is clear.','Put a little air in from your octopus (or orally) so it stands upright, then a good burst to send it up.','Let the line run freely. Never clip the reel to yourself, because if it jams the SMB can pull you up.','Once it reaches the surface, reel in the slack and hold the line taut as you finish the stop.'].map(t=>`<li style="margin:.4em 0">${t}</li>`).join('');
+$('sig').innerHTML=[['Torch moved in a big slow circle','OK / Are you OK?'],['Torch moved fast side to side','Attention / something\'s wrong'],['Torch shone on your own hand','Look at my hand signal'],['Torch pointed at something, moved in small circles','Look at this'],['Torch switched off and on','Where are you? (looking for buddy)']].map(s=>`<tr><td>${s[0]}</td><td>${s[1]}</td></tr>`).join('');
+
+/* ---------- PLAN ---------- */
+const PL=[['Day 1: The two required dives',['course','deep','nav'],'Quiz: Course, Deep and Navigation. Play with the compass at the top until reciprocals feel automatic, then do the land compass drill on the beach.'],['Day 2: Electives',['choose','ppb','drift','nitrox'],'Work out your three electives with the dive shop. Quiz: Buoyancy, Drift and Nitrox. Try the Nitrox depth calculator.'],['Day 3: The rest and full review',['boat','night','fish','wreck'],'Go through every flashcard until you know them all, then take the full quiz twice. Read the deep dive briefing check.']];
+const renderPlan=()=>{$('plan').innerHTML=PL.map(p=>{const n=p[1].filter(k=>done[k]).length;return `<div class="card"><h3>${p[0]}</h3><p style="margin:.2em 0 .6em">${p[1].map(k=>{const t=T.find(x=>x.id===k);return `<a href="#learn" data-open="${k}" style="color:var(--sea2);font-weight:600">${t.t}</a>${done[k]?' ✓':''}`}).join(' · ')}</p><div class="bar"><i style="width:${n/p[1].length*100}%"></i></div><p class="small" style="margin:0">${p[2]}</p></div>`}).join('');
+$('tips').innerHTML=['Ask the dive shop whether to start the PADI eLearning now (6–8 hours, can be done on your phone)','Confirm which electives they offer, and whether it can run on the liveaboard','Bring your PADI eCard showing Open Water and your refresher','Ask about rental: compass, torch (for night), SMB and reel, dive computer','Check your dive insurance covers depths to 30 m','Sleep well and skip big nights before the deep dive'].map(t=>`<li style="margin:.3em 0">${t}</li>`).join('')};
+$('plan').addEventListener('click',e=>{const a=e.target.closest('[data-open]');if(a){setTimeout(()=>{const d=$('t-'+a.dataset.open);if(d){d.open=true;d.scrollIntoView({behavior:'smooth'})}},50)}});
+renderPlan();
+
+/* ---------- ROUTING ---------- */
+const go=()=>{const v=(location.hash||'#learn').slice(1);const ok=['learn','cards','quiz','drills','plan'].includes(v)?v:'learn';document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+ok));document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===ok))};
+addEventListener('hashchange',go);go();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/dive2/sw.js',{scope:'/dive2/'}).catch(()=>{});
+}
+</script>
+</body>
+</html>
