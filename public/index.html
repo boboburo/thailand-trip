@@ -68,8 +68,31 @@ h1{font-size:clamp(32px,5vw,48px);font-weight:700}
 .seg[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .status{margin-left:auto;font-size:14px;color:var(--mute)}
 main.band{padding-top:20px}
+/* Today */
+body.on-today .sub,body.on-today .stats,body.on-today .ribbon{display:none!important}
+body.on-today header.band{padding-top:18px;padding-bottom:12px}
+body.on-today .tabs{flex-wrap:nowrap;overflow-x:auto;margin:14px calc(-1*max(5vw,16px)) 0;padding:3px max(5vw,16px) 8px;scrollbar-width:none}
+body.on-today .tabs::-webkit-scrollbar{display:none}
+body.on-today .tabs a{flex:none;white-space:nowrap}
+.td{display:grid;gap:14px;max-width:640px}
+.td-head p{margin:0 0 4px;color:var(--mute);font-weight:700}.td-head h2{font-size:28px}.td-head .tag{display:inline-block;margin-top:10px}
+.td .movebar{margin:0}
+.td-card{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:16px}
+.td-card h3{font-size:18px;margin-bottom:10px}
+.td-card p{margin:0;overflow-wrap:anywhere}
+.td-card .td-act:not(:last-child){margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.td-card ul{list-style:none;margin:0;padding:0}
+.td-card li{padding:12px 0;border-top:1px solid var(--line)}.td-card li:first-child{border-top:0;padding-top:0}.td-card li:last-child{padding-bottom:0}
+.td-when{display:block;font-weight:700;color:var(--seatext)}
+.td-card b{display:block;overflow-wrap:anywhere}.td-card small{display:block;font-size:15px;color:var(--mute);overflow-wrap:anywhere}
+.td-no{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:999px;font-size:14px;font-weight:700;background:#f59e0b;color:#1b1200}
+.td details{margin-top:6px}.td summary{cursor:pointer;min-height:32px;color:var(--seatext);font-weight:700}.td details small{white-space:pre-line}
+.td-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.td-btns a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+.td-btns a.main{background:var(--sea);color:#fff;border-color:transparent}
+.td-save{margin:0;font-size:15px;color:var(--mute)}
 h2.month{font-size:22px;margin:28px 0 12px;color:var(--seatext)}
-.day{display:grid;grid-template-columns:84px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;overflow:hidden;scroll-margin-top:70px}
+.day{display:grid;grid-template-columns:84px minmax(0,1fr);border:1px solid var(--line);border-radius:14px;background:var(--card);margin:0 0 12px;overflow:hidden;scroll-margin-top:calc(var(--barh,60px) + 10px)}
 .day.today{border-color:var(--sun);box-shadow:0 0 0 2px var(--sun)}
 .day.hl{border:2px solid var(--sun)}
 .day.hl .date{background:var(--sun);color:#fff;border-right-color:transparent}.day.hl .date span{color:#ffe6de}
@@ -580,6 +603,7 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
     <div class="stats" id="stats"></div>
     <nav class="ribbon" id="ribbon" aria-label="Route"></nav>
     <nav class="tabs" aria-label="Pages">
+      <a href="#today" data-tab="today">☀️ Today</a>
       <a href="#diary" data-tab="diary">Diary</a>
       <a href="#edc" data-tab="edc">🎪 EDC</a>
       <a href="#fish" data-tab="fish">🐠 Fish</a>
@@ -600,6 +624,8 @@ form.iform label{font-size:13px;font-weight:700;color:var(--mute);display:grid;g
   </div>
 </header>
 <svg class="wave" viewBox="0 0 1200 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h1200v8c-100 18-200 18-300 6s-200-12-300 2-200 16-300 4S100-2 0 10z" fill="#3a1e78" opacity=".18"/></svg>
+
+<div id="view-today" hidden><main class="band"><div class="wrap"><div class="noticebox"></div><div class="td" id="todayBox"></div></div></main></div>
 
 <div id="view-diary"><div class="crewband"><div class="wrap">
   <section class="crew" aria-label="Trip crew">
@@ -910,12 +936,53 @@ function wrapDb(fs, fdb) {
   return { collection(name) {
     const col = fs.collection(fdb, name);
     return {
-      doc: id => ({ set: d => fs.setDoc(fs.doc(fdb, name, id), d), update: d => fs.updateDoc(fs.doc(fdb, name, id), d), delete: () => fs.deleteDoc(fs.doc(fdb, name, id)) }),
-      add: d => fs.addDoc(col, d),
-      onSnapshot: (cb, err) => fs.onSnapshot(col, s => cb({ docs: s.docs.map(x => ({ id: x.id, exists: true, data: () => x.data() })), metadata: s.metadata }), err)
+      doc: id => ({ set: d => settle(fs.setDoc(fs.doc(fdb, name, id), d)), update: d => settle(fs.updateDoc(fs.doc(fdb, name, id), d)), delete: () => settle(fs.deleteDoc(fs.doc(fdb, name, id))) }),
+      add: d => settle(fs.addDoc(col, d)),
+      onSnapshot: (cb, err) => {
+        let first = true;
+        return fs.onSnapshot(col, { includeMetadataChanges: true }, s => {
+          const cached = s.metadata.fromCache;
+          // No signal and nothing saved yet: don't show that as an empty trip.
+          if (first && cached && s.empty) return;
+          if (first || s.docChanges().length) { first = false; cb({ docs: s.docs.map(x => ({ id: x.id, exists: true, data: () => x.data() })), metadata: s.metadata }); }
+          synced[name] = !cached; showSync();
+        }, err);
+      }
     };
   } };
 }
+// ---------- offline ----------
+// Firestore keeps a copy of the trip on the phone. Without signal, changes are saved there and sent later,
+// but the "saved" promise only resolves once the server answers, so don't make the forms wait for it.
+const CORE_DATA = ['days', 'notes', 'bookings', 'links', 'ideas', 'tasks'];
+const synced = {};
+let appSaved = false, waited = false;
+const isLive = () => navigator.onLine && CORE_DATA.every(c => synced[c]);
+function settle(p) {
+  let late = false;
+  p.catch(e => { if (late) refused(e); });
+  return Promise.race([p, new Promise(r => setTimeout(() => { late = true; r(); setTimeout(showSync, 1500); }, isLive() ? 8000 : 300))]);
+}
+const savedAt = { get() { try { return Number(localStorage.getItem('trip-saved-at')) || 0 } catch (e) { return 0 } }, now() { try { localStorage.setItem('trip-saved-at', Date.now()) } catch (e) {} } };
+const savedText = () => { const t = savedAt.get(); return t ? new Date(t).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }) : ''; };
+function showSync() {
+  const any = CORE_DATA.some(c => c in synced), t = savedText();
+  if (isLive()) { savedAt.now(); setStatus('Live · changes appear for everyone'); }
+  else if (any && (waited || !navigator.onLine)) setStatus(`Offline · copy from ${t || 'earlier'}. Changes send when you have signal`);
+  else if (any) setStatus('Saved copy · checking for updates…');
+  showSaved();
+}
+function showSaved() {
+  const el = document.getElementById('tdSave'); if (!el) return;
+  const t = savedText();
+  el.textContent = isLive() ? (appSaved ? '✓ Saved on this phone. Works without signal.' : 'Saving a copy for offline…')
+    : t ? `📴 Showing the copy saved ${t} (Thai time)` : '';
+}
+async function checkAppSaved() {
+  try { for (let i = 0; i < 20 && !appSaved; i++) { appSaved = !!(await caches.match('/')) && !!(await caches.match(`${SDK}/firebase-firestore.js`, { ignoreVary: true })); showSaved(); if (!appSaved) await new Promise(r => setTimeout(r, 1000)); } } catch (e) {}
+}
+window.addEventListener('online', showSync); window.addEventListener('offline', showSync);
+setInterval(() => { if (isLive()) savedAt.now(); }, 60000);
 function refused(err) { console.error(err); setStatus('Could not save, try again'); }
 
 // ================= DIARY =================
@@ -936,7 +1003,10 @@ const SOURCES=['Email','WhatsApp','Friend','Website','Other'];
 const NOBED=new Set(['2027-01-14','2027-01-15']);
 const openSet=new Set(),pastOpen=new Set();
 let ideas=[],ifilter='All',bfilter='all',links=[],days={},notes=[],bookings=[],tasks=[],form=null,filter='all',got={d:0,n:0,b:0,l:0,t:0,i:0};
-const todayKey=(new URLSearchParams(location.search).get('today')||'').match(/^\d{4}-\d\d-\d\d$/)?.[0]||new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const thaiToday=()=>(new URLSearchParams(location.search).get('today')||'').match(/^\d{4}-\d\d-\d\d$/)?.[0]||new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+let todayKey=thaiToday();
+const onTrip=()=>todayKey>=K0&&todayKey<=K1;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const k=thaiToday();if(k!==todayKey){todayKey=k;jumped=0;render();renderCountdown()}});
 let jumped=0;
 const when=s=>{try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}catch(e){return''}};
 const dayNotes=k=>notes.filter(n=>n.day===k).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
@@ -1009,6 +1079,11 @@ function bookingRow(b,k,clash,tl){
   </li>`;
 }
 
+// a day's bookings in the order they happen
+function dayOrder(k){
+  const ord=onDay(k).map(b=>({b,t:slot(b,k)}));{const tr=Math.max(-1,...ord.filter(o=>o.b.kind==='travel').map(o=>o.t.m));ord.forEach(o=>{if(o.b.kind==='stay'&&o.b.start===k&&o.t.m<=tr)o.t={m:tr+1,l:'Check-in on arrival'}})}ord.sort((x,y)=>x.t.m-y.t.m);
+  return ord}
+
 function dayView(d){
   const k=key(d),v=days[k]||{},ns=dayNotes(k),st=STATUS[v.status]?v.status:'',bs=onDay(k),clash=isClash(k),co=checkouts(k).filter(b=>!covers(b,k));
   const date=`<div class="date"><b>${fmt(d,{day:'numeric'})}</b><span>${fmt(d,{weekday:'short'})}</span><span>${fmt(d,{month:'short'})}</span></div>`;
@@ -1028,7 +1103,7 @@ function dayView(d){
   const clashHtml=clash?`<p class="clashbar"><b>Double booked:</b> ${cs.map(b=>esc(b.name)).join(' and ')} are both confirmed for this night. Cancel one.</p>`:'';
   const overlap=!clash&&cs.length&&bs.some(b=>b.kind==='stay'&&b.status==='suggested')?`<p class="warnbar">A suggested stay overlaps the confirmed booking for this night.</p>`:'';
   const stayDd=cs.length?`<dd class="okbed">${cs.map(b=>esc(b.name)).join(' + ')}</dd>`:(NOBED.has(k)?`<dd>${v.stay?esc(v.stay):'Overnight flight / home'}</dd>`:`<dd class="need">${v.stay?esc(v.stay)+' (not booked)':'No bed booked'}</dd>`);
-  const ord=bs.map(b=>({b,t:slot(b,k)}));{const tr=Math.max(-1,...ord.filter(o=>o.b.kind==='travel').map(o=>o.t.m));ord.forEach(o=>{if(o.b.kind==='stay'&&o.b.start===k&&o.t.m<=tr)o.t={m:tr+1,l:'Check-in on arrival'}})}ord.sort((x,y)=>x.t.m-y.t.m);
+  const ord=dayOrder(k);
   const bookHtml=bs.length?`<ul class="bks">${ord.map(o=>bookingRow(o.b,k,clash,o.t.l)).join('')}</ul>`:'';
   const ins=cs.filter(b=>b.start===k),nm=b=>esc(String(b.name).replace(/^[^A-Za-z0-9]+|\s*\((Booking\.com|Airbnb|Hostelworld|Agoda)\)\s*$/g,'').replace(/^CASH ONLY –\s*/,''));
   const base=b=>nm(b).split(/ – | - /)[0].toLowerCase(),same=co.length&&ins.length&&co.every(o=>ins.some(i=>base(i)===base(o)));
@@ -1066,14 +1141,61 @@ function render(){
     html+=dayView(d)}
   $('#list').innerHTML=html||`<p class="empty">${filter==='clash'?'No double bookings. Nice.':'No days match this filter.'}</p>`;
   $$('#list form').forEach(f=>{for(const el of f.elements){const id=f.className+f.dataset.k+el.name;if(el.name&&el.type!=='radio'&&id in keep)el.value=keep[id];if(id===actId)el.focus()}});
-  if(!jumped&&got.d&&got.b&&todayKey>K0&&todayKey<=K1&&(!location.hash||location.hash==='#diary')){jumped=1;setTimeout(()=>document.getElementById('d-'+todayKey)?.scrollIntoView({block:'start'}),150)}
+  renderToday();jumpToday();
 }
+
+function jumpToday(){
+  if(jumped||!got.d||!got.b||$('#view-diary').hidden||todayKey<=K0||todayKey>K1)return;
+  jumped=1;setTimeout(()=>{barHeight();document.getElementById('d-'+todayKey)?.scrollIntoView({block:'start'})},150)}
+function barHeight(){const h=$('#view-diary .bar').offsetHeight;if(h)document.documentElement.style.setProperty('--barh',h+'px')}
+window.addEventListener('resize',barHeight);
+
+// ================= TODAY =================
+const plainName=n=>String(n||'').replace(/^[^\p{L}\p{N}]+/u,'').replace(/\s*\((Booking\.com|Airbnb|Hostelworld|Agoda)\)\s*$/,'').replace(/^CASH ONLY –\s*/,'');
+const isBoat=b=>/liveaboard|\bM\/?V\b/i.test(b.name);
+const needsCash=b=>/cash|on arrival|\bpay\b/i.test(b.cost||'')&&!/^(paid|included)|card charged/i.test(b.cost||'');
+const isTodo=n=>/^\s*☐/.test(n.text||'');
+function todayItem({b,t}){
+  const no=b.status!=='confirmed',nt=String(b.notes||'').trim();
+  return `<li><span class="td-when">${esc(t.l||KINDS[b.kind]||'')}</span><b>${esc(plainName(b.name))}</b>${b.cost?`<small>${esc(b.cost)}</small>`:''}${no?'<span class="td-no">Not confirmed</span>':''}${nt?`<details data-oid="t|${esc(b.id)}"${openSet.has('t|'+b.id)?' open':''}><summary>Details</summary><small>${esc(nt)}</small></details>`:''}</li>`}
+function todayBed(k,label){
+  const cs=confStays(k);
+  if(!cs.length)return `<section class="td-card"><h3>🛏️ ${label}</h3><p>${NOBED.has(k)?'Overnight flight / home':'No bed booked yet'}</p></section>`;
+  return cs.map(b=>{const nt=String(b.notes||''),tel=(nt.match(/(?:\+66|\b0)[\d -]{8,12}\d/)||[])[0],map=!isBoat(b)&&!/airbnb/i.test(b.name);
+    return `<section class="td-card"><h3>🛏️ ${label}</h3><b>${esc(plainName(b.name))}</b><small>${[nightOf(b,k),b.cost].filter(Boolean).map(esc).join(' · ')}</small>${nt?`<details data-oid="b|${esc(b.id)}"${openSet.has('b|'+b.id)?' open':''}><summary>Details</summary><small>${esc(nt)}</small></details>`:''}${map||tel?`<div class="td-btns">${map?`<a class="main" href="${GM(plainName(b.name)+', Thailand')}" target="_blank" rel="noopener">🧭 Open in Maps</a>`:''}${tel?`<a href="tel:${esc(tel.replace(/[ -]/g,''))}">📞 Call</a>`:''}</div>`:''}</section>`}).join('')}
+function renderToday(){
+  const el=$('#todayBox');if($('#view-today').hidden)return;
+  const k=todayKey,nx=addDays(k,1),v=days[k]||{},tv=days[nx]||{},n=Math.round((Date.parse(k)-Date.parse(K0))/864e5)+1;
+  const long=x=>fmt(new Date(x+'T00:00:00Z'),{weekday:'long',day:'numeric',month:'long'});
+  const save='<p class="td-save" id="tdSave" role="status"></p>';
+  if(!onTrip()){el.innerHTML=`<div class="td-head"><p>${esc(long(k))}</p><h2>${k<K0?'Not there yet':'Trip’s over 🏝️'}</h2></div><div class="td-btns"><a class="main" href="#diary">Open the diary</a></div>`;return}
+  if(!got.d||!got.b){el.innerHTML=`<div class="td-head"><p>${esc(long(k))} · day ${n} of ${DAYS.length}</p><h2>Loading today…</h2></div>${save}`;showSaved();return}
+  // Tonight's bed has its own card, so the plan only lists it on arrival day. Nights in the middle of a stay add nothing.
+  const plan=dayOrder(k).filter(o=>o.b.kind!=='stay'||o.b.start===k),out=checkouts(k).filter(b=>!covers(b,k));
+  const items=out.map(b=>`<li><span class="td-when">${isBoat(b)?'Leaving the boat':'Check out'}</span><b>${esc(plainName(b.name))}</b></li>`).join('')+plan.map(todayItem).join('');
+  const cash=onDay(k).filter(b=>needsCash(b)&&(b.kind!=='stay'||b.start===k));
+  const tOrder=nx<=K1?dayOrder(nx).filter(o=>o.b.kind!=='stay'||o.b.start===nx):[],tFirst=tOrder[0];
+  const todo=[...dayNotes(k).filter(isTodo).map(x=>[ 'Today',x]),...(nx<=K1?dayNotes(nx).filter(isTodo).map(x=>['Tomorrow',x]):[])];
+  const other=dayNotes(k).filter(x=>!isTodo(x)),openT=tasks.filter(t=>!t.done).length;
+  el.innerHTML=`<div class="td-head"><p>${esc(long(k))} · day ${n} of ${DAYS.length}</p><h2>${esc(v.place||'Nothing planned yet')}</h2>${v.tag?`<span class="tag">${esc(v.tag)}</span>`:''}</div>
+    ${save}
+    ${items||v.activity?`<section class="td-card"><h3>Today’s plan</h3>${v.activity?`<p class="td-act">${esc(v.activity)}</p>`:''}${items?`<ul>${items}</ul>`:''}</section>`:''}
+    ${todayBed(k,'Tonight')}
+    ${cash.length?`<section class="td-card"><h3>💵 Cash to have ready</h3><ul>${cash.map(b=>`<li><b>${esc(plainName(b.name))}</b><small>${esc(b.cost)}</small></li>`).join('')}</ul></section>`:''}
+    ${todo.length?`<section class="td-card"><h3>Still to sort</h3><ul>${todo.map(([w,x])=>`<li><span class="td-when">${w}</span>${esc(String(x.text).replace(/^\s*☐\s*(TO ?DO:?)?\s*/i,'').replace(/^./u,c=>c.toUpperCase()))}</li>`).join('')}</ul></section>`:''}
+    ${other.length?`<section class="td-card"><h3>Notes</h3><ul>${other.map(x=>`<li>${esc(x.text)}</li>`).join('')}</ul></section>`:''}
+    ${nx<=K1?`<section class="td-card"><h3>Tomorrow: ${esc(tv.place||'nothing planned yet')}</h3>${tFirst?`<ul>${todayItem(tFirst)}</ul>`:`<p>${esc(tv.activity||'No bookings yet.')}</p>`}</section>`:''}
+    <div class="td-btns"><a class="main" href="#diary" data-full>Full day in the diary</a><a href="#todos">${openT} open to-do${openT===1?'':'s'}</a><a href="#bookings">Bookings</a></div>`;
+  showSaved();
+}
+$('#todayBox').addEventListener('click',e=>{if(e.target.closest('[data-full]'))jumped=0});
+$('#todayBox').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details')){if(d.open)openSet.add(d.dataset.oid);else openSet.delete(d.dataset.oid)}},true);
 
 function setFilter(f){filter=f;$$('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
 function openForm(f){form=f;render();const el=document.querySelector(`#d-${f.k} form.${f.type==='day'?'edit':'bform'} input:not([type=hidden])`);if(el){el.focus();el.closest('form').scrollIntoView({block:'nearest'})}}
 
 $('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f)});
-$('#ribbon').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;if(location.hash&&location.hash!=='#diary'){location.hash='#diary'}if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+b.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},50)});
+$('#ribbon').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;jumped=1;if(location.hash&&location.hash!=='#diary'){location.hash='#diary'}if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+b.dataset.go);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},50)});
 $('#stats').addEventListener('click',e=>{if(e.target.closest('.alarm')){location.hash='#diary';setFilter('clash')}if(e.target.closest('[data-jump]'))location.hash='#todos'});
 $('#list').addEventListener('click',async e=>{
   const t=e.target;
@@ -1339,7 +1461,7 @@ const ideaClick=async e=>{
   const af=e.target.closest('[data-af]');if(af){afilter=af.dataset.af;renderAes();return}
   const z=e.target.closest('[data-zoom]');if(z){$('#lightbox img').src=z.src;$('#lightbox').hidden=false;return}
   const f=e.target.closest('[data-if]');if(f){ifilter=f.dataset.if;renderIdeas();return}
-  const g=e.target.closest('[data-goday]');if(g){location.hash='#diary';if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+g.dataset.goday);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},80);return}
+  const g=e.target.closest('[data-goday]');if(g){jumped=1;location.hash='#diary';if(filter!=='all')setFilter('all');setTimeout(()=>{const el=document.getElementById('d-'+g.dataset.goday);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1200)}},80);return}
   if(!db)return;
   const v=e.target.closest('[data-vote]');
   if(v){if(!me){$('#pick').hidden=false;return}const i=ideas.find(x=>x.id===v.dataset.vote);if(!i)return;const cur=Array.isArray(i.votes)?i.votes:[];const votes=cur.includes(me)?cur.filter(n=>n!==me):[...cur,me].slice(0,10);v.disabled=true;
@@ -1379,7 +1501,7 @@ const dayIdx=()=>Math.floor(Date.now()/864e5);
 function renderCountdown(){
   const now=Date.now();let html;
   if(now<TRIP_START){const d=Math.ceil((TRIP_START-now)/864e5);html=`<span>Phuket in</span><b>${d}</b><span>${d===1?'day':'days'}</span><small>${d<=7?'Pack the reef-safe sun cream 🧴':'Plenty of time to add ideas and 👍 them'}</small>`}
-  else if(now<TRIP_END){const d=Math.floor((now-TRIP_START)/864e5)+1;html=`<span>Day</span><b>${d}</b><span>of 32 in Thailand</span><small>Add today's highlights to the diary 📸</small>`}
+  else if(now<TRIP_END){const d=Math.round((Date.parse(todayKey)-Date.parse(K0))/864e5)+1;html=`<span>Day</span><b>${d}</b><span>of 32 in Thailand</span><small>Add today's highlights to the diary 📸</small>`}
   else html=`<span>That's a wrap</span><b>🏝️</b><small>Back home. Look back over the diary.</small>`;
   $('#countdown').innerHTML=html;
 }
@@ -1567,6 +1689,7 @@ function startBackoffice(app,fs,fdb,api){
 }
 
 // ================= GET THE APP (install button) =================
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});checkAppSaved()}
 (()=>{
   const btn=$('#getApp'),box=$('#appHelp'),body=$('#appHelpBody');
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -1588,7 +1711,6 @@ function startBackoffice(app,fs,fdb,api){
     help()});
   $('#appHelpOk').addEventListener('click',()=>{box.hidden=true});
   box.addEventListener('click',e=>{if(e.target===box)box.hidden=true});
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 })();
 
 // ================= INSTA (saved posts + group chat shares) =================
@@ -2016,13 +2138,15 @@ document.addEventListener('click',e=>{
 });
 
 // ================= tabs =================
-const TABS=['diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','santa','hair','links','backoffice','ideas','malls','insta'];
+const TABS=['today','diary','edc','fish','bookings','todos','places','aesthetics','tattoo','pairs','santa','hair','links','backoffice','ideas','malls','insta'];
 function route(){
   const HIDDEN_TABS=['ideas','malls','insta']; // merged into Places
   if(['ideas','malls','insta'].includes(location.hash.slice(1))){history.replaceState(null,'','#places')}
-  const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:'diary';
+  const h=location.hash.slice(1);const t=TABS.includes(h)&&!HIDDEN_TABS.includes(h)?h:(onTrip()?'today':'diary');
+  document.body.classList.toggle('on-today',t==='today');
   for(const x of TABS)$('#view-'+x).hidden=x!==t;
   $$('[data-tab]').forEach(a=>{if(a.dataset.tab===t)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  if(t==='today')renderToday();if(t==='diary')jumpToday();
   if(t==='edc')renderEdc();if(t==='fish')renderFish();if(t==='bookings')renderBookings();if(t==='links')renderLinks();if(t==='todos')renderTodos();if(t==='ideas')renderIdeas();if(t==='aesthetics')renderAes();if(t==='tattoo')renderTattoo();if(t==='pairs')renderPairs();if(t==='hair')renderHair();if(t==='malls')renderMalls();if(t==='insta')renderInsta();if(t==='places')renderPlaces();if(t==='backoffice')renderBackoffice();if(t==='santa')renderSanta();
 }
 window.addEventListener('hashchange',route);
@@ -2048,20 +2172,23 @@ showMe();route();
       import(`${SDK}/firebase-firestore.js`),
       fetch('/__/firebase/init.json').then(r=>{if(!r.ok)throw new Error('no config');return r.json()})
     ]);
-    const fbApp=initializeApp(cfg);const fdb=fs.getFirestore(fbApp);
-    import(`${SDK}/firebase-auth.js`).then(api=>startBackoffice(fbApp,fs,fdb,api)).catch(err=>{console.error(err);auth=null});
-    await seedOnce(fs,fdb);
+    const fbApp=initializeApp(cfg);
+    // Trip data is saved on the phone for offline use. The Backoffice (passports) keeps its own connection, which is never saved.
+    const fdb=fs.initializeFirestore(initializeApp(cfg,'trip'),{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})});
+    import(`${SDK}/firebase-auth.js`).then(api=>startBackoffice(fbApp,fs,fs.getFirestore(fbApp),api)).catch(err=>{console.error(err);auth=null});
+    seedOnce(fs,fdb).catch(()=>{}); // don't hold up the app: this can't answer without signal
+    navigator.storage?.persist?.().catch(()=>{});
     db=wrapDb(fs,fdb);ssFs=fs;ssDb=fdb;connected=true;updateWrite();renderAll();if(!$('#view-santa').hidden)renderSanta();
-    const timer=setTimeout(()=>setStatus("Can't reach the trip data yet, it may be out of date"),10000);
-    const done=()=>{if(got.d&&got.n&&got.b&&got.l&&got.t&&got.i){clearTimeout(timer);setStatus('Live · changes appear for everyone')}};
-    const fail=err=>{console.error(err);clearTimeout(timer);setStatus('Trip data unavailable right now')};
+    setTimeout(()=>{waited=true;if(CORE_DATA.some(c=>c in synced))showSync();else{setStatus("Can't reach the trip data yet");showNotice('<p class="notice">No signal, and no copy of the trip is saved on this phone yet. Open the app once with signal.</p>')}},8000);
+    const done=()=>{showNotice('')};
+    const fail=err=>{console.error(err);setStatus('Trip data unavailable right now')};
     db.collection('days').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});days=n;got.d=1;done();render();renderIdeas();renderBoard()},fail);
     db.collection('notes').onSnapshot(s=>{notes=s.docs.map(x=>({id:x.id,...x.data()}));got.n=1;done();render();renderBoard()},fail);
     db.collection('bookings').onSnapshot(s=>{bookings=s.docs.map(x=>({id:x.id,...x.data()}));got.b=1;done();render();renderBookings();renderIdeas();renderBoard()},fail);
     db.collection('links').onSnapshot(s=>{links=s.docs.map(x=>({id:x.id,...x.data()}));got.l=1;done();renderLinks();renderBoard()},fail);
     db.collection('places').onSnapshot(s=>{const n={};s.docs.forEach(x=>{n[x.id]=x.data()});placeDocs=n;renderPlaces()},err=>console.warn('places',err));
     db.collection('ideas').onSnapshot(s=>{ideas=s.docs.map(x=>({id:x.id,...x.data()}));got.i=1;done();renderIdeas();renderPlaces();renderAes();renderPairs();renderBoard();if(!$('#view-edc').hidden)renderEdc();renderFish()},fail);
-    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderBoard()},fail);
+    db.collection('tasks').onSnapshot(s=>{tasks=s.docs.map(x=>({id:x.id,...x.data()}));got.t=1;done();renderTodos();renderStats();renderToday();renderBoard()},fail);
   }catch(err){
     console.error(err);setStatus('Offline');
     showNotice('<p class="notice">Couldn\'t connect to the trip data. Check your internet connection and reload.</p>');
