@@ -1,7 +1,7 @@
 // Dive Prep 2 offline support. Tries the network first so you always get the latest
 // version when you have signal; falls back to the saved copy on the boat.
-const CACHE = 'dive2-prep-v2';
-const CORE = ['/dive2/', '/dive2/fish/', '/dive2/manifest.json', '/dive2/icons/icon-192.png', '/dive2/icons/apple-touch-icon.png'];
+const CACHE = 'dive2-prep-v3';
+const CORE = ['/dive2/', '/dive2/fish/', '/dive2/buoyancy/', '/dive2/manifest.json', '/dive2/icons/icon-192.png', '/dive2/icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
