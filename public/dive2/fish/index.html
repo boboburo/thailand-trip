@@ -31,21 +31,35 @@ header{background:var(--sea);color:#e8f1f6;padding:calc(16px + env(safe-area-ins
 .res{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}
 .row{display:grid;grid-template-columns:1fr 128px;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.row:first-child{border:0}
 select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px}textarea{min-height:90px;resize:vertical}
+#map{padding:0;overflow:hidden}#map .hd{padding:16px 16px 10px}#map .hd p{margin:0}
+.band{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;width:100%;min-height:76px;padding:12px 16px;border:0;text-align:left;color:#fff;text-decoration:none}
+.band b{font:700 25px/1.05 "Barlow Condensed",sans-serif;display:block}.band .w{display:block;font-size:15px;line-height:1.35}
+.band .ct{font:700 34px/1 "Barlow Condensed",sans-serif}
+.z0{background:#17618f}.z1{background:#0f6e64}.z2{background:#4b3a63}.z3{background:#7a4f22}
+.zone{scroll-margin-top:12px;margin:26px 0 12px}.zone h2{margin:0;color:#fff;border-radius:12px 12px 0 0;padding:12px 16px 4px}.zone p{margin:0;color:#fff;border-radius:0 0 12px 12px;padding:0 16px 14px}
+.mn{font:700 20px "Barlow Condensed",sans-serif;letter-spacing:.02em}
+details.card{padding:0}details.card summary{list-style:none;display:grid;grid-template-columns:88px 1fr;gap:12px;align-items:center;padding:12px 14px;cursor:pointer}details.card summary::-webkit-details-marker{display:none}
+summary h3{margin:0}summary .small{display:block;line-height:1.3}.hide summary h3 .nm,.hide summary .small{visibility:hidden}.hide summary h3::after{content:"Tap to check"}.hide details[open] summary h3 .nm,.hide details[open] summary .small{visibility:visible}.hide details[open] summary h3::after{content:none}
+.hide summary h3{position:relative}.hide summary h3::after{position:absolute;left:0;top:0;color:var(--mute)}
+details .in{padding:0 16px 16px}
 nav{position:fixed;inset:auto 0 0;background:var(--sea);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+#quiz .btn{scroll-margin-bottom:90px}
 nav a{min-height:60px;display:grid;place-content:center;text-align:center;color:#c4dcea;text-decoration:none;font-weight:600;border-top:3px solid transparent}nav a.on{color:#fff;border-color:var(--acc)}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="home" href="/dive2/">← Dive prep 2</a><h1>Fish ID trainer</h1><p>Don't memorise species. Learn 12 groups by shape, then narrow it down.</p></div></header>
+<header><div class="wrap"><a class="home" href="/dive2/">← Dive prep 2</a><h1>Fish ID trainer</h1><p>Don't memorise species. Learn 4 places, then the groups that live there.</p></div></header>
 <main class="wrap">
 <section class="view" id="v-learn">
-  <div class="card"><h2>How to look at a fish</h2>
+  <div class="card" id="map"></div>
+  <button class="btn ghost" id="hide" aria-pressed="false" style="width:100%">Test myself: hide the names</button>
+  <div id="groups"></div>
+  <div class="card" style="margin-top:28px"><h2>How to look at a fish</h2>
     <p><b>1. Shape.</b> Disc, torpedo, chunky or eel-like?</p><p><b>2. Where and how.</b> Open water, over coral, on the bottom or in a hole? How does it swim?</p><p><b>3. Marks.</b> Stripes run head to tail, bars run up and down. Check the eye, tail and any spots.</p><p><b>4. Size.</b> Compare it with your hand. Water makes things look about a third bigger.</p>
     <p class="key"><b>Why this order:</b> colour fades with depth and changes with age, sex and mood. Shape doesn't, so it's the clue to trust.</p></div>
-  <div id="groups"></div>
   <p class="small">Drawings are simplified, and colours are a guide only. Your instructor's fish card may sort one or two families differently.</p>
 </section>
-<section class="view" id="v-quiz"><h2>Quiz</h2><div class="card" id="quiz"></div></section>
+<section class="view" id="v-quiz"><h2>Quiz</h2><div class="chips" id="levels" style="margin-bottom:6px"></div><p id="lvNote" class="small"></p><div class="card" id="quiz"></div></section>
 <section class="view" id="v-find"><h2>What did I see?</h2><p>Tap everything that fits. The best matches come up first.</p><div class="chips" id="tags"></div><div id="found" aria-live="polite"></div></section>
 <section class="view" id="v-log"><h2>Dive log</h2>
   <p>After each dive, mark which groups you saw and roughly how many. Saved on this phone only.</p>
@@ -111,18 +125,38 @@ const G=[
 {n:'Sharks and rays',f:'Leopard sharks, reef sharks, stingrays, mantas, whale sharks',p:[['shark','Leopard shark'],['manta','Manta ray']],h:'Skeleton of cartilage, gill slits instead of a gill cover. Rays are flat with wings.',t:'Look on the sand at <b>Koh Bon</b> for leopard sharks, and into the blue for mantas. Whale sharks turn up at <b>Richelieu Rock</b>, mostly February to April. Stay low and let them come to you.',g:['flat','big','open','bottom']}
 ];
 const pics=g=>`<div class="pics" ${g.p.length===1?'style="grid-template-columns:minmax(0,260px)"':''}>${g.p.map(p=>`<figure>${D[p[0]]()}<figcaption>${p[1]}</figcaption></figure>`).join('')}</div>`;
-const card=(g,i)=>`<article class="card"><h3><span class="num">${i+1}.</span> ${g.n}</h3>${pics(g)}<p><b>Families:</b> ${g.f}</p><p><b>Spot it by:</b> ${g.h}</p><p style="margin:0">${g.t}</p></article>`;
-$('groups').innerHTML=G.map(card).join('');
+// Four places, top to bottom. Numbers are positions in G, which must keep its order: the saved dive log uses it.
+const Z=[
+{n:'Blue',do:'Look out',g:[1,11],w:'Silver and Sharks',why:'Open water: fast hunters, big schools and the big stuff. Some sharks and rays also rest on the sand.'},
+{n:'Reef',do:'Look over',g:[0,3,9,5,2],w:'DOORS',k:['Discs','Ovals','Oddballs','Rowers','Slopers'],why:'Busy swimmers just above the coral. This is most of what you\'ll see.'},
+{n:'Ledge',do:'Look in',g:[4,6,10],w:'LEE',k:['Lips','Eyes','Eels'],why:'Tucked into holes and shade. The lee is the sheltered side, and that\'s where they hide.'},
+{n:'Floor',do:'Look down',g:[7,8],w:'Tiny and Thorny',why:'Sitting on the bottom. Thorny means venomous spines, so look but don\'t touch.'}];
+const KEY={1:'Silver',11:'Sharks and rays',7:'Tiny',8:'Thorny'};Z.forEach(z=>z.k&&z.g.forEach((g,i)=>KEY[g]=z.k[i]));
+const zoneOf=i=>Z.findIndex(z=>z.g.includes(i));
+$('map').innerHTML=`<div class="hd"><h2>Remember 2 – 5 – 3 – 2</h2><p>Picture sinking down the reef: <b>Blue, Reef, Ledge, Floor</b>. Tap one to jump to it.</p></div>`+Z.map((z,i)=>`<button class="band z${i}" data-z="${i}"><span><b>${z.n}: ${z.do.toLowerCase()}</b><span class="w">${z.w}${z.k?` = ${z.k.join(', ')}`:''}</span></span><span class="ct">${z.g.length}</span></button>`).join('');
+$('map').onclick=e=>{const b=e.target.closest('[data-z]');if(b)$('z'+b.dataset.z).scrollIntoView({behavior:'smooth'})};
+$('groups').innerHTML=Z.map((z,zi)=>`<div class="zone" id="z${zi}"><h2 class="z${zi}">${z.n}: ${z.do.toLowerCase()}</h2><p class="z${zi}"><span class="mn">${z.w}</span><br>${z.why}</p></div>`+z.g.map(i=>{const g=G[i];return `<details class="card"><summary>${D[g.p[0][0]]()}<span><h3><span class="nm"><span class="num">${KEY[i]}</span></span></h3><span class="small">${g.n}<br>${g.f}</span></span></summary><div class="in">${pics(g)}<p><b>Spot it by:</b> ${g.h}</p><p style="margin:0">${g.t}</p></div></details>`}).join('')).join('');
+$('hide').onclick=()=>{const h=$('groups').classList.toggle('hide');$('hide').setAttribute('aria-pressed',h);$('hide').textContent=h?'Show the names again':'Test myself: hide the names';$('groups').querySelectorAll('details').forEach(d=>d.open=false)};
 // ---- quiz ----
 const CL=[['It crunches coral with a beak and rows with its side fins.',5],['A snake-like head in a hole, mouth opening and closing.',10],['Flat as a plate, small pointed snout, swimming in a pair.',0],['Bright red with huge eyes, hiding under a ledge by day.',6],['Finger-sized, sitting on the sand beside a burrow with a shrimp.',7],['Hundreds of blue and yellow streamlined fish pouring past.',1],['A big-mouthed, heavy fish sitting still and watching you.',4],['Small orange fish with white bars, living in an anemone.',3],['Looks like a lump of rock on the bottom, with a mouth.',8],['A chunky green and yellow fish charges at your fins.',9],['Yellow fish with blue stripes in a tight school, with a sloping head.',2],['Spotted, long-tailed and resting on the sand at Koh Bon.',11]];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let qs,qi,sc;
-const start=()=>{const P=G.flatMap((g,i)=>g.p.map(p=>({pic:p,a:i})));qs=shuf([...shuf(P).slice(0,8),...shuf(CL).slice(0,6).map(c=>({clue:c[0],a:c[1]}))]);qi=sc=0;ask()};
-const ask=()=>{const b=$('quiz');if(qi>=qs.length){const best=Math.max(store.get('best',0),sc);store.set('best',best);b.innerHTML=`<h3>${sc} out of ${qs.length}</h3><p>${sc>=12?'You\'re ready. Go and find them for real.':'Look over the groups you missed, then try again.'}</p><p class="small">Your best: ${best}</p><button class="btn" id="again">Play again</button>`;$('again').onclick=start;return}
- const q=qs[qi],o=shuf([q.a,...shuf(G.map((_,i)=>i).filter(i=>i!==q.a)).slice(0,3)]);
- b.innerHTML=`<p class="small">Question ${qi+1} of ${qs.length} · score ${sc}</p>${q.pic?`<div style="max-width:340px">${D[q.pic[0]]()}</div><h3 style="margin-top:12px">Which group is this?</h3>`:`<h3>${q.clue}</h3><p>Which group?</p>`}${o.map(i=>`<button class="opt" data-i="${i}">${G[i].n}</button>`).join('')}<div id="why" role="status"></div>`;
- b.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,ok=i===q.a;if(ok)sc++;b.querySelectorAll('.opt').forEach(y=>{y.disabled=true;if(+y.dataset.i===q.a)y.classList.add('right')});if(!ok)x.classList.add('wrong');
-  $('why').innerHTML=`<p><b>${ok?'Yes!':'Not quite.'}</b> ${q.pic?`That's a ${q.pic[1].toLowerCase()}. `:''}${G[q.a].h}</p><button class="btn" id="next">${qi+1<qs.length?'Next':'See score'}</button>`;$('next').onclick=()=>{qi++;ask()};$('next').scrollIntoView({block:'nearest'})})};
+const LV=[['1. Place','Blue, Reef, Ledge or Floor?'],['2. Group','Pick from the groups in that place.'],['3. All mixed','Any group, no hints.']];
+const best=store.get('best2',{});let lv=store.get('lv',0),qs,qi,sc;
+const rLv=()=>{$('levels').innerHTML=LV.map((l,i)=>`<button class="chip" data-l="${i}" aria-pressed="${i===lv}">${l[0]}${best[i]!=null?` · ${best[i]}%`:''}</button>`).join('');$('lvNote').textContent=LV[lv][1]};
+$('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lv=+b.dataset.l;store.set('lv',lv);start()};
+const start=()=>{rLv();
+ // These two are often found outside their group's usual place, so they'd be unfair in level 1.
+ const fair=q=>lv!==0||!(q.pic&&['shark','anthias'].includes(q.pic[0])||q.clue&&q.a===11);
+ const P=shuf(G.flatMap((g,i)=>g.p.map(p=>({pic:p,a:i})))).filter(fair),C=shuf(CL.map(c=>({clue:c[0],a:c[1]}))).filter(fair);
+ qs=lv===1?Z.flatMap(z=>{const m=q=>z.g.includes(q.a);return shuf([...z.g.map(i=>P.find(q=>q.a===i)),...C.filter(m).slice(0,1)])}):shuf([...P.slice(0,lv?8:6),...C.slice(0,lv?6:4)]);
+ qi=sc=0;ask()};
+const ask=()=>{const b=$('quiz');if(qi>=qs.length){const pc=Math.round(sc/qs.length*100);best[lv]=Math.max(best[lv]||0,pc);store.set('best2',best);rLv();const good=pc>=80;b.innerHTML=`<h3>${sc} out of ${qs.length}</h3><p>${good?(lv<2?'Solid. You\'re ready for the next level.':'You\'re ready. Go and find them for real.'):'Say it out loud: Blue, Reef, Ledge, Floor. Then try again.'}</p><div class="chips" style="margin:0">${good&&lv<2?'<button class="btn" id="up">Next level</button>':''}<button class="btn ${good&&lv<2?'ghost':''}" id="again">Play again</button></div>`;$('again').onclick=start;if($('up'))$('up').onclick=()=>{lv++;store.set('lv',lv);start()};return}
+ const q=qs[qi],zi=zoneOf(q.a),right=lv?q.a:zi;
+ const o=lv===0?[0,1,2,3]:lv===1?Z[zi].g:shuf([q.a,...shuf(G.map((_,i)=>i).filter(i=>i!==q.a)).slice(0,3)]);
+ const lab=i=>lv?`<b>${KEY[i]}</b> · ${G[i].f}`:`<b>${Z[i].n}</b> · ${Z[i].do.toLowerCase()}`;
+ b.innerHTML=`<p class="small">Question ${qi+1} of ${qs.length} · score ${sc}</p>${lv===1?`<p class="z${zi}" style="color:#fff;border-radius:8px;padding:8px 12px"><b>${Z[zi].n}</b>: ${Z[zi].g.length} groups live here</p>`:''}${q.pic?`<div style="max-width:300px">${D[q.pic[0]]()}</div>`:`<h3>${q.clue}</h3>`}<h3 style="margin-top:12px">${lv?'Which group?':'Where would you usually see it?'}</h3>${o.map(i=>`<button class="opt" data-i="${i}">${lab(i)}</button>`).join('')}<div id="why" role="status"></div>`;
+ b.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const ok=+x.dataset.i===right;if(ok)sc++;b.querySelectorAll('.opt').forEach(y=>{y.disabled=true;if(+y.dataset.i===right)y.classList.add('right')});if(!ok)x.classList.add('wrong');
+  $('why').innerHTML=`<p><b>${ok?'Yes!':'Not quite.'}</b> ${q.pic?`${q.pic[1]}: `:''}${Z[zi].n} → ${KEY[q.a]}. ${G[q.a].h}</p><button class="btn" id="next">${qi+1<qs.length?'Next':'See score'}</button>`;$('next').onclick=()=>{qi++;ask()};$('next').scrollIntoView({block:'nearest'})})};
 start();
 // ---- what did I see ----
 const TAGS={disc:'Flat disc',oval:'Small oval',classic:'Classic fish shape',torpedo:'Torpedo or long and fast',long:'Finger-shaped',snake:'Snake-like',chunky:'Chunky',odd:'Odd shape',flat:'Flat with wings, or shark-like',small:'Hand-sized or less',big:'Bigger than me',open:'In open water',coral:'Over the coral',bottom:'On the bottom',hole:'In a hole or under a ledge',school:'In a big school',still:'Sitting still',row:'Rows with side fins',bright:'Bright colours',silver:'Silvery',red:'Red',camo:'Camouflaged'};
@@ -130,7 +164,7 @@ const SHAPE=['disc','oval','classic','torpedo','long','snake','chunky','odd','fl
 const find=()=>{$('tags').innerHTML=Object.entries(TAGS).map(([k,v])=>`<button class="chip" data-k="${k}" aria-pressed="${on.has(k)}">${v}</button>`).join('');
  if(!on.size){$('found').innerHTML='';return}
  const r=G.map((g,i)=>({g,i,s:[...on].reduce((t,k)=>t+(g.g.includes(k)?(SHAPE.includes(k)?2:1):0),0)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).slice(0,3);
- $('found').innerHTML=r.map((x,n)=>`<div class="card res">${D[x.g.p[0][0]]()}<div><h3>${n===0?'Best match: ':''}${x.g.n}</h3><p style="margin:0">${x.g.f}</p></div></div>`).join('')+'<button class="btn ghost" id="clr">Clear</button>';$('clr').onclick=()=>{on.clear();find()}};
+ $('found').innerHTML=r.map((x,n)=>`<div class="card res">${D[x.g.p[0][0]]()}<div><h3>${n===0?'Best match: ':''}${x.g.n}</h3><p style="margin:0">${Z[zoneOf(x.i)].n} → ${KEY[x.i]}<br><span class="small">${x.g.f}</span></p></div></div>`).join('')+'<button class="btn ghost" id="clr">Clear</button>';$('clr').onclick=()=>{on.clear();find()}};
 $('tags').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);find();$('tags').querySelector(`[data-k="${k}"]`).focus()};find();
 // ---- log ----
 const AB=['Not seen','1','Few (2–10)','Many (11–100)','Loads (100+)'];const log=store.get('log',{});
