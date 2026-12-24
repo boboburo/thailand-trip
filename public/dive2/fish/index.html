@@ -43,6 +43,14 @@ summary h3{margin:0}summary .small{display:block;line-height:1.3}.hide summary h
 .hide summary h3{position:relative}.hide summary h3::after{position:absolute;left:0;top:0;color:var(--mute)}
 details .in{padding:0 16px 16px}
 nav{position:fixed;inset:auto 0 0;background:var(--sea);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+.flip{display:block;width:100%;max-width:360px;padding:0;margin:12px 0 4px;border:0;background:none;text-align:left;perspective:1000px}
+.flip>span{display:grid;transform-style:preserve-3d;transition:transform .5s}.flip[aria-pressed=true]>span{transform:rotateY(180deg)}
+.side{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;overflow:hidden;min-height:250px;display:flex;flex-direction:column}
+.side.f{background:var(--sea);color:#fff}.side.f img,.side.f svg{width:100%;height:200px;object-fit:cover;border-radius:0;flex:none}
+.side.f .cap{padding:9px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center;flex:1}
+.side.r{transform:rotateY(180deg);background:#ffd9bf;color:#2a1405;padding:16px;gap:8px}.side.r b{font:700 23px/1.1 "Barlow Condensed",sans-serif}.side.r .rem{margin-top:auto;border-top:2px solid #c2500f;padding-top:8px;font-weight:600}
+.src{font-size:14px;color:var(--mute)}.src a{color:inherit}
 #quiz .btn{scroll-margin-bottom:90px}
 nav a{min-height:60px;display:grid;place-content:center;text-align:center;color:#c4dcea;text-decoration:none;font-weight:600;border-top:3px solid transparent}nav a.on{color:#fff;border-color:var(--acc)}
 </style>
@@ -59,7 +67,7 @@ nav a{min-height:60px;display:grid;place-content:center;text-align:center;color:
     <p class="key"><b>Why this order:</b> colour fades with depth and changes with age, sex and mood. Shape doesn't, so it's the clue to trust.</p></div>
   <p class="small">Drawings are simplified, and colours are a guide only. Your instructor's fish card may sort one or two families differently.</p>
 </section>
-<section class="view" id="v-quiz"><h2>Quiz</h2><div class="chips" id="levels" style="margin-bottom:6px"></div><p id="lvNote" class="small"></p><div class="card" id="quiz"></div></section>
+<section class="view" id="v-quiz"><h2>Quiz</h2><div class="chips" id="levels" style="margin-bottom:6px"></div><p id="lvNote" class="small"></p><div class="card" id="quiz"></div><p class="small" id="photoNote" role="status"></p></section>
 <section class="view" id="v-find"><h2>What did I see?</h2><p>Tap everything that fits. The best matches come up first.</p><div class="chips" id="tags"></div><div id="found" aria-live="polite"></div></section>
 <section class="view" id="v-log"><h2>Dive log</h2>
   <p>After each dive, mark which groups you saw and roughly how many. Saved on this phone only.</p>
@@ -137,8 +145,52 @@ $('map').innerHTML=`<div class="hd"><h2>Remember 2 – 5 – 3 – 2</h2><p>Pict
 $('map').onclick=e=>{const b=e.target.closest('[data-z]');if(b)$('z'+b.dataset.z).scrollIntoView({behavior:'smooth'})};
 $('groups').innerHTML=Z.map((z,zi)=>`<div class="zone" id="z${zi}"><h2 class="z${zi}">${z.n}: ${z.do.toLowerCase()}</h2><p class="z${zi}"><span class="mn">${z.w}</span><br>${z.why}</p></div>`+z.g.map(i=>{const g=G[i];return `<details class="card"><summary>${D[g.p[0][0]]()}<span><h3><span class="nm"><span class="num">${KEY[i]}</span></span></h3><span class="small">${g.n}<br>${g.f}</span></span></summary><div class="in">${pics(g)}<p><b>Spot it by:</b> ${g.h}</p><p style="margin:0">${g.t}</p></div></details>`}).join('')).join('');
 $('hide').onclick=()=>{const h=$('groups').classList.toggle('hide');$('hide').setAttribute('aria-pressed',h);$('hide').textContent=h?'Show the names again':'Test myself: hide the names';$('groups').querySelectorAll('details').forEach(d=>d.open=false)};
+// ---- photos and fun facts ----
+const FF={"butterfly": ["Chaetodon collare", "Often swims in a pair, and many pairs stay together for years.", "Two flat plates, side by side."],
+"angel": ["Pomacanthus imperator", "The young look like a different fish: dark blue with white rings. They only get yellow stripes as they grow up.", "An emperor earns his stripes."],
+"surgeon": ["Acanthurus leucosternon", "It carries a sharp blade on each side of its tail, which flicks out when it feels threatened.", "Every surgeon has a scalpel."],
+"trevally": ["Bluefin trevally", "It shadows octopuses and eels around the reef, then grabs whatever they scare out.", "Silver, fast and always chasing."],
+"barracuda": ["Blackfin barracuda", "By day they hang in huge, slow schools. Most of the hunting happens at night.", "Long, thin and a grumpy underbite."],
+"fusilier": ["Caesio xanthonota", "At night fusiliers sleep in cracks in the reef, and many turn reddish.", "Blue and yellow by day, like a football team running past."],
+"snapper": ["Common bluestripe snapper", "The school rests together by day, then splits up after dark to feed.", "Yellow pyjamas with blue stripes, resting all day."],
+"sergeant": ["Indo-Pacific sergeant", "The male guards a purple patch of eggs on the rock and will charge a diver many times his size.", "Bars like a sergeant's badge, and just as bossy."],
+"clown": ["Clark's anemonefish", "They all start out male. The biggest one in the anemone becomes the female, and if she dies the top male takes her place.", "In this house, she's the boss."],
+"grouper": ["Cephalopholis miniata", "Some groupers do a headstand to show a moray eel where a fish is hiding, then the two hunt together.", "Big lips, lying in wait."],
+"anthias": ["Sea goldie", "They all start out female. When the male dies, the top female turns into the new male. That's the reverse of anemonefish.", "Tiny orange sparks over the coral."],
+"parrot": ["Chlorurus sordidus", "It bites off coral and rock, grinds it up and poos it out as sand. Some also sleep in a bubble of slime.", "A beak like a parrot, a beach from its bum."],
+"cleaner": ["Bluestreak cleaner wrasse", "It runs a cleaning station where big fish queue up. It has even passed the mirror test, a sign it may recognise itself.", "The reef's car wash, with a go-faster stripe."],
+"soldier": ["Myripristis murdjan", "It talks to its neighbours in clicks and grunts, and comes out to feed after dark.", "A red-coated soldier on night watch, eyes wide open."],
+"goby": ["Amblyeleotris steinitzi", "Its shrimp housemate can barely see, so it keeps a feeler on the goby. A flick of the tail means \"get inside!\"", "The shrimp digs, the goby guards."],
+"lion": ["Pterois miles", "It spreads its fins like a net to corner small fish, then swallows them whole.", "A mane of stripes: beautiful, but don't touch."],
+"scorpion": ["Scorpaenopsis oxycephala", "It sits perfectly still until a fish swims past, then sucks it in faster than you can blink.", "If the rock has lips, it's a scorpionfish."],
+"trigger": ["Titan triggerfish", "Its first back spine locks upright. A second, smaller spine works like a trigger to release it.", "Pull the trigger and it charges. Swim sideways."],
+"puffer": ["Arothron nigropunctatus", "It gulps water to blow up like a ball. Its teeth are fused into a beak that can crack shells.", "A swimming dog face that turns into a balloon."],
+"moray": ["Giant moray", "It has a second set of jaws in its throat that shoot forward to drag food down.", "Mouth opening and closing? Just breathing."],
+"shark": ["Zebra shark", "Many books call it the zebra shark, because the pups are born with stripes. The spots come later. It's harmless and naps on sand.", "Zebra as a baby, leopard as an adult."],
+"manta": ["Reef manta ray", "Mantas have the biggest brains of any fish, and each one has its own pattern of belly spots, like a fingerprint.", "Big wings, big brain, gentle giant."]};
+// Real photos come from Wikipedia and are kept on the phone. Without them, the drawing is shown instead.
+const PC='fish-photos-v1',photo={},meta=store.get('photos',{});
+const nPhotos=()=>Object.keys(photo).length,total=Object.keys(FF).length;
+const photoNote=()=>{const e=$('photoNote');if(e)e.textContent=nPhotos()>=total?`✓ All ${total} photos saved. The quiz works offline.`:navigator.onLine?`Saving photos for offline: ${nPhotos()} of ${total}…`:`${nPhotos()} of ${total} photos saved. The rest use drawings.`};
+async function loadPhotos(){
+  try{
+    const c=await caches.open(PC),use=async(k,r)=>{photo[k]=URL.createObjectURL(await r.blob());photoNote();document.querySelectorAll(`[data-photo="${k}"]`).forEach(e=>e.innerHTML=pic(k))};
+    for(const k in FF){const r=meta[k]&&await c.match(meta[k].src);if(r)await use(k,r)}
+    photoNote();
+    if(Object.keys(FF).some(k=>!meta[k])){
+      const d=await (await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=640&pilimit=50&titles='+encodeURIComponent(Object.values(FF).map(f=>f[0]).join('|')))).json();
+      const m={};for(const n of [...(d.query.normalized||[]),...(d.query.redirects||[])])m[n.from]=n.to;
+      for(const k in FF){let t=FF[k][0];for(let i=0;i<4&&m[t];i++)t=m[t];const p=d.query.pages.find(x=>x.title===t);if(p&&p.thumbnail)meta[k]={src:p.thumbnail.source,url:p.fullurl}}
+      store.set('photos',meta)}
+    for(const k in FF){if(photo[k]||!meta[k])continue;try{const r=await fetch(meta[k].src);if(!r.ok)continue;await c.put(meta[k].src,r.clone());await use(k,r)}catch(e){}}
+  }catch(e){}
+  photoNote()}
+const nameOf=k=>G.flatMap(g=>g.p).find(p=>p[0]===k)[1];
+const pic=k=>photo[k]?`<img src="${photo[k]}" alt="${nameOf(k)}">`:D[k]();
+const flip=k=>`<button class="flip" id="flip" aria-pressed="false" aria-label="${nameOf(k)}. Flip for a fun fact"><span><span class="side f"><span data-photo="${k}">${pic(k)}</span><span class="cap"><b>${nameOf(k)}</b><span>Tap for a fun fact ↻</span></span></span><span class="side r" aria-hidden="true"><b>${nameOf(k)}</b><span>${FF[k][1]}</span><span class="rem">Remember: ${FF[k][2]}</span></span></span></button>${photo[k]&&meta[k]?`<p class="src">Photo: <a href="${meta[k].url}" target="_blank" rel="noopener">Wikipedia</a></p>`:''}`;
+const wireFlip=()=>{const f=$('flip');f.onclick=()=>{const o=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',o);f.querySelector('.r').setAttribute('aria-hidden',!o);f.querySelector('.f').setAttribute('aria-hidden',o)}};
 // ---- quiz ----
-const CL=[['It crunches coral with a beak and rows with its side fins.',5],['A snake-like head in a hole, mouth opening and closing.',10],['Flat as a plate, small pointed snout, swimming in a pair.',0],['Bright red with huge eyes, hiding under a ledge by day.',6],['Finger-sized, sitting on the sand beside a burrow with a shrimp.',7],['Hundreds of blue and yellow streamlined fish pouring past.',1],['A big-mouthed, heavy fish sitting still and watching you.',4],['Small orange fish with white bars, living in an anemone.',3],['Looks like a lump of rock on the bottom, with a mouth.',8],['A chunky green and yellow fish charges at your fins.',9],['Yellow fish with blue stripes in a tight school, with a sloping head.',2],['Spotted, long-tailed and resting on the sand at Koh Bon.',11]];
+const CL=[['It crunches coral with a beak and rows with its side fins.',5,'parrot'],['A snake-like head in a hole, mouth opening and closing.',10,'moray'],['Flat as a plate, small pointed snout, swimming in a pair.',0,'butterfly'],['Bright red with huge eyes, hiding under a ledge by day.',6,'soldier'],['Finger-sized, sitting on the sand beside a burrow with a shrimp.',7,'goby'],['Hundreds of blue and yellow streamlined fish pouring past.',1,'fusilier'],['A big-mouthed, heavy fish sitting still and watching you.',4,'grouper'],['Small orange fish with white bars, living in an anemone.',3,'clown'],['Looks like a lump of rock on the bottom, with a mouth.',8,'scorpion'],['A chunky green and yellow fish charges at your fins.',9,'trigger'],['Yellow fish with blue stripes in a tight school, with a sloping head.',2,'snapper'],['Spotted, long-tailed and resting on the sand at Koh Bon.',11,'shark']];
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LV=[['1. Place','Blue, Reef, Ledge or Floor?'],['2. Group','Pick from the groups in that place.'],['3. All mixed','Any group, no hints.']];
 const best=store.get('best2',{});let lv=store.get('lv',0),qs,qi,sc;
@@ -147,7 +199,7 @@ $('levels').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;lv=+b.
 const start=()=>{rLv();
  // These two are often found outside their group's usual place, so they'd be unfair in level 1.
  const fair=q=>lv!==0||!(q.pic&&['shark','anthias'].includes(q.pic[0])||q.clue&&q.a===11);
- const P=shuf(G.flatMap((g,i)=>g.p.map(p=>({pic:p,a:i})))).filter(fair),C=shuf(CL.map(c=>({clue:c[0],a:c[1]}))).filter(fair);
+ const P=shuf(G.flatMap((g,i)=>g.p.map(p=>({pic:p,a:i})))).filter(fair),C=shuf(CL.map(c=>({clue:c[0],a:c[1],k:c[2]}))).filter(fair);
  qs=lv===1?Z.flatMap(z=>{const m=q=>z.g.includes(q.a);return shuf([...z.g.map(i=>P.find(q=>q.a===i)),...C.filter(m).slice(0,1)])}):shuf([...P.slice(0,lv?8:6),...C.slice(0,lv?6:4)]);
  qi=sc=0;ask()};
 const ask=()=>{const b=$('quiz');if(qi>=qs.length){const pc=Math.round(sc/qs.length*100);best[lv]=Math.max(best[lv]||0,pc);store.set('best2',best);rLv();const good=pc>=80;b.innerHTML=`<h3>${sc} out of ${qs.length}</h3><p>${good?(lv<2?'Solid. You\'re ready for the next level.':'You\'re ready. Go and find them for real.'):'Say it out loud: Blue, Reef, Ledge, Floor. Then try again.'}</p><div class="chips" style="margin:0">${good&&lv<2?'<button class="btn" id="up">Next level</button>':''}<button class="btn ${good&&lv<2?'ghost':''}" id="again">Play again</button></div>`;$('again').onclick=start;if($('up'))$('up').onclick=()=>{lv++;store.set('lv',lv);start()};return}
@@ -156,8 +208,8 @@ const ask=()=>{const b=$('quiz');if(qi>=qs.length){const pc=Math.round(sc/qs.len
  const lab=i=>lv?`<b>${KEY[i]}</b> · ${G[i].f}`:`<b>${Z[i].n}</b> · ${Z[i].do.toLowerCase()}`;
  b.innerHTML=`<p class="small">Question ${qi+1} of ${qs.length} · score ${sc}</p>${lv===1?`<p class="z${zi}" style="color:#fff;border-radius:8px;padding:8px 12px"><b>${Z[zi].n}</b>: ${Z[zi].g.length} groups live here</p>`:''}${q.pic?`<div style="max-width:300px">${D[q.pic[0]]()}</div>`:`<h3>${q.clue}</h3>`}<h3 style="margin-top:12px">${lv?'Which group?':'Where would you usually see it?'}</h3>${o.map(i=>`<button class="opt" data-i="${i}">${lab(i)}</button>`).join('')}<div id="why" role="status"></div>`;
  b.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{const ok=+x.dataset.i===right;if(ok)sc++;b.querySelectorAll('.opt').forEach(y=>{y.disabled=true;if(+y.dataset.i===right)y.classList.add('right')});if(!ok)x.classList.add('wrong');
-  $('why').innerHTML=`<p><b>${ok?'Yes!':'Not quite.'}</b> ${q.pic?`${q.pic[1]}: `:''}${Z[zi].n} → ${KEY[q.a]}. ${G[q.a].h}</p><button class="btn" id="next">${qi+1<qs.length?'Next':'See score'}</button>`;$('next').onclick=()=>{qi++;ask()};$('next').scrollIntoView({block:'nearest'})})};
-start();
+  $('why').innerHTML=`<p><b>${ok?'Yes!':'Not quite.'}</b> ${q.pic?`${q.pic[1]}: `:''}${Z[zi].n} → ${KEY[q.a]}. ${G[q.a].h}</p>${flip(q.pic?q.pic[0]:q.k)}<button class="btn" id="next" style="margin-top:10px">${qi+1<qs.length?'Next':'See score'}</button>`;wireFlip();$('next').onclick=()=>{qi++;ask()};$('next').scrollIntoView({block:'nearest'})})};
+start();loadPhotos();addEventListener('online',loadPhotos);
 // ---- what did I see ----
 const TAGS={disc:'Flat disc',oval:'Small oval',classic:'Classic fish shape',torpedo:'Torpedo or long and fast',long:'Finger-shaped',snake:'Snake-like',chunky:'Chunky',odd:'Odd shape',flat:'Flat with wings, or shark-like',small:'Hand-sized or less',big:'Bigger than me',open:'In open water',coral:'Over the coral',bottom:'On the bottom',hole:'In a hole or under a ledge',school:'In a big school',still:'Sitting still',row:'Rows with side fins',bright:'Bright colours',silver:'Silvery',red:'Red',camo:'Camouflaged'};
 const SHAPE=['disc','oval','classic','torpedo','long','snake','chunky','odd','flat'];const on=new Set();
