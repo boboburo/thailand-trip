@@ -130,6 +130,18 @@ nav.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2
   <h2>Study notes</h2>
   <p class="small">Tap a topic to open it. Mark it studied when you're done. Your progress is saved on this phone.</p>
   <div class="legend"><span><i style="background:var(--acc)"></i>Required dive</span><span><i style="background:var(--sea)"></i>Elective (pick 3 with your dive shop)</span></div>
+  <div class="card" id="bwraf" style="margin-bottom:14px"><h3>BWRAF: the buddy check</h3>
+    <p style="margin:.3em 0 .6em">Do it on each other's gear before every dive.</p>
+    <table><tbody>
+      <tr><td><b>B</b></td><td><b>BCD</b><br>Inflates and deflates, holds air. You both know where the dump valves are.</td></tr>
+      <tr><td><b>W</b></td><td><b>Weights</b><br>Right amount, secure, and you know how to drop your buddy's in an emergency.</td></tr>
+      <tr><td><b>R</b></td><td><b>Releases</b><br>Every buckle, clip and tank strap is fastened. You know how each one opens.</td></tr>
+      <tr><td><b>A</b></td><td><b>Air</b><br>Valve fully open, tank full. Take a few breaths from both regulators while watching the gauge: the needle should stay still.</td></tr>
+      <tr><td><b>F</b></td><td><b>Final OK</b><br>Mask, fins, computer, SMB. Nothing dangling. Swap OK signs, then go.</td></tr>
+    </tbody></table>
+    <p class="why-inline"><b>To remember it:</b> Begin With Review And Friend.</p>
+    <p class="why-inline"><b>Why bother:</b> most gear problems are simple, like a valve not fully open or a loose weight. A fixed order means nothing gets skipped, and your buddy may spot what you missed.</p>
+  </div>
   <div class="topics" id="topics"></div>
 </section>
 
@@ -263,6 +275,7 @@ $('hdg').addEventListener('input',upd);upd();
 
 /* ---------- FLASHCARDS ---------- */
 const FC=[
+[`What does BWRAF stand for?`,`BCD, Weights, Releases, Air, Final OK.`,`It's the buddy check before every dive. A fixed order means nothing gets skipped, and a second pair of eyes catches simple mistakes. Memory hook: Begin With Review And Friend.`],
 [`What are the two required Adventure Dives?`,`Deep and Underwater Navigation.`,`They're the two skills that make you more independent: going beyond 18 m safely and finding your own way back to the boat or shore. The other three dives are chosen to suit where you're diving.`],
 [`Max depth after the Advanced course?`,`30 m (100 ft).`,`Past 30 m on air, narcosis gets stronger, no-stop times get very short and you use air very fast. Going beyond needs Deep specialty training (up to 40 m).`],
 [`How much faster do you use air at 30 m than at the surface?`,`About 4 times.`,`At 30 m you're under 4 bar, so each breath holds four times as many air molecules, all from your tank. A tank that lasts an hour in the shallows lasts about 15 minutes at 30 m.`],
