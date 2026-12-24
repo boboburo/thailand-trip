@@ -4,7 +4,7 @@
 const CACHE = 'trip-app-v1';
 const SDK = 'https://www.gstatic.com/firebasejs/11.0.2'; // keep in step with SDK in index.html
 const CORE = ['/', '/__/firebase/init.json', `${SDK}/firebase-app.js`, `${SDK}/firebase-firestore.js`, `${SDK}/firebase-auth.js`];
-const EXTRA = ['/places.json', '/manifest.json', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/dive/', '/dive2/', '/dive2/fish/', '/routines/', '/routines/calisthenics/',
+const EXTRA = ['/places.json', '/manifest.json', '/icons/icon-192.png', '/icons/apple-touch-icon.png', '/dive/', '/dive2/', '/dive2/fish/', '/dive2/buoyancy/', '/routines/', '/routines/calisthenics/',
   'https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Karla:wght@400;500;700&display=swap'];
 const SLOW = 4000;
 
